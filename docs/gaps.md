@@ -12,6 +12,10 @@ parity checklist. Pick from the top, check open PRs first, and update this file 
 that tracks the gap when it closes. Estimates are guesses until someone has done similar work in
 this code base.
 
+Local fork note for gap 12: the [Windows PST preview](local-pst-storage.md) can save native mail
+folders, messages and attachments to a Unicode PST, including incremental working-store saves.
+Contacts, calendar and tasks remain MailCraft metadata; this is not full Outlook export parity.
+
 ## Ranked
 
 | # | Gap | B | Evidence | Impact | Hours | Doc |

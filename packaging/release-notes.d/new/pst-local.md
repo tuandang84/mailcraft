@@ -1,0 +1,1 @@
+- Local Windows preview: store mail in a real Unicode PST with deferred content reads, incremental autosave and transaction recovery; keep the source mailbox during migration. See [working PST storage](../docs/local-pst-storage.md) for limits and compatibility scope (PST-LOCAL).

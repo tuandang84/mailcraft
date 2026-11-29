@@ -56,6 +56,9 @@ mod source;
 pub mod test_writer;
 #[cfg(test)]
 mod tests;
+pub mod writer;
+#[cfg(test)]
+mod writer_tests;
 
 pub use codepage::code_page_label;
 pub use crc::crc32;

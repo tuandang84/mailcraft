@@ -1,5 +1,10 @@
 # MailCraft app icon
 
+> **Local fork build.** In this fork the files below carry a logo supplied by the repository
+> owner (a flat envelope with an `@` on a teal disc), not the upstream drawing described next.
+> It was brought in from `Logo.jpg` and is for this build only; check the logo's own licence
+> before publishing a build with it.
+
 An **envelope that is also a calendar page**, with two ring tabs at its top, in front of two
 tilted sheets, on a rounded tile, in blue: mail, calendar and the rest of the program in one mark.
 

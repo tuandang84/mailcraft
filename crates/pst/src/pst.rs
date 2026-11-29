@@ -962,6 +962,36 @@ impl<R: Read + Seek> Pst<R> {
         self.read_property_at(att.message.node, &path, id, max)
     }
 
+    /// Immutable NDB roots for a working-store content reference. The caller must retain
+    /// these roots while the reference is alive, including through Undo and concurrent saves.
+    pub fn content_roots(&mut self, node: Nid) -> Result<(u64, u64)> {
+        self.gate()?;
+        let e = self.ndb.node(node.0)?;
+        Ok((e.data, e.sub))
+    }
+
+    /// Read one retained property's value without loading the rest of its message, or the
+    /// application manifest. Roots are valid only in the PST from which they were obtained.
+    pub fn retained_property(reader: R, roots: (u64, u64), attachment: Option<Nid>, id: u16, max: u64) -> Result<PropValue> {
+        let limits = Limits::default();
+        let mut src = Source::new(reader, &limits)?;
+        let header = Header::parse(&src.read_at(0, HEADER_READ)?)?;
+        let mut ndb = Ndb::new(src, header, limits);
+        let (mut data, mut sub) = roots;
+        if let Some(a) = attachment {
+            let entries = ndb.subnodes(sub)?;
+            let e = entries.get(&a.0).ok_or(Error::NotFound("a retained attachment"))?;
+            (data, sub) = (e.data, e.sub);
+        }
+        let mut budget = Budget::new(8 << 20, 8 << 20, Cap::ItemSize);
+        let node = NodeData::load(&mut ndb, data, sub, &mut budget)?;
+        let (_, ty, raw) = pc_records(&node)?.into_iter().find(|(p, _, _)| *p == id).ok_or(Error::NotFound("a retained property"))?;
+        // A Unicode string may use twice as many stored bytes as its UTF-8 reference.
+        let allowance = max.saturating_mul(4).saturating_add(4096).min(256 << 20);
+        let mut budget = Budget::new(allowance, allowance, Cap::ItemSize);
+        pc_value(&mut ndb, &node, ty, raw, &mut budget)
+    }
+
     fn read_property_at(&mut self, node: Nid, path: &[Nid], id: u16, max: u64) -> Result<Option<PropValue>> {
         self.gate()?;
         let (data, sub) = self.locate(node, path)?;

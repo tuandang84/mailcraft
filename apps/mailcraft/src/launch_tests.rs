@@ -131,6 +131,32 @@ fn the_sample_is_kept_nowhere() {
 }
 
 #[test]
+fn default_pst_conversion_preserves_the_previous_mailbox() {
+    let tmp = Temp::new("pst-convert");
+    let source = tmp.0.join("old.mailcraft");
+    let destination = tmp.0.join("Data").join("mailbox.pst");
+    let mb = mailbox(6);
+    mailcraft_engine::store::save(&source, &mb).unwrap();
+    let before = std::fs::read(&source).unwrap();
+    prepare_default(&destination, Some(&source)).unwrap();
+    let opened = mailcraft_engine::io::open_path(&destination).unwrap();
+    assert_eq!(opened.messages.len(), 6);
+    assert_eq!(std::fs::read(&source).unwrap(), before);
+    let pst_before = std::fs::read(&destination).unwrap();
+    assert!(prepare_default(&destination, Some(&source)).is_err());
+    assert_eq!(std::fs::read(&destination).unwrap(), pst_before);
+}
+
+#[test]
+fn default_pst_reports_an_unwritable_folder() {
+    let tmp = Temp::new("pst-blocked");
+    let blocker = tmp.0.join("file");
+    std::fs::write(&blocker, b"unchanged").unwrap();
+    assert!(prepare_default(&blocker.join("mailbox.pst"), None).is_err());
+    assert_eq!(std::fs::read(&blocker).unwrap(), b"unchanged");
+}
+
+#[test]
 fn a_window_closed_while_opening_writes_no_settings() {
     let tmp = Temp::new("prefs");
     let file = tmp.0.join("ui.json");

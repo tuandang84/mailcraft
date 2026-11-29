@@ -12,6 +12,10 @@ rough edges is [`docs/gaps.md`](docs/gaps.md). The parity checklists stay beside
 [`docs/ui-parity.md`](docs/ui-parity.md), [`docs/file-format-parity.md`](docs/file-format-parity.md)
 and [`docs/calendar-parity.md`](docs/calendar-parity.md).
 
+Local Windows fork preview: a [working Unicode PST](docs/local-pst-storage.md) stores native mail
+and attachments with deferred reads, incremental saves and journal recovery, up to 32 GiB.
+This preview does not change the upstream beta checklist or project non-mail objects into Outlook.
+
 ## Headline numbers (2026-11-16)
 
 | Number | Value | Kind |

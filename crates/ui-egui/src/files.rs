@@ -65,6 +65,7 @@ fn export_name(app: &MailApp, id: &str, params: &Value) -> Option<String> {
     // The same names the commands give: made safe by `opening`, as every file named from mail is.
     let clean = mailcraft_engine::opening::export_name;
     Some(match id {
+        "file.saveAs" if s.path.as_ref().is_some_and(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("pst"))) => "mailbox.pst".into(),
         "file.saveAs" => format!("mailbox.{}", mailcraft_engine::io::MAILBOX_EXT),
         "file.save" if s.path.is_none() && app.services.persist.is_none() => format!("mailbox.{}", mailcraft_engine::io::MAILBOX_EXT),
         // The message named (a Save As that waited for its download names it), else the selected,

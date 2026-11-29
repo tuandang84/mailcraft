@@ -5,6 +5,11 @@
 What MailCraft reads, writes and speaks, and how far each goes. Everything is implemented from the
 public specifications; every reader is fed arbitrary bytes by property tests and must never panic.
 
+Local Windows fork exception to the upstream table: the [working PST preview](local-pst-storage.md)
+writes Unicode version 23 mail folders, messages, recipients and attachments, limited to 32 GiB.
+It uses deferred content reads and incremental working-store saves; non-mail objects remain
+MailCraft metadata. Its delivered verification report defines the tested compatibility scope.
+
 ## Files
 
 | Format | Read | Write | Notes |

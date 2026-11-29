@@ -1,0 +1,2 @@
+- Declare new unprotected PSTs explicitly for Outlook 2016, and add the declaration to older previews on their next incremental save (PST-LOCAL; [storage details](../docs/local-pst-storage.md)).
+- Keep native message-size/display summaries and Outlook support tables consistent, and retain deleted-message Undo content without exposing orphaned messages (PST-LOCAL).

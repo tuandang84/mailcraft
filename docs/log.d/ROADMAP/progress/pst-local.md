@@ -1,0 +1,1 @@
+| 2026-11-29 | PST-LOCAL: local Windows Unicode PST preview with native mail and attachments, deferred content reads, incremental saves, recovery and a 32 GiB limit; non-mail objects remain MailCraft metadata. |

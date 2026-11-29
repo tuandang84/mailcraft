@@ -298,7 +298,14 @@ fn prefs_path() -> Option<PathBuf> {
 
 /// Where the mailbox is kept unless `--mailbox` says otherwise.
 fn default_mailbox_path() -> Option<PathBuf> {
-    mailcraft_control_key::settings_dir().map(|b| b.join(format!("mailbox.{}", mailcraft_engine::io::MAILBOX_EXT)))
+    #[cfg(target_os = "windows")]
+    {
+        Some(std::env::var_os("MAILCRAFT_DATA_DIR").map(PathBuf::from).unwrap_or_else(|| PathBuf::from(r"D:\Mailcraft\Data")).join("mailbox.pst"))
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        mailcraft_control_key::settings_dir().map(|b| b.join(format!("mailbox.{}", mailcraft_engine::io::MAILBOX_EXT)))
+    }
 }
 
 /// The pictures from the web that are kept between runs (`picture_cache`): in the settings

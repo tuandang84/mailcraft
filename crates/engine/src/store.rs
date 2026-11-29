@@ -189,14 +189,18 @@ pub fn words_file(path: &Path) -> PathBuf {
 pub(crate) struct Reader {
     dir: PathBuf,
     folders: Folders,
+    pst: Option<PathBuf>,
 }
 
 impl Reader {
     pub(crate) fn new(path: &Path) -> Reader {
-        Reader { dir: blob_dir(&resolve(path)), folders: Folders::new() }
+        Reader { dir: blob_dir(&resolve(path)), folders: Folders::new(), pst: crate::pst_store::is_path(path).then(|| resolve(path)) }
     }
 
     pub(crate) fn read(&self, r: &ContentRef) -> Option<Vec<u8>> {
+        if let Some(path) = &self.pst {
+            return crate::pst_store::fetch(path, r).ok().map(|b| b.as_ref().clone());
+        }
         get(&self.dir, &Ref::from_model(r), &self.folders)
     }
 }
@@ -887,6 +891,8 @@ fn loaded_unless_retired(mailbox: &Mailbox) -> Option<Loaded> {
 
 #[derive(Default)]
 struct State {
+    /// Native PST transaction state; bodies remain in the PST until requested.
+    pst: Option<crate::pst_store::Disk>,
     /// The content the mailbox file on disk names, as last read or written here, and by how
     /// many parts. A sweep, by this program or another, leaves these alone; anything else is
     /// written (or its time renewed) before a mailbox file names it.
@@ -1254,6 +1260,12 @@ impl std::io::Write for AtomicFile {
     }
 }
 
+impl std::io::Seek for AtomicFile {
+    fn seek(&mut self, position: std::io::SeekFrom) -> std::io::Result<u64> {
+        std::io::Seek::seek(self.out.as_mut().ok_or_else(|| std::io::Error::other("already written"))?, position)
+    }
+}
+
 impl Drop for AtomicFile {
     fn drop(&mut self) {
         // Not renamed over: what was written goes (whether or not it was renamed, it is no
@@ -1402,6 +1414,12 @@ pub fn copy_content(from: &Path, to: &Path, mailbox: &Mailbox) -> Result<usize, 
     }
     let mut copied = 0usize;
     for r in wanted {
+        if crate::pst_store::is_path(from) {
+            let bytes = fetch(from, &r.to_model())?;
+            put(&dst, &r, &bytes).map_err(|e| format!("{}: {e}", dst.display()))?;
+            copied = copied.saturating_add(1);
+            continue;
+        }
         let (Some((_, from_file)), Some((sub, to_file))) = (blob_path(&src, &r.hash), blob_path(&dst, &r.hash)) else { continue };
         let there = |f: &Path| fs::symlink_metadata(f).is_ok_and(|m| m.file_type().is_file() && m.len() == r.len);
         if there(&to_file) {
@@ -1888,6 +1906,9 @@ fn open_file(path: &Path, progress: &OpenProgress, launch: Launch) -> Result<(Op
 fn open_locked(st: &mut State, path: &Path, progress: &OpenProgress, launch: Launch) -> Result<(Opened, bool), String> {
     let show = path.display();
     let file = resolve(path);
+    if crate::pst_store::is_path(&file) {
+        crate::pst_store::recover(&file)?;
+    }
     let len = crate::io::regular_file(&file).and_then(|f| f.metadata().map_err(crate::io::ReadError::Io)).map_err(|e| format!("{show}: {e}"))?.len();
     // Read ahead, and the file is still what was read then: that is the mailbox.
     if let Some((ahead, stamp)) = st.ahead.take()
@@ -1903,6 +1924,32 @@ fn open_locked(st: &mut State, path: &Path, progress: &OpenProgress, launch: Lau
     // (Except what is still in memory from before, which an Undo step may bring back.)
     let (pins, named_before) = (std::mem::take(&mut st.pins), std::mem::take(&mut st.named_before));
     *st = State { newest: st.newest, swept: st.swept, pins, named_before, ..State::default() };
+    if crate::pst_store::is_path(&file) || crate::pst_store::has_magic(&file) {
+        let stamp = Stamp::of(&file, len, None).ok_or("PST changed before it could be opened")?;
+        let (mailbox, pst) = crate::pst_store::open(&file, progress)?;
+        if !stamp.still(&file) {
+            return Err("PST changed while it was being opened; close the other application and reopen it".into());
+        }
+        st.stamp = Some(stamp);
+        st.pst = pst;
+        let deferred = mailbox.messages.values().filter(|m| !m.is_loaded()).count();
+        return Ok((
+            Opened {
+                mailbox,
+                split: false,
+                unavailable: 0,
+                loaded: 0,
+                deferred,
+                unfinished: 0,
+                lost_saves: 0,
+                lost_records: 0,
+                bytes: len,
+                repaired: 0,
+                unchecked: false,
+            },
+            true,
+        ));
+    }
     if is_index(&file).map_err(|e| format!("{show}: {e}"))? {
         let opened = open_index(st, &file, len, progress, launch).map_err(|e| format!("{show}: {e}"))?;
         if progress.cancelled() {
@@ -2964,16 +3011,24 @@ pub fn clear_cache() {
     *lock(cache()) = Cache::default();
 }
 
-/// The content `r` of the mailbox file at `path`, from the cache or from the content folder
-/// beside the file, checked against the length and SHA-256 `r` names.
+/// A verified part spooled by an import before the next PST save owns its native blocks.
+pub(crate) fn staged_content(path: &Path, r: &ContentRef) -> Option<Arc<Vec<u8>>> {
+    get(&blob_dir(&resolve(path)), &Ref::from_model(r), &Folders::new()).map(Arc::new)
+}
+
+/// The content `r` of the mailbox file at `path`, from the cache, PST or content folder,
+/// checked against the length and SHA-256 `r` names.
 pub fn fetch(path: &Path, r: &ContentRef) -> Result<Arc<Vec<u8>>, String> {
     let r = Ref::from_model(r);
     let dir = blob_dir(&resolve(path));
     if let Some(bytes) = lock(cache()).get(&dir, &r) {
         return Ok(bytes);
     }
-    let bytes =
-        get(&dir, &r, &Folders::new()).map(Arc::new).ok_or_else(|| format!("the file that keeps it is missing from {} or damaged", dir.display()))?;
+    let bytes = if crate::pst_store::is_path(path) {
+        crate::pst_store::fetch(path, &r.to_model())?
+    } else {
+        get(&dir, &r, &Folders::new()).map(Arc::new).ok_or_else(|| format!("the file that keeps it is missing from {} or damaged", dir.display()))?
+    };
     lock(cache()).put(&dir, r, bytes.clone());
     Ok(bytes)
 }
@@ -2989,6 +3044,9 @@ impl ContentSource for Content {
     }
 
     fn fetch_fresh(&self, mailbox: &Path, r: &ContentRef) -> Result<Arc<Vec<u8>>, String> {
+        if crate::pst_store::is_path(mailbox) {
+            return crate::pst_store::fetch(mailbox, r);
+        }
         let r = Ref::from_model(r);
         let dir = blob_dir(&resolve(mailbox));
         get(&dir, &r, &Folders::new()).map(Arc::new).ok_or_else(|| format!("the file that keeps it is missing from {} or damaged", dir.display()))
@@ -3089,6 +3147,9 @@ pub fn evictable(path: &Path, id: Id, m: &Message) -> Option<Message> {
     let st = &mut *st;
     if !st.stamp.as_ref().is_some_and(|s| s.still(&resolve(path))) {
         return None;
+    }
+    if crate::pst_store::is_path(path) {
+        return crate::pst_store::evictable(path, m);
     }
     let parts = &st.disk.as_ref()?.messages.get(&id)?.parts;
     // A part is let go of only when its file is there: a save leaves out one a virus scanner
@@ -3204,6 +3265,17 @@ pub fn save(path: &Path, mailbox: &Mailbox) -> Result<Saved, String> {
     save_as_of(path, mailbox, next_seq())
 }
 
+/// Save a PST at a different destination, streaming each message's kept content from its
+/// source instead of materializing the whole mailbox. Existing destinations retain the
+/// same open-file and external-change checks as an ordinary save.
+pub(crate) fn save_pst_from(path: &Path, source: &Path, mailbox: &Mailbox) -> Result<Saved, String> {
+    if !crate::pst_store::is_path(path) {
+        return Err("a PST destination is required".into());
+    }
+    let shared = shared(path);
+    save_locked(lock(&shared.state), &shared, path, mailbox, next_seq(), source)
+}
+
 /// [`save`], unless the file is being saved by somebody else (the background saver writing a
 /// large mailbox for the first time) for longer than `wait`: then an error says so, and the file
 /// is as that save leaves it. For whoever must not wait for the disk (the window).
@@ -3219,7 +3291,7 @@ pub fn save_within(path: &Path, mailbox: &Mailbox, wait: Duration) -> Result<Sav
             Err(std::sync::TryLockError::WouldBlock) => return Err(BUSY.to_string()),
         }
     };
-    save_locked(st, &shared, path, mailbox, seq)
+    save_locked(st, &shared, path, mailbox, seq, path)
 }
 
 /// Why [`save_within`] didn't save.
@@ -3227,14 +3299,65 @@ pub const BUSY: &str = "the mailbox is still being saved; try again when that is
 
 fn save_as_of(path: &Path, mailbox: &Mailbox, seq: u64) -> Result<Saved, String> {
     let shared = shared(path);
-    save_locked(lock(&shared.state), &shared, path, mailbox, seq)
+    save_locked(lock(&shared.state), &shared, path, mailbox, seq, path)
 }
 
-fn save_locked(mut st: MutexGuard<'_, State>, shared: &Shared, path: &Path, mailbox: &Mailbox, seq: u64) -> Result<Saved, String> {
+fn save_locked(
+    mut st: MutexGuard<'_, State>,
+    shared: &Shared,
+    path: &Path,
+    mailbox: &Mailbox,
+    seq: u64,
+    content_path: &Path,
+) -> Result<Saved, String> {
     // What was read of the file ahead of its opening is not what it says once this is written.
     st.ahead = None;
     if seq < st.newest {
         return Ok(Saved { unchanged: true, ..Saved::default() });
+    }
+    if crate::pst_store::is_path(path) {
+        let file = resolve(path);
+        if st.stamp.as_ref().is_some_and(|stamp| !stamp.still(&file)) {
+            return Err("PST changed outside MailCraft; reopen it before saving (the existing file was not overwritten)".into());
+        }
+        if st.stamp.is_none() && file.exists() {
+            return Err("the PST already exists and was not opened by this session; open it first or choose a new file".into());
+        }
+        if let Some(parent) = file.parent().filter(|p| !p.as_os_str().is_empty()) {
+            create_private_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        if content_path == path
+            && let Some(disk) = st.pst.as_mut()
+        {
+            let result = disk.save(&file, mailbox);
+            // An unsuccessful transaction restores bytes but advances the filesystem time.
+            // Refresh only after confirming that the original header and length were restored.
+            let restored = result.is_err() && disk.matches(&file);
+            if result.is_ok() || restored {
+                let len = fs::metadata(&file).map_err(|e| e.to_string())?.len();
+                st.stamp = Stamp::of(&file, len, None);
+                if result.is_ok() {
+                    st.newest = seq;
+                }
+            }
+            return result;
+        }
+        let mut out = AtomicFile::create(&file).map_err(|e| e.to_string())?;
+        let bytes = crate::pst_store::write(&mut out, mailbox, |id| {
+            let m = mailbox.messages.get(&id).ok_or_else(|| format!("no message with id {id}"))?;
+            crate::pst_store::load_message(m, content_path).map(Arc::new)
+        })?;
+        if st.stamp.as_ref().is_some_and(|stamp| !stamp.still(&file)) {
+            return Err("PST changed while it was being saved; the existing file was not overwritten".into());
+        }
+        if st.stamp.is_none() && file.exists() {
+            return Err("a PST appeared at the destination during the save; it was left unchanged".into());
+        }
+        out.commit().map_err(|e| e.to_string())?;
+        st.stamp = Stamp::of(&file, bytes, None);
+        st.pst = Some(crate::pst_store::Disk::created(&file, mailbox)?);
+        st.newest = seq;
+        return Ok(Saved { bytes, compacted: true, ..Saved::default() });
     }
     // (The header blocks of messages held in memory, an Undo step, taken through this mailbox's own
     // `Shared`: the file a link leads to has another.)
@@ -3264,12 +3387,22 @@ pub(crate) fn save_single_with(path: &Path, mailbox: &Mailbox, load: impl Fn(Id)
     let shared = shared(path);
     let mut st = lock(&shared.state);
     let mut file = AtomicFile::create(&resolve(path)).map_err(|e| format!("{}: {e}", path.display()))?;
-    let bytes = export::write(&mut file, mailbox, load, MAX_MAILBOX_JSON).map_err(|e| format!("{}: {e}", path.display()))?;
+    let bytes = if crate::pst_store::is_path(path) {
+        crate::pst_store::write(&mut file, mailbox, load)?
+    } else {
+        export::write(&mut file, mailbox, load, MAX_MAILBOX_JSON).map_err(|e| format!("{}: {e}", path.display()))?
+    };
     file.commit().map_err(|e| format!("{}: {e}", path.display()))?;
     // The file is another one now: nothing known about the old one holds, and a state of it
     // still waiting to be written has had its turn.
     let (pins, named_before) = (std::mem::take(&mut st.pins), std::mem::take(&mut st.named_before));
     *st = State { newest: next_seq(), swept: st.swept, pins, named_before, ..State::default() };
+    if crate::pst_store::is_path(path) {
+        st.stamp = Stamp::of(&resolve(path), bytes, None);
+        // Opening the just-written projection registers lazy content against its new roots.
+        let (_, disk) = crate::pst_store::open(&resolve(path), &OpenProgress::default())?;
+        st.pst = disk;
+    }
     Ok(bytes)
 }
 

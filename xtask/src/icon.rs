@@ -2,11 +2,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! `cargo xtask icon`: write MailCraft's app icon in every size the platforms want.
 //!
-//! The source is one vector drawing, `assets/app-icon/source/mailcraft.svg`: an envelope that is
-//! also a calendar page, with its two ring tabs, in front of two tilted sheets, on a rounded tile
-//! in blue. It was drawn by hand for MailCraft (design: Martin Ball); nothing is traced or copied
-//! from any other product's icon. It is rendered with `resvg`, a pure-Rust SVG renderer, here in
-//! xtask only: the program itself never reads the SVG, only the files written from it.
+//! The source, `assets/app-icon/source/mailcraft.svg`, embeds the supplied logo as a raster.
+//! It is rendered with `resvg` and its raster-image support here in xtask only: the program
+//! itself never reads the SVG, only the files written from it. The image is never redrawn.
 //!
 //! The tile is fitted to the canvas, whatever margin the drawing has round it (the bounding box of
 //! what it draws, made square about its centre). The macOS renders sit on Apple's 824/1024 grid,

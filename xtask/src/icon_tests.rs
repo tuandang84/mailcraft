@@ -4,6 +4,25 @@ use super::*;
 
 const SVG: &[u8] = include_bytes!("../../assets/app-icon/source/mailcraft.svg");
 
+#[test]
+fn the_embedded_raster_matches_the_supplied_logo_pixels() {
+    let expected = image::load_from_memory(include_bytes!("../../assets/app-icon/mailcraft-1024.png")).unwrap().to_rgba8();
+    assert_eq!(expected.dimensions(), (1024, 1024));
+    let d = Drawing::parse(SVG).unwrap();
+    let actual = image::RgbaImage::from_raw(1024, 1024, d.render(1024, 1.0, 1.0).unwrap()).unwrap();
+    for (x, y, pixel) in expected.enumerate_pixels() {
+        let rendered = actual.get_pixel(x, y);
+        assert!(pixel[3].abs_diff(rendered[3]) <= 1, "alpha at {x},{y}");
+        if pixel[3] != 0 {
+            // Premultiplication may round colours at the transparent circular edge.
+            let tolerance = (255 / u16::from(pixel[3]) + 1).min(255) as u8;
+            for channel in 0..3 {
+                assert!(pixel[channel].abs_diff(rendered[channel]) <= tolerance, "channel {channel} at {x},{y}");
+            }
+        }
+    }
+}
+
 /// The alpha of the pixel at (x, y) of a straight-alpha RGBA8 render.
 fn alpha(px: &[u8], size: u32, x: u32, y: u32) -> u8 {
     px[((y * size + x) * 4 + 3) as usize]

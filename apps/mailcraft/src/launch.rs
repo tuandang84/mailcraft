@@ -46,6 +46,14 @@ pub fn first_mailbox(sample: bool, chosen: Option<PathBuf>, progress: &OpenProgr
         Ok(true) => {}
         Ok(false) => {
             // A first start: the settings folder has to be there for the mailbox to be saved in it.
+            if ours && mailcraft_engine::pst_store::is_path(&path) {
+                let legacy = mailcraft_control_key::settings_dir().map(|p| p.join("mailbox.mailcraft"));
+                if let Err(why) = prepare_default(&path, legacy.as_deref()) {
+                    return Arrival::unreadable(Trouble::Unreadable(why));
+                }
+                // The PST has been created and verified; take the normal opening path below.
+                return first_mailbox(false, Some(path), progress);
+            }
             if ours && let Some(dir) = path.parent() {
                 let _ = mailcraft_engine::store::create_private_dir_all(dir);
             }
@@ -81,6 +89,29 @@ pub fn first_mailbox(sample: bool, chosen: Option<PathBuf>, progress: &OpenProgr
             Arrival::unreadable(Trouble::Unreadable(e))
         }
     }
+}
+
+/// Establish the new default without modifying a previous mailbox. A failed conversion leaves
+/// that source intact, and a failed write is never replaced with another storage format.
+fn prepare_default(path: &std::path::Path, legacy: Option<&std::path::Path>) -> Result<(), String> {
+    if path.try_exists().map_err(|e| e.to_string())? {
+        return Err("the destination PST already exists; it was left unchanged".into());
+    }
+    if let Some(dir) = path.parent() {
+        mailcraft_engine::store::create_private_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    }
+    let mut mailbox = Mailbox::with_local_account("", "");
+    if let Some(source) = legacy.filter(|p| *p != path) {
+        match source.try_exists() {
+            Ok(true) => {
+                mailbox = mailcraft_engine::io::open_path(source)?;
+            }
+            Ok(false) => {}
+            Err(e) => return Err(format!("couldn't check the previous mailbox: {e}")),
+        }
+    }
+    mailcraft_engine::store::save(path, &mailbox)?;
+    Ok(())
 }
 
 #[cfg(test)]

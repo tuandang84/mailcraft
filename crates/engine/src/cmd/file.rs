@@ -270,7 +270,11 @@ fn save(s: &mut Session, v: &Value) -> CmdResult {
         if elsewhere {
             refuse_while_importing(s)?;
         }
-        let saved = if elsewhere {
+        let saved = if crate::pst_store::is_path(std::path::Path::new(&path)) {
+            let destination = std::path::Path::new(&path);
+            let source = s.path.as_deref().unwrap_or(destination);
+            crate::store::save_pst_from(destination, source, &s.mailbox).map_err(fail)?
+        } else if elsewhere {
             // The content the mailbox keeps outside memory is copied (or linked) beside the new
             // file, one file at a time, rather than every part of every message read in at once.
             if let Some(from) = s.path.as_deref() {

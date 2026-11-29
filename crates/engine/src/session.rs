@@ -2608,6 +2608,10 @@ impl Session {
                 }
             }
             Err(e) => {
+                #[cfg(not(target_arch = "wasm32"))]
+                if e.to_string().contains(crate::pst_store::BUSY_CONTENT) {
+                    return Err(e);
+                }
                 log::warn!("message {id}: the bytes it came as couldn't be read ({e}); it is written from its parts and asked for again");
                 copy.original = None;
                 self.want_original(id);
@@ -2769,6 +2773,12 @@ impl Session {
             picked.get(at).copied().unwrap_or(false)
         };
         let loaded = loaded_into(&mut copy, |part| self.content(id, part), &again);
+        // A short exclusive PST commit is contention, not a damaged or missing body.
+        // Leave it deferred so the next read retries rather than persisting an unavailable notice.
+        #[cfg(not(target_arch = "wasm32"))]
+        if loaded.as_ref().is_err_and(|e| e.to_string().contains(crate::pst_store::BUSY_CONTENT)) {
+            return loaded.map(|_| true);
+        }
         if let Err(e) = &loaded
             && copy.body_is_kept()
             && let Some(kept) = copy.kept.as_deref_mut()
