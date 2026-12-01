@@ -297,6 +297,17 @@ fn direction_label(sort: SortBy, descending: bool) -> &'static str {
 fn list_header(app: &mut MailApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), HEADER_H), Sense::hover());
+    // Use the header's top line so the switch leaves the message viewport as tall as before.
+    let control = Rect::from_min_max(r.min + vec2(TEXT_LEFT - 1.0, 0.0), pos2(r.max.x - lane_width(app) - 4.0, r.min.y + 22.0));
+    let mut conversations = app.session.view.conversations;
+    let response =
+        ui.place(control, egui::Checkbox::new(&mut conversations, egui::RichText::new(tl!("Group related mail")).font(regular(12.0)))).on_hover_text(
+            tl!("Group replies into conversations. Use the arrow beside a conversation to show or hide its messages. This choice is remembered."),
+        );
+    app.hit.add("listConversations", 0, response.rect);
+    if response.changed() {
+        let _ = app.run("view.conversations", json!({"value": conversations}));
+    }
     let rows_end = r.max.x - lane_width(app);
 
     // The arrow: up while the list starts where its arrangement naturally starts (the newest,
@@ -374,7 +385,7 @@ fn list_header(app: &mut MailApp, ui: &mut Ui) {
         if w < TAB_MIN / 2.0 {
             continue;
         }
-        let tab = Rect::from_min_max(pos2(x, r.min.y + 18.0), pos2(x + w + 3.0, r.max.y));
+        let tab = Rect::from_min_max(pos2(x, r.min.y + 22.0), pos2(x + w + 3.0, r.max.y));
         let resp = ui.interact(tab.expand2(vec2(5.0, 0.0)), ui.scope_id().with(("list_tab", n)), Sense::click());
         app.hit.add("listTab", n, tab);
         paint_clipped(ui.painter(), pos2(x + 2.0, r.min.y + 31.5), w + 1.0, label, regular(SENDER_TEXT), if on { t.accent_text } else { t.text });

@@ -172,3 +172,63 @@ fn pop3_history_and_messages_survive_incremental_pst_save_and_reopen() {
     assert_eq!(apply(&mut s, replay)["new"], 0);
     assert_eq!(s.mailbox.messages.values().filter(|m| m.account == account).count(), 2);
 }
+
+#[test]
+fn pop3_related_mail_groups_after_incremental_pst_reopen_without_merging_unrelated_mail() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("conversations.pst");
+    let (mut s, account) = session();
+    let mut result = downloaded(&s, account, &["original", "reply", "unrelated"]);
+    let pop = result.pop3.as_mut().unwrap();
+    for (n, entry) in pop.new.iter_mut().enumerate() {
+        let m = &mut entry.message;
+        m.subject = if n == 1 { "Re: Project update" } else { "Project update" }.into();
+        m.message_id = format!("message-{n}@example.org");
+        m.date = 1_000 + n as i64;
+        m.received = m.date;
+        if n == 1 {
+            m.in_reply_to = "message-0@example.org".into();
+            m.references = vec![m.in_reply_to.clone()];
+        }
+    }
+    apply(&mut s, result);
+    s.run("folder.select", &json!({"kind": "inbox", "account": account})).unwrap();
+    s.run("view.conversations", &json!({"value": true})).unwrap();
+    let original = s.mailbox.messages.values().find(|m| m.message_id == "message-0@example.org").unwrap().id;
+    let reply = s.mailbox.messages.values().find(|m| m.message_id == "message-1@example.org").unwrap().id;
+    let unrelated = s.mailbox.messages.values().find(|m| m.message_id == "message-2@example.org").unwrap().id;
+    assert_eq!(s.rows().len(), 2);
+    let sent = s.mailbox.folder_of_kind(account, FolderKind::Sent).unwrap();
+    s.mailbox
+        .add_message(Message {
+            account,
+            folder: sent,
+            subject: "Re: Project update".into(),
+            message_id: "answer@example.org".into(),
+            in_reply_to: "message-1@example.org".into(),
+            references: vec!["message-0@example.org".into(), "message-1@example.org".into()],
+            date: 2_000,
+            received: 2_000,
+            ..Default::default()
+        })
+        .unwrap();
+    s.run("file.save", &json!({"path": path})).unwrap();
+    s.run("mail.markRead", &json!({"id": original, "value": true})).unwrap();
+    s.run("file.save", &json!({})).unwrap();
+    s.run("file.new", &json!({})).unwrap();
+    s.run("file.open", &json!({"path": path})).unwrap();
+    s.run("folder.select", &json!({"kind": "inbox", "account": account})).unwrap();
+    s.run("view.conversations", &json!({"value": true})).unwrap();
+    let rows = s.rows();
+    assert_eq!(rows.len(), 2);
+    let group = rows.iter().find(|r| r.members.contains(&original)).unwrap();
+    assert!(group.members.contains(&reply) && !group.members.contains(&unrelated));
+    assert_eq!(group.others.len(), 1, "the sent reply is still part of the conversation");
+    s.run("mail.expandConversation", &json!({"id": group.id})).unwrap();
+    assert_eq!(s.rows().iter().filter(|r| r.under == Some(group.id)).count(), 3);
+    s.run("view.conversations", &json!({"value": false})).unwrap();
+    assert_eq!(s.rows().len(), 3);
+    let replay = downloaded(&s, account, &["original", "reply", "unrelated"]);
+    assert_eq!(apply(&mut s, replay)["new"], 0, "grouping preserves the POP3 download history");
+    assert!(cmd::account::sync_request(&s, account).unwrap().ops.is_empty());
+}

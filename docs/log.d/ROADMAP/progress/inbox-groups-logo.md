@@ -1,0 +1,1 @@
+| 2026-12-01 | INBOX-GROUPS: expose Group related mail above the Inbox list, using existing conversation links and saved view preferences; update the local desktop logo from the supplied PNG with its exterior white matte made transparent |

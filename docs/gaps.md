@@ -16,6 +16,10 @@ Local fork note for gap 12: the [Windows PST preview](local-pst-storage.md) can 
 folders, messages and attachments to a Unicode PST, including incremental working-store saves.
 Contacts, calendar and tasks remain MailCraft metadata; this is not full Outlook export parity.
 
+Local fork note for mail grouping: [Group related mail](related-mail.md) is directly available
+above the Inbox list. It exposes the existing conversation view and remembers the choice;
+unrelated messages with distinct identities remain separate even when their subjects match.
+
 ## Ranked
 
 | # | Gap | B | Evidence | Impact | Hours | Doc |

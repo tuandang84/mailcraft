@@ -43,6 +43,36 @@ fn click(w: &mut testing::Window, kind: &str, id: Id) {
 }
 
 #[test]
+fn the_inbox_switch_groups_related_mail_and_remembers_both_choices() {
+    let (mut w, newer, older, reply) = release_checklist();
+    let control = w.state().hit.rect("listConversations", 0).unwrap();
+    let tab = w.state().hit.rect("listTab", 0).unwrap();
+    assert!(control.max.y <= tab.min.y, "the checkbox and filter tabs have separate hit areas");
+    w.state_mut().execute("view.conversations", json!({"value": false})).unwrap();
+    w.run_steps(3);
+    let mailbox_before = serde_json::to_value(&w.state().session.mailbox).unwrap();
+    assert!(w.state_mut().session.rows().iter().all(|r| !r.conversation()));
+    click(&mut w, "listConversations", 0);
+    assert!(w.state().session.view.conversations);
+    assert!(w.state_mut().session.rows().iter().any(|r| r.id == newer && r.members.contains(&older)));
+    click(&mut w, "conversationArrow", newer);
+    let under = drawn_under(&mut w, newer);
+    assert!([newer, older, reply].iter().all(|id| under.contains(id)), "{under:?}");
+    assert_eq!(serde_json::to_value(&w.state().session.mailbox).unwrap(), mailbox_before, "grouping changes the view alone");
+    let saved = serde_json::to_string(&w.state().prefs()).unwrap();
+    let mut reopened =
+        crate::MailApp::new(crate::Session::at(mailcraft_engine::sample::mailbox(testing::now(), 0), testing::now(), 0), crate::Services::default());
+    reopened.apply_prefs(serde_json::from_str(&saved).unwrap());
+    assert!(reopened.session.view.conversations);
+    click(&mut w, "listConversations", 0);
+    assert!(!w.state().session.view.conversations);
+    assert!(w.state_mut().session.rows().iter().all(|r| !r.conversation() && r.under.is_none()));
+    let saved = serde_json::to_string(&w.state().prefs()).unwrap();
+    reopened.apply_prefs(serde_json::from_str(&saved).unwrap());
+    assert!(!reopened.session.view.conversations);
+}
+
+#[test]
 fn the_arrow_opens_and_closes_the_conversation_and_leaves_the_selection_alone() {
     let (mut w, newer, older, reply) = release_checklist();
     let other = w.state_mut().session.rows().iter().find(|r| r.id != newer).map(|r| r.id).unwrap();

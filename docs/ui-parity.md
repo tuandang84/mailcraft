@@ -8,6 +8,10 @@ Outlook users know. No pixel of the target's artwork is used: every icon is draw
 
 ## The window
 
+Local desktop fork: the message list exposes a **Group related mail** checkbox above All/Unread.
+It uses the existing `view.conversations` command, remembers the choice, and leaves each message
+and folder intact. See [Group related mail](related-mail.md).
+
 | Part | State | Notes |
 |---|---|---|
 | 2026-11-01 | minor | #286: a message being written in a window of its own (New Email, Pop Out, a double-clicked draft, replies from a message's window or by the Options switch); its ribbon with Format Text; Save / Don't Save / Cancel on closing; quitting saves every message to Drafts |

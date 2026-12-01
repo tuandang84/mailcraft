@@ -6757,6 +6757,16 @@ msgid "Group"
 msgstr "Groep"
 
 #. interface
+#: crates/ui-egui/src/mail_view.rs
+msgid "Group related mail"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/mail_view.rs
+msgid "Group replies into conversations. Use the arrow beside a conversation to show or hide its messages. This choice is remembered."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/merge_contacts.rs
 #, fuzzy
 msgid "Group {n} of {total}"

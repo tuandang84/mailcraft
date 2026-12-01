@@ -16,6 +16,10 @@ Local Windows fork preview: a [working Unicode PST](docs/local-pst-storage.md) s
 and attachments with deferred reads, incremental saves and journal recovery, up to 32 GiB.
 This preview does not change the upstream beta checklist or project non-mail objects into Outlook.
 
+The local desktop build also offers [Group related mail](docs/related-mail.md) directly above
+the Inbox list, using the existing reply-header and server-conversation links, with the choice
+remembered between starts.
+
 ## Headline numbers (2026-11-16)
 
 | Number | Value | Kind |

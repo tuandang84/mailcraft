@@ -14,7 +14,7 @@ fn the_embedded_raster_matches_the_supplied_logo_pixels() {
         let rendered = actual.get_pixel(x, y);
         assert!(pixel[3].abs_diff(rendered[3]) <= 1, "alpha at {x},{y}");
         if pixel[3] != 0 {
-            // Premultiplication may round colours at the transparent circular edge.
+            // Premultiplication may round colours at the transparent rounded edge.
             let tolerance = (255 / u16::from(pixel[3]) + 1).min(255) as u8;
             for channel in 0..3 {
                 assert!(pixel[channel].abs_diff(rendered[channel]) <= tolerance, "channel {channel} at {x},{y}");
@@ -29,17 +29,42 @@ fn alpha(px: &[u8], size: u32, x: u32, y: u32) -> u8 {
 }
 
 #[test]
-fn the_tile_fills_the_canvas_and_its_corners_are_cut() {
+fn the_supplied_tile_fills_the_canvas_with_transparent_corners_and_an_opaque_envelope() {
     let d = Drawing::parse(SVG).unwrap();
     let size = 256;
     let px = d.render(size, 1.0, 1.0).unwrap();
     assert_eq!(px.len(), (size * size * 4) as usize);
-    // The rounded corners are see-through; the middle of each edge and the centre are not.
+    // The supplied tile is a little taller than wide. Its own rounded outline and the small
+    // margin that preserves its proportions are see-through, rather than a white square.
     for (x, y) in [(0, 0), (size - 1, 0), (0, size - 1), (size - 1, size - 1)] {
         assert_eq!(alpha(&px, size, x, y), 0, "corner {x},{y}");
     }
-    for (x, y) in [(size / 2, 1), (size / 2, size - 2), (1, size / 2), (size - 2, size / 2), (size / 2, size / 2)] {
+    for (x, y) in [(size / 2, 8), (size / 2, size - 9), (8, size / 2), (size - 9, size / 2), (size / 2, size / 2)] {
         assert_eq!(alpha(&px, size, x, y), 255, "{x},{y}");
+    }
+    // Making the exterior white transparent must not punch holes in the cream envelope.
+    for y in 90..190 {
+        for x in 70..185 {
+            assert_eq!(alpha(&px, size, x, y), 255, "envelope {x},{y}");
+        }
+    }
+}
+
+#[test]
+fn every_committed_platform_png_has_transparency_outside_and_an_opaque_center() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/app-icon");
+    let mut paths = vec![root.join("mailcraft-1024.png"), root.join("mailcraft-macos-512.png")];
+    for size in [16, 24, 32, 48, 64, 128, 256, 512] {
+        paths.push(root.join(format!("hicolor/{size}x{size}/apps/{APP_ID}.png")));
+    }
+    for path in paths {
+        let image = image::open(&path).unwrap().to_rgba8();
+        let (w, h) = image.dimensions();
+        assert_eq!(w, h, "{}", path.display());
+        for (x, y) in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)] {
+            assert_eq!(image.get_pixel(x, y)[3], 0, "{} corner {x},{y}", path.display());
+        }
+        assert_eq!(image.get_pixel(w / 2, h / 2)[3], 255, "{} envelope", path.display());
     }
 }
 

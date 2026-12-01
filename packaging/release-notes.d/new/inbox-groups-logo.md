@@ -1,0 +1,1 @@
+- The Inbox now has a **Group related mail** checkbox above the list, with the choice remembered. Expand a conversation to read its replies, including sent replies, using the existing conversation links. The local desktop build uses the owner's replacement logo with a transparent exterior (INBOX-GROUPS).
