@@ -1,0 +1,1 @@
+| 2026-11-30 | POP3-LOCAL: POP3 receiving with TLS/STLS, persistent UIDL deduplication and SMTP sending; local folder/flag/deletion semantics and no server deletion requests; synthetic tests, real-provider acceptance outstanding |

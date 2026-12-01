@@ -964,6 +964,16 @@ fn returned(out: &mut Mailbox, now: &Mailbox) {
 /// The changes waiting to go to the server are as now, less those the change added and plus
 /// those it took away.
 fn leave_alone(out: &mut Mailbox, touched: &Touched, now: &Mailbox, g: &BTreeSet<Id>) {
+    // POP3 receipt history belongs to the server mailbox, not to a local move/flag undo step.
+    // Keep an older source's history only when undo actually restores that source's settings.
+    for account in &mut out.accounts {
+        if let Some(current) = now.account(account.id)
+            && mailcraft_model::pop::Pop3Source::of(account) == mailcraft_model::pop::Pop3Source::of(current)
+            && current.kind == AccountKind::Pop3
+        {
+            account.pop3 = current.pop3.clone();
+        }
+    }
     // Accounts that the undo takes away again (one the change added): nothing of theirs stays.
     let gone: BTreeSet<Id> = now.accounts.iter().map(|a| a.id).filter(|id| !out.accounts.iter().any(|a| a.id == *id)).collect();
     // Only the messages the two differ in: one that is the same in both is as now already.

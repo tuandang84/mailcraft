@@ -4316,6 +4316,11 @@ msgid "Couldn't read the list of folders"
 msgstr "Nem sikerült elolvasni a mappákat"
 
 #. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "Couldn't receive POP3 mail"
+msgstr ""
+
+#. why a mail server couldn't be used
 #: crates/net/src/sync.rs
 #, fuzzy
 msgid "Couldn't reconnect to carry on with \"{name}\""
@@ -7736,6 +7741,11 @@ msgstr "Az eredeti üzenet beillesztése válaszadáskor"
 msgid "Incoming mail (IMAP)"
 msgstr "Bejövő levél (IMAP)"
 
+#. interface
+#: crates/ui-egui/src/account_setup.rs
+msgid "Incoming mail (POP3)"
+msgstr ""
+
 #. command label, ribbon
 #: crates/engine/src/cmd/format.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -9045,12 +9055,6 @@ msgstr "A MailCraft nem ismeri a cím beállításait. Az alábbi szerverek csak
 #, fuzzy
 msgid "MailCraft doesn't rename or move a JMAP account's folders yet: its server wouldn't be told"
 msgstr "A MailCraft még nem nevezi át vagy mozgatja át a JMAP fiók mappáit: a szerverét nem mondták el"
-
-#. interface
-#: crates/ui-egui/src/account_setup.rs
-#, fuzzy
-msgid "MailCraft doesn't support POP yet. Use your provider's IMAP server instead (usually imap.<your domain>, port 993)."
-msgstr "MailCraft még nem támogatja a POP-t. Használja a szolgáltató IMAP szerverét helyette (általában az imap. < domain>, port 993)."
 
 #. interface
 #: crates/ui-egui/src/dav_job.rs
@@ -12421,9 +12425,8 @@ msgstr "Egyéb"
 
 #. name
 #: crates/ui-egui/src/account_setup.rs
-#, fuzzy
-msgid "Other (IMAP)"
-msgstr "Egyéb (IMAP)"
+msgid "Other (IMAP / POP3)"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/calendar_view.rs
@@ -12568,6 +12571,21 @@ msgstr "A PLAIN-nek felhasználói névre és jelszóra van szüksége NUL karak
 #, fuzzy
 msgid "PM"
 msgstr "du."
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "POP3 currently requires a password or app password, not OAuth"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/account_setup.rs
+msgid "POP3 leaves mail on the server. Folders, read status and deletions stay on this computer. The server must support UIDL."
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "POP3 left {n} oversized messages on the server; they were not marked as downloaded"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/credits.rs
@@ -19880,6 +19898,11 @@ msgid "This list's page isn't one that can be opened."
 msgstr "Ez a listaoldal nem nyitható meg."
 
 #. interface
+#: crates/ui-egui/src/account_setup.rs
+msgid "This looks like a POP3 server. Select POP3 in Server settings, or use your provider's IMAP server."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup/exchange.rs
 #, fuzzy
 msgid "This mailbox is in Microsoft 365"
@@ -22573,6 +22596,11 @@ msgstr "a JMAP használatára vagy a JMAP-ról csak a fiók eltávolításával 
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
+msgid "an account becomes a POP3 account, or stops being one, only by being removed and added again"
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/account.rs
 #, fuzzy
 msgid "an account becomes an Exchange server account, or stops being one, only by being removed and added again"
 msgstr "az Exchange-fióktípusra vagy más típusra a fiók eltávolításával és újbóli hozzáadásával lehet váltani"
@@ -22783,7 +22811,7 @@ msgid "due"
 msgstr "esedékes"
 
 #. why a mail server couldn't be used
-#: crates/net/src/sync.rs crates/proto/src/imap/password.rs
+#: crates/net/src/sync.rs crates/net/src/sync/pop3.rs crates/proto/src/imap/password.rs
 #, fuzzy
 msgid "enter a password to sign in"
 msgstr "jelszót kell megadnia a bejelentkezéshez"
@@ -24035,6 +24063,11 @@ msgid "show a desktop alert"
 msgstr "asztali értesítés megjelenítése"
 
 #. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "sign in to POP3 first"
+msgstr ""
+
+#. why a mail server couldn't be used
 #: crates/net/src/lib.rs
 #, fuzzy
 msgid "sign in to the account first"
@@ -24232,7 +24265,42 @@ msgid "the OpenPGP key is larger than a Public key is kept"
 msgstr "A OpenPGP kulcs nagyobb, mint egy nyilvános kulcs."
 
 #. why a mail server couldn't be used
-#: crates/net/src/sync.rs
+#: crates/net/src/sync/pop3.rs
+msgid "the POP3 account has no incoming server"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "the POP3 download history is full; no old ids were forgotten and no mail was removed"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "the POP3 message is larger than the download limit"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "the POP3 server sent an invalid or oversized response"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "the POP3 server sent data after STLS before encryption"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "the POP3 server's UIDL and LIST responses disagree; no messages were downloaded"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "the POP3 user name or password can't be sent"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync.rs crates/net/src/sync/pop3.rs
 #, fuzzy
 msgid "the account has no incoming server"
 msgstr "a fiókhoz nincs beállítva bejövő levelek kiszolgálója"
@@ -27845,6 +27913,14 @@ msgstr "−Bin"
 #, fuzzy
 msgid "−Lines"
 msgstr "−Sorok"
+
+#, fuzzy
+#~ msgid "MailCraft doesn't support POP yet. Use your provider's IMAP server instead (usually imap.<your domain>, port 993)."
+#~ msgstr "MailCraft még nem támogatja a POP-t. Használja a szolgáltató IMAP szerverét helyette (általában az imap. < domain>, port 993)."
+
+#, fuzzy
+#~ msgid "Other (IMAP)"
+#~ msgstr "Egyéb (IMAP)"
 
 #, fuzzy
 #~ msgid "Read-only"

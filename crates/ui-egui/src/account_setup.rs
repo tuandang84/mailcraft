@@ -146,7 +146,7 @@ impl Kind {
             Kind::Google => "Google",
             Kind::Yahoo => "Yahoo",
             Kind::ICloud => "iCloud",
-            Kind::Other => "Other (IMAP)",
+            Kind::Other => "Other (IMAP / POP3)",
             Kind::Local => "This device only",
             Kind::Exchange => "Exchange server (your organisation's own)",
         }
@@ -440,6 +440,8 @@ impl GmailSwitches {
 
 /// The Add Account wizard, and Account Settings for an account that exists.
 pub struct AccountSetup {
+    /// Explicit choice: never infer a protocol from a server name alone.
+    pop3: bool,
     page: Page,
     /// Google refused the password: the password page links to Google's App passwords page.
     app_passwords: bool,
@@ -613,6 +615,7 @@ fn google_conversion_ready(account: &Account) -> bool {
 impl AccountSetup {
     fn blank(page: Page) -> AccountSetup {
         AccountSetup {
+            pop3: false,
             page,
             email: String::new(),
             name: String::new(),
@@ -748,6 +751,7 @@ impl AccountSetup {
             w.gmail = Some(GmailSwitches { show: (show, show), primary_only: (primary, primary) });
         }
         w.graph = a.kind == AccountKind::Microsoft;
+        w.pop3 = a.kind == AccountKind::Pop3;
         w.newer = a.kind == AccountKind::Unknown;
         if !w.newer {
             w.color = Some((a.color, a.color));
@@ -811,6 +815,9 @@ impl AccountSetup {
         }
         let name = if self.name.trim().is_empty() { line(fallback, LINE) } else { self.name.trim().to_string() };
         let mut m = object(json!({"email": email, "displayName": name, "username": self.login(email)}));
+        if self.pop3 {
+            m.insert("kind".into(), json!("pop3"));
+        }
         for (key, server) in [("incoming", &self.incoming), ("outgoing", &self.outgoing)] {
             if let Some(v) = server.value() {
                 m.insert(key.into(), v);
@@ -882,7 +889,7 @@ impl AccountSetup {
             name: email.to_string(),
             email: email.to_string(),
             display_name: self.name.trim().to_string(),
-            kind: AccountKind::Imap,
+            kind: if self.pop3 { AccountKind::Pop3 } else { AccountKind::Imap },
             incoming: self.incoming.server(),
             outgoing: self.outgoing.server(),
             username: self.login(email),
@@ -935,10 +942,8 @@ impl AccountSetup {
         if incoming.port().is_none() || outgoing.port().is_none() {
             return Some(tl!("A port is a number from 1 to 65535").to_string());
         }
-        if !incoming.host.trim().is_empty() && mailcraft_model::pop::looks_like_pop(&incoming.host, incoming.port().unwrap_or(0)) {
-            return Some(
-                tl!("MailCraft doesn't support POP yet. Use your provider's IMAP server instead (usually imap.<your domain>, port 993).").to_string(),
-            );
+        if !self.pop3 && !incoming.host.trim().is_empty() && mailcraft_model::pop::looks_like_pop(&incoming.host, incoming.port().unwrap_or(0)) {
+            return Some(tl!("This looks like a POP3 server. Select POP3 in Server settings, or use your provider's IMAP server.").to_string());
         }
         if self.edit.is_some() {
             match self.oauth.as_ref().map(|oauth| oauth.provider) {
@@ -979,6 +984,7 @@ impl AccountSetup {
 
     /// Take over what `account.preset` answered.
     fn take(&mut self, preset: Preset) {
+        self.pop3 = false;
         self.google_app_password_selected = self.google_testers_only;
         self.service = preset.service;
         self.note = preset.note;
@@ -2612,7 +2618,38 @@ impl AccountSetup {
     /// The user name and the two servers.
     fn settings(&mut self, ui: &mut Ui, pass: &mut Pass) {
         field(ui, pass, "username", tl!("User name"), &mut self.username, tl!("Usually the whole address"), LINE);
-        server_row(ui, pass, tl!("Incoming mail (IMAP)"), "incoming", &mut self.incoming, "imap.example.org", (993, 143));
+        if self.edit.is_none() && self.oauth.is_none() {
+            let before = self.pop3;
+            ui.horizontal(|ui| {
+                let imap = ui.selectable_value(&mut self.pop3, false, "IMAP");
+                pass.field(&imap);
+                let pop = ui.selectable_value(&mut self.pop3, true, "POP3");
+                pass.field(&pop);
+            });
+            if self.pop3 != before {
+                let (from, to) = if self.pop3 { ("imap.", "pop.") } else { ("pop.", "imap.") };
+                if let Some(domain) = self.incoming.host.strip_prefix(from) {
+                    self.incoming.host = format!("{to}{domain}");
+                }
+                self.incoming.port = match (self.pop3, self.incoming.port.as_str()) {
+                    (true, "993") => "995".into(),
+                    (true, "143") => "110".into(),
+                    (false, "995") => "993".into(),
+                    (false, "110") => "143".into(),
+                    _ => self.incoming.port.clone(),
+                };
+            }
+        }
+        if self.pop3 {
+            server_row(ui, pass, tl!("Incoming mail (POP3)"), "incoming", &mut self.incoming, "pop.example.org", (995, 110));
+            note(
+                ui,
+                tl!("POP3 leaves mail on the server. Folders, read status and deletions stay on this computer. The server must support UIDL."),
+                pass.t.text_dim,
+            );
+        } else {
+            server_row(ui, pass, tl!("Incoming mail (IMAP)"), "incoming", &mut self.incoming, "imap.example.org", (993, 143));
+        }
         server_row(ui, pass, tl!("Outgoing mail (SMTP)"), "outgoing", &mut self.outgoing, "smtp.example.org", (465, 587));
         // A relay that takes mail without a sign-in (#836). A token always goes, so an account
         // that signs in on the provider's page has no such choice.
@@ -2916,6 +2953,7 @@ mod tests {
     mod help;
     /// Explicit confirmation of personal Outlook.com custom-domain aliases.
     mod legacy_alias;
+    mod pop3_ui_tests;
     /// An outgoing server that needs no sign-in (#836).
     mod relay_without_sign_in;
     /// The password's eye (#438).

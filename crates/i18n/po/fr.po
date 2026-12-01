@@ -4302,6 +4302,11 @@ msgid "Couldn't read the list of folders"
 msgstr "Impossible de lire la liste des dossiers"
 
 #. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "Couldn't receive POP3 mail"
+msgstr ""
+
+#. why a mail server couldn't be used
 #: crates/net/src/sync.rs
 #, fuzzy
 msgid "Couldn't reconnect to carry on with \"{name}\""
@@ -7707,6 +7712,11 @@ msgstr "Inclure le message d'origine dans les réponses"
 msgid "Incoming mail (IMAP)"
 msgstr "Courrier entrant (IMAP)"
 
+#. interface
+#: crates/ui-egui/src/account_setup.rs
+msgid "Incoming mail (POP3)"
+msgstr ""
+
 #. command label, ribbon
 #: crates/engine/src/cmd/format.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -9011,12 +9021,6 @@ msgstr "MailCraft ne connaît pas les paramètres de cette adresse. Les serveurs
 #, fuzzy
 msgid "MailCraft doesn't rename or move a JMAP account's folders yet: its server wouldn't be told"
 msgstr "MailCraft ne renomme ni ne déplace encore les dossiers d'un compte JMAP : son serveur n'en serait pas informé"
-
-#. interface
-#: crates/ui-egui/src/account_setup.rs
-#, fuzzy
-msgid "MailCraft doesn't support POP yet. Use your provider's IMAP server instead (usually imap.<your domain>, port 993)."
-msgstr "MailCraft ne prend pas encore en charge POP. Utilisez plutôt le serveur IMAP de votre fournisseur (en général imap.<votre domaine>, port 993)."
 
 #. interface
 #: crates/ui-egui/src/dav_job.rs
@@ -12379,9 +12383,8 @@ msgstr "Autre"
 
 #. name
 #: crates/ui-egui/src/account_setup.rs
-#, fuzzy
-msgid "Other (IMAP)"
-msgstr "Autre (IMAP)"
+msgid "Other (IMAP / POP3)"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/calendar_view.rs
@@ -12526,6 +12529,21 @@ msgstr "PLAIN demande un nom d'utilisateur et un mot de passe sans caractère NU
 #, fuzzy
 msgid "PM"
 msgstr "PM"
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "POP3 currently requires a password or app password, not OAuth"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/account_setup.rs
+msgid "POP3 leaves mail on the server. Folders, read status and deletions stay on this computer. The server must support UIDL."
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "POP3 left {n} oversized messages on the server; they were not marked as downloaded"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/credits.rs
@@ -19802,6 +19820,11 @@ msgid "This list's page isn't one that can be opened."
 msgstr "La page de cette liste ne peut pas être ouverte."
 
 #. interface
+#: crates/ui-egui/src/account_setup.rs
+msgid "This looks like a POP3 server. Select POP3 in Server settings, or use your provider's IMAP server."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup/exchange.rs
 #, fuzzy
 msgid "This mailbox is in Microsoft 365"
@@ -22482,6 +22505,11 @@ msgstr "un compte ne devient un compte JMAP, ou cesse de l'être, qu'en étant s
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
+msgid "an account becomes a POP3 account, or stops being one, only by being removed and added again"
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/account.rs
 #, fuzzy
 msgid "an account becomes an Exchange server account, or stops being one, only by being removed and added again"
 msgstr "un compte ne devient un compte de serveur Exchange, ou cesse de l'être, qu'en étant supprimé puis ajouté de nouveau"
@@ -22692,7 +22720,7 @@ msgid "due"
 msgstr "échéance"
 
 #. why a mail server couldn't be used
-#: crates/net/src/sync.rs crates/proto/src/imap/password.rs
+#: crates/net/src/sync.rs crates/net/src/sync/pop3.rs crates/proto/src/imap/password.rs
 #, fuzzy
 msgid "enter a password to sign in"
 msgstr "saisissez un mot de passe pour vous connecter"
@@ -23943,6 +23971,11 @@ msgid "show a desktop alert"
 msgstr "afficher une alerte sur le bureau"
 
 #. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "sign in to POP3 first"
+msgstr ""
+
+#. why a mail server couldn't be used
 #: crates/net/src/lib.rs
 #, fuzzy
 msgid "sign in to the account first"
@@ -24140,7 +24173,42 @@ msgid "the OpenPGP key is larger than a Public key is kept"
 msgstr "la clé OpenPGP est plus volumineuse que ce qu'une clé publique peut être conservée"
 
 #. why a mail server couldn't be used
-#: crates/net/src/sync.rs
+#: crates/net/src/sync/pop3.rs
+msgid "the POP3 account has no incoming server"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "the POP3 download history is full; no old ids were forgotten and no mail was removed"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "the POP3 message is larger than the download limit"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "the POP3 server sent an invalid or oversized response"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "the POP3 server sent data after STLS before encryption"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "the POP3 server's UIDL and LIST responses disagree; no messages were downloaded"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "the POP3 user name or password can't be sent"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync.rs crates/net/src/sync/pop3.rs
 #, fuzzy
 msgid "the account has no incoming server"
 msgstr "le compte n'a pas de serveur entrant"
@@ -27748,6 +27816,14 @@ msgstr "−Bin"
 #, fuzzy
 msgid "−Lines"
 msgstr "−Lignes"
+
+#, fuzzy
+#~ msgid "MailCraft doesn't support POP yet. Use your provider's IMAP server instead (usually imap.<your domain>, port 993)."
+#~ msgstr "MailCraft ne prend pas encore en charge POP. Utilisez plutôt le serveur IMAP de votre fournisseur (en général imap.<votre domaine>, port 993)."
+
+#, fuzzy
+#~ msgid "Other (IMAP)"
+#~ msgstr "Autre (IMAP)"
 
 #, fuzzy
 #~ msgid "Read-only"

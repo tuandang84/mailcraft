@@ -97,7 +97,7 @@ fn non_google_server_still_uses_existing_password_setup() {
     checks(&mut app, None);
     let mut h = open(app, json!({"email":"staff@example.org"}));
     connect_manually(&mut h);
-    click(&mut h, "Other (IMAP)");
+    click(&mut h, "Other (IMAP / POP3)");
     assert_eq!(page(&h), Some(Page::Password));
     assert!(!says(&h, "Sign in with Google"));
     assert!(!says(&h, "Use an app password instead"));

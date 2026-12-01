@@ -4316,6 +4316,11 @@ msgid "Couldn't read the list of folders"
 msgstr "无法读取文件夹列表"
 
 #. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "Couldn't receive POP3 mail"
+msgstr ""
+
+#. why a mail server couldn't be used
 #: crates/net/src/sync.rs
 #, fuzzy
 msgid "Couldn't reconnect to carry on with \"{name}\""
@@ -7735,6 +7740,11 @@ msgstr "回复时包含原始邮件"
 msgid "Incoming mail (IMAP)"
 msgstr "接收邮件（IMAP）"
 
+#. interface
+#: crates/ui-egui/src/account_setup.rs
+msgid "Incoming mail (POP3)"
+msgstr ""
+
 #. command label, ribbon
 #: crates/engine/src/cmd/format.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -9043,12 +9053,6 @@ msgstr "MailCraft 不知道此地址的服务器设置。下面的服务器地�
 #, fuzzy
 msgid "MailCraft doesn't rename or move a JMAP account's folders yet: its server wouldn't be told"
 msgstr "MailCraft 暂不支持重命名或移动 JMAP 账户的文件夹：这些更改不会通知服务器"
-
-#. interface
-#: crates/ui-egui/src/account_setup.rs
-#, fuzzy
-msgid "MailCraft doesn't support POP yet. Use your provider's IMAP server instead (usually imap.<your domain>, port 993)."
-msgstr "MailCraft 尚不支持 POP。请改用服务提供商的 IMAP 服务器（通常为 imap.<your domain>，端口 993）。"
 
 #. interface
 #: crates/ui-egui/src/dav_job.rs
@@ -12418,9 +12422,8 @@ msgstr "其他"
 
 #. name
 #: crates/ui-egui/src/account_setup.rs
-#, fuzzy
-msgid "Other (IMAP)"
-msgstr "其他（IMAP）"
+msgid "Other (IMAP / POP3)"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/calendar_view.rs
@@ -12565,6 +12568,21 @@ msgstr "PLAIN 需要不带 NUL 字符的用户名和密码"
 #, fuzzy
 msgid "PM"
 msgstr "下午"
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "POP3 currently requires a password or app password, not OAuth"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/account_setup.rs
+msgid "POP3 leaves mail on the server. Folders, read status and deletions stay on this computer. The server must support UIDL."
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "POP3 left {n} oversized messages on the server; they were not marked as downloaded"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/credits.rs
@@ -19861,6 +19879,11 @@ msgid "This list's page isn't one that can be opened."
 msgstr "无法打开此列表的页面。"
 
 #. interface
+#: crates/ui-egui/src/account_setup.rs
+msgid "This looks like a POP3 server. Select POP3 in Server settings, or use your provider's IMAP server."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup/exchange.rs
 #, fuzzy
 msgid "This mailbox is in Microsoft 365"
@@ -22555,6 +22578,11 @@ msgstr "要将账户改为 JMAP 账户或改为其他类型，必须移除账户
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
+msgid "an account becomes a POP3 account, or stops being one, only by being removed and added again"
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/account.rs
 #, fuzzy
 msgid "an account becomes an Exchange server account, or stops being one, only by being removed and added again"
 msgstr "要将账户改为 Exchange 服务器账户或改为其他类型，必须移除账户后重新添加"
@@ -22762,7 +22790,7 @@ msgid "due"
 msgstr "到期"
 
 #. why a mail server couldn't be used
-#: crates/net/src/sync.rs crates/proto/src/imap/password.rs
+#: crates/net/src/sync.rs crates/net/src/sync/pop3.rs crates/proto/src/imap/password.rs
 #, fuzzy
 msgid "enter a password to sign in"
 msgstr "输入密码登录"
@@ -24014,6 +24042,11 @@ msgid "show a desktop alert"
 msgstr "显示桌面通知"
 
 #. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "sign in to POP3 first"
+msgstr ""
+
+#. why a mail server couldn't be used
 #: crates/net/src/lib.rs
 #, fuzzy
 msgid "sign in to the account first"
@@ -24211,7 +24244,42 @@ msgid "the OpenPGP key is larger than a Public key is kept"
 msgstr "OpenPGP 密钥超过公钥可保存的大小上限"
 
 #. why a mail server couldn't be used
-#: crates/net/src/sync.rs
+#: crates/net/src/sync/pop3.rs
+msgid "the POP3 account has no incoming server"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "the POP3 download history is full; no old ids were forgotten and no mail was removed"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "the POP3 message is larger than the download limit"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "the POP3 server sent an invalid or oversized response"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "the POP3 server sent data after STLS before encryption"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "the POP3 server's UIDL and LIST responses disagree; no messages were downloaded"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "the POP3 user name or password can't be sent"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync.rs crates/net/src/sync/pop3.rs
 #, fuzzy
 msgid "the account has no incoming server"
 msgstr "此账户没有收件服务器"
@@ -27691,6 +27759,14 @@ msgstr "−二进制"
 #, fuzzy
 msgid "−Lines"
 msgstr "−行"
+
+#, fuzzy
+#~ msgid "MailCraft doesn't support POP yet. Use your provider's IMAP server instead (usually imap.<your domain>, port 993)."
+#~ msgstr "MailCraft 尚不支持 POP。请改用服务提供商的 IMAP 服务器（通常为 imap.<your domain>，端口 993）。"
+
+#, fuzzy
+#~ msgid "Other (IMAP)"
+#~ msgstr "其他（IMAP）"
 
 #, fuzzy
 #~ msgid "Read-only"

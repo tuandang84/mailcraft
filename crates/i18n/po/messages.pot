@@ -3589,6 +3589,11 @@ msgid "Couldn't read the list of folders"
 msgstr ""
 
 #. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "Couldn't receive POP3 mail"
+msgstr ""
+
+#. why a mail server couldn't be used
 #: crates/net/src/sync.rs
 msgid "Couldn't reconnect to carry on with \"{name}\""
 msgstr ""
@@ -6424,6 +6429,11 @@ msgstr ""
 msgid "Incoming mail (IMAP)"
 msgstr ""
 
+#. interface
+#: crates/ui-egui/src/account_setup.rs
+msgid "Incoming mail (POP3)"
+msgstr ""
+
 #. command label, ribbon
 #: crates/engine/src/cmd/format.rs crates/ui-egui/src/ribbon.rs
 msgid "Increase Indent"
@@ -7514,11 +7524,6 @@ msgstr ""
 #. what a command says
 #: crates/model/src/mailbox.rs
 msgid "MailCraft doesn't rename or move a JMAP account's folders yet: its server wouldn't be told"
-msgstr ""
-
-#. interface
-#: crates/ui-egui/src/account_setup.rs
-msgid "MailCraft doesn't support POP yet. Use your provider's IMAP server instead (usually imap.<your domain>, port 993)."
 msgstr ""
 
 #. interface
@@ -10314,7 +10319,7 @@ msgstr ""
 
 #. name
 #: crates/ui-egui/src/account_setup.rs
-msgid "Other (IMAP)"
+msgid "Other (IMAP / POP3)"
 msgstr ""
 
 #. interface
@@ -10435,6 +10440,21 @@ msgstr ""
 #. date and time, interface
 #: crates/i18n/src/date.rs crates/ui-egui/src/calendar_view.rs
 msgid "PM"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "POP3 currently requires a password or app password, not OAuth"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/account_setup.rs
+msgid "POP3 leaves mail on the server. Folders, read status and deletions stay on this computer. The server must support UIDL."
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "POP3 left {n} oversized messages on the server; they were not marked as downloaded"
 msgstr ""
 
 #. interface
@@ -16510,6 +16530,11 @@ msgid "This list's page isn't one that can be opened."
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/account_setup.rs
+msgid "This looks like a POP3 server. Select POP3 in Server settings, or use your provider's IMAP server."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup/exchange.rs
 msgid "This mailbox is in Microsoft 365"
 msgstr ""
@@ -18742,6 +18767,11 @@ msgstr ""
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
+msgid "an account becomes a POP3 account, or stops being one, only by being removed and added again"
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/account.rs
 msgid "an account becomes an Exchange server account, or stops being one, only by being removed and added again"
 msgstr ""
 
@@ -18918,7 +18948,7 @@ msgid "due"
 msgstr ""
 
 #. why a mail server couldn't be used
-#: crates/net/src/sync.rs crates/proto/src/imap/password.rs
+#: crates/net/src/sync.rs crates/net/src/sync/pop3.rs crates/proto/src/imap/password.rs
 msgid "enter a password to sign in"
 msgstr ""
 
@@ -19965,6 +19995,11 @@ msgid "show a desktop alert"
 msgstr ""
 
 #. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "sign in to POP3 first"
+msgstr ""
+
+#. why a mail server couldn't be used
 #: crates/net/src/lib.rs
 msgid "sign in to the account first"
 msgstr ""
@@ -20130,7 +20165,42 @@ msgid "the OpenPGP key is larger than a Public key is kept"
 msgstr ""
 
 #. why a mail server couldn't be used
-#: crates/net/src/sync.rs
+#: crates/net/src/sync/pop3.rs
+msgid "the POP3 account has no incoming server"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "the POP3 download history is full; no old ids were forgotten and no mail was removed"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "the POP3 message is larger than the download limit"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "the POP3 server sent an invalid or oversized response"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "the POP3 server sent data after STLS before encryption"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync/pop3.rs
+msgid "the POP3 server's UIDL and LIST responses disagree; no messages were downloaded"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/proto/src/pop3.rs
+msgid "the POP3 user name or password can't be sent"
+msgstr ""
+
+#. why a mail server couldn't be used
+#: crates/net/src/sync.rs crates/net/src/sync/pop3.rs
 msgid "the account has no incoming server"
 msgstr ""
 

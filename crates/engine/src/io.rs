@@ -458,6 +458,7 @@ fn kind_name(kind: AccountKind) -> &'static str {
     match kind {
         AccountKind::Local => "this computer",
         AccountKind::Imap => "an IMAP account",
+        AccountKind::Pop3 => "a POP3 account",
         AccountKind::Microsoft => "a Microsoft account",
         AccountKind::Jmap => "a JMAP account",
         AccountKind::Exchange => "an Exchange server account",
@@ -470,6 +471,7 @@ fn kind_word(kind: AccountKind) -> &'static str {
     match kind {
         AccountKind::Local => "local",
         AccountKind::Imap => "imap",
+        AccountKind::Pop3 => "pop3",
         AccountKind::Microsoft => "microsoft",
         AccountKind::Jmap => "jmap",
         AccountKind::Exchange => "exchange",

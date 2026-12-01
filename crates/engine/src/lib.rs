@@ -8,6 +8,9 @@
 //! JSON control channel and the MCP server all call [`Session::run`].
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
+#[cfg(test)]
+mod pop3_tests;
+
 /// A text with values (`mailcraft_i18n::Text`): `said!("no folder named {name}", name)`, or
 /// `said!("{name} is larger than {mb} MB", name, mb = MAX >> 20)`. The template is a literal, so
 /// `cargo xtask i18n` finds it; a value that is interface text itself is `mailcraft_i18n::Arg::words(…)`.

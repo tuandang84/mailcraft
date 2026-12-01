@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! MailCraft mail protocols without sockets.
 //!
-//! [`smtp::Smtp`] and [`imap::Imap`] speak SMTP (RFC 5321, 3207, 4954) and IMAP4rev1 (RFC 3501,
+//! [`smtp::Smtp`], [`pop3::Pop3`] and [`imap::Imap`] speak SMTP (RFC 5321, 3207, 4954),
+//! POP3 with STLS (RFC 1939, 2595), and IMAP4rev1 (RFC 3501,
 //! 4315, 4959, 6154, 6851) over any `Read + Write` stream: a TLS socket on the desktop (`mailcraft-net`), a scripted
 //! transcript in the tests. Everything a server sends is treated as hostile: lines, literals and
 //! response counts are capped, and nothing here panics on junk.
@@ -18,6 +19,9 @@ use mailcraft_i18n::{Arg, Text, said};
 pub mod imap;
 mod line;
 pub use line::DamagedStream;
+pub mod pop3;
+#[cfg(test)]
+mod pop3_tests;
 pub mod smtp;
 
 #[cfg(test)]

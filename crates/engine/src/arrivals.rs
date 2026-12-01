@@ -70,7 +70,13 @@ pub fn mark(mailbox: &Mailbox) -> InboxMark {
         .folders
         .iter()
         .filter(|f| f.kind == FolderKind::Inbox && own(mailbox, f.account))
-        .filter(|f| f.uid_seen > 0 || f.server.as_ref().is_some_and(|s| s.round_ended || s.caught_up))
+        .filter(|f| {
+            f.uid_seen > 0
+                || f.server.as_ref().is_some_and(|s| s.round_ended || s.caught_up)
+                || mailbox
+                    .account(f.account)
+                    .is_some_and(|a| a.pop3.as_ref().is_some_and(|state| mailcraft_model::pop::Pop3Source::of(a).as_ref() == Some(&state.source)))
+        })
         .map(|f| (f.id, f.uid_validity))
         .collect();
     InboxMark { last_id, inboxes }

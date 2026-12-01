@@ -33,6 +33,10 @@ use crate::transport::{self, Patience, Service, Stream};
 use crate::{NetError, kinds, not_signed_in, scrub};
 use mailcraft_i18n::{Arg, Text, said};
 
+pub(crate) mod pop3;
+#[cfg(test)]
+mod pop3_tests;
+
 /// Most mailboxes read in one run (#991): as many as a listing of a Microsoft account's folders
 /// holds.
 const MAX_FOLDERS: usize = mailcraft_model::sync::MAX_LISTED_FOLDERS;
@@ -171,6 +175,11 @@ pub(crate) fn sync_as(request: &SyncRequest, limits: Limits, host: Host, cancel:
         reconnects: 0,
     };
     let sent = send_outbox(&mut run);
+    if request.account.kind == mailcraft_model::AccountKind::Pop3 {
+        pop3::receive(&mut run);
+        run.finish();
+        return;
+    }
     let imap = exchange(&mut run, &sent, host);
     if let Some(imap) = &imap {
         run.note(imap);
@@ -350,7 +359,7 @@ fn send_outbox(run: &mut Run) -> Vec<Message> {
     // A copy of each is kept on the server: by the server itself, whatever becomes of the
     // connection to its incoming side, or put there once they have all gone. The mailbox is told
     // with the message, so that it knows the copy for what it is even if it hears no more.
-    let filed_there = request.account.incoming.is_some();
+    let filed_there = request.account.kind != mailcraft_model::AccountKind::Pop3 && request.account.incoming.is_some();
     for (at, message) in request.outbox.iter().enumerate() {
         if run.cancelled() {
             break;

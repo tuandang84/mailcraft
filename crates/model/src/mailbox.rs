@@ -407,6 +407,9 @@ pub enum AccountKind {
     Local,
     /// Synchronised with an IMAP server; sends through SMTP.
     Imap,
+    /// Receives through POP3, leaving mail on the server; sends through SMTP.
+    /// Folders, flags and deletions are local only.
+    Pop3,
     /// A Microsoft account (Outlook.com, Microsoft 365) whose folders and mail are kept in step
     /// through Microsoft Graph alone, never by IMAP or SMTP (ADR 0002). It has no server
     /// settings and signs in with Microsoft ([`Account::oauth`]). One that was kept in step by
@@ -437,7 +440,7 @@ impl AccountKind {
     /// Not an account of a kind this version doesn't know: whatever server it has, this version
     /// can't use it.
     pub fn has_server(self) -> bool {
-        matches!(self, AccountKind::Imap | AccountKind::Microsoft | AccountKind::Jmap | AccountKind::Exchange)
+        matches!(self, AccountKind::Imap | AccountKind::Pop3 | AccountKind::Microsoft | AccountKind::Jmap | AccountKind::Exchange)
     }
 
     /// Whether the account keeps its mail in full only within its mail to keep offline (#143),
@@ -450,7 +453,7 @@ impl AccountKind {
     /// Whether a Send/Receive sends the mail that waits in the account's Outbox (through SMTP,
     /// through Microsoft Graph, through Exchange Web Services, or over JMAP).
     pub fn sends_mail(self) -> bool {
-        matches!(self, AccountKind::Imap | AccountKind::Microsoft | AccountKind::Jmap | AccountKind::Exchange)
+        matches!(self, AccountKind::Imap | AccountKind::Pop3 | AccountKind::Microsoft | AccountKind::Jmap | AccountKind::Exchange)
     }
 
     /// Whether the account's folders and messages are known to its server by the ids the server
@@ -478,6 +481,9 @@ pub struct Account {
     /// Login name; the password is never stored in the mailbox.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub username: String,
+    /// Stable POP3 download history, independent of local message moves and deletions.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pop3: Option<crate::pop::Pop3State>,
     /// The outgoing server takes mail without a sign-in (a relay, #836): the password is not
     /// shown to it even when it offers a way to sign in. Off in a file from before there was
     /// one, and for an account that signs in on the provider's page, whose token always goes.
@@ -2715,7 +2721,9 @@ impl Mailbox {
     /// Whether `folder` is the Outbox of an IMAP account, which holds what is moved or copied
     /// there and sends only what was queued with Send (#607).
     pub fn is_imap_outbox(&self, folder: Id) -> bool {
-        self.folder(folder).is_some_and(|f| f.kind == FolderKind::Outbox && self.account(f.account).is_some_and(|a| a.kind == AccountKind::Imap))
+        self.folder(folder).is_some_and(|f| {
+            f.kind == FolderKind::Outbox && self.account(f.account).is_some_and(|a| matches!(a.kind, AccountKind::Imap | AccountKind::Pop3))
+        })
     }
 
     /// Whether `folder` is an Outbox that holds a message moved into it ([`MOVED_INTO_OUTBOX`]) until
@@ -2789,7 +2797,7 @@ impl Mailbox {
     /// is given a copy of it ([`Mailbox::placed_into`]), or `to` is on this computer, where the
     /// message is kept in the mailbox file.
     pub fn takes_over(&self, from: Id, to: Id) -> bool {
-        self.placed_into(from, to) || (from != to && self.account(to).is_some_and(|a| a.kind == AccountKind::Local))
+        self.placed_into(from, to) || (from != to && self.account(to).is_some_and(|a| matches!(a.kind, AccountKind::Local | AccountKind::Pop3)))
     }
 
     /// Whether the original of `id` is on a server it is being moved out of, to go from there

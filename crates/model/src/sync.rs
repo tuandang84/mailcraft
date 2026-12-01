@@ -771,6 +771,9 @@ fn is_false(b: &bool) -> bool {
 #[serde(default, rename_all = "camelCase")]
 pub struct SyncResult {
     pub account: Id,
+    /// POP3 downloads, separate from IMAP's paths and numeric UIDs.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pop3: Option<crate::pop::Pop3Result>,
     /// The address of the account the run was for: an answer is not taken in by another account
     /// that happens to have the id (in a mailbox opened while the run was under way).
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -881,7 +884,7 @@ impl SyncResult {
     }
 
     pub fn new_count(&self) -> usize {
-        self.folders.iter().map(|f| f.new.len()).sum()
+        self.folders.iter().map(|f| f.new.len()).sum::<usize>() + self.pop3.as_ref().map_or(0, |p| p.new.len())
     }
 
     /// How many changes made here the server took on.
@@ -899,6 +902,7 @@ impl SyncResult {
     /// progress, or only problems to tell, has nothing.
     pub fn has_news(&self) -> bool {
         !(self.folders.is_empty()
+            && self.pop3.is_none()
             && self.listed.is_empty()
             && self.sent.is_empty()
             && self.filed.is_empty()
@@ -916,6 +920,7 @@ impl SyncResult {
         // Every field is taken in below: a field added later fails to compile here until it is.
         let SyncResult {
             account: _,
+            pop3: _,
             email: _,
             folders: _,
             listed: _,
@@ -943,6 +948,17 @@ impl SyncResult {
         (self.account, self.email) = (later.account, later.email);
         (self.partial, self.progress, self.step, self.stopped) = (later.partial, later.progress, later.step, later.stopped);
         self.timings.absorb(&later.timings);
+        if let Some(mut pop3) = later.pop3 {
+            if let Some(earlier) = &mut self.pop3 {
+                if earlier.source == pop3.source {
+                    earlier.new.append(&mut pop3.new);
+                } else {
+                    self.pop3 = Some(pop3);
+                }
+            } else {
+                self.pop3 = Some(pop3);
+            }
+        }
         if !later.listed.is_empty() {
             self.listed = later.listed;
         }

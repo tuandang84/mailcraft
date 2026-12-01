@@ -103,6 +103,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "pop3"
+path = "fuzz_targets/pop3.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "po"
 path = "fuzz_targets/po.rs"
 test = false

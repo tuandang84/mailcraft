@@ -285,8 +285,13 @@ mod native {
             return Err(NetError::Config(said!("the account has no mail servers to check")));
         }
         if account.incoming.is_some() {
-            let imap = crate::sync::open_imap(account, secret).map_err(|e| e.without(secret))?;
-            let _ = imap.logout();
+            if account.kind == mailcraft_model::AccountKind::Pop3 {
+                let pop = crate::sync::pop3::open(account, secret, &crate::transport::Patience::default(), None).map_err(|e| e.without(secret))?;
+                let _ = pop.quit();
+            } else {
+                let imap = crate::sync::open_imap(account, secret).map_err(|e| e.without(secret))?;
+                let _ = imap.logout();
+            }
         }
         if account.outgoing.is_some() {
             let smtp = crate::send::open_smtp(account, secret).map_err(|e| e.without(secret))?;
