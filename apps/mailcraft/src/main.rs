@@ -34,6 +34,8 @@ mod calendar_flow;
 #[cfg(test)]
 mod categories_job_tests;
 mod clipboard;
+#[cfg(target_os = "windows")]
+mod clipboard_files;
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 mod clipboard_mime;
 #[cfg(test)]
@@ -232,9 +234,8 @@ impl eframe::App for App {
         if let Some(desktop) = DESKTOP_THEME.get() {
             desktop.apply(raw);
         }
-        // Under Wayland the clipboard keys come as key events, to be turned into cut, copy and
-        // paste here, where a picture on the clipboard can be seen (`mailcraft_ui_egui::paste_keys`, #1217).
-        #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+        // On Windows and under Wayland, translate clipboard keys here so pastes can offer
+        // copied files as well as text and pictures (`mailcraft_ui_egui::paste_keys`).
         if self.0.services.clipboard_keys {
             mailcraft_ui_egui::paste_keys::translate(&mut raw.events, self.0.services.clipboard.as_deref());
         }
@@ -1669,7 +1670,11 @@ fn main() -> eframe::Result {
         std::env::var("WAYLAND_SOCKET").ok().as_deref(),
         std::env::var("WAYLAND_DISPLAY").ok().as_deref(),
     );
-    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    // Explorer's copied files have CF_HDROP rather than text or a bitmap. Let our clipboard
+    // adapter translate Windows' paste too, including when the clipboard offers no text.
+    #[cfg(target_os = "windows")]
+    let clipboard_keys = true;
+    #[cfg(any(target_os = "windows", target_os = "linux", target_os = "freebsd"))]
     if clipboard_keys {
         options.clipboard_shortcuts = false;
     }
@@ -1744,6 +1749,10 @@ fn main() -> eframe::Result {
                 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
                 {
                     services.clipboard = clipboard::board(wayland_display);
+                    services.clipboard_keys = clipboard_keys;
+                }
+                #[cfg(target_os = "windows")]
+                {
                     services.clipboard_keys = clipboard_keys;
                 }
                 services.update_start = update_start;

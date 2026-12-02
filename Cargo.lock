@@ -3101,6 +3101,7 @@ dependencies = [
  "arboard",
  "base64 0.23.1",
  "block2 0.6.2",
+ "clipboard-win",
  "cryptoki",
  "dispatch2",
  "eframe",

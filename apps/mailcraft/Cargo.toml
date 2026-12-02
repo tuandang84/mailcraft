@@ -118,6 +118,8 @@ tray-icon = { version = "0.26", default-features = false }
 keyring-core = "1"
 
 [target.'cfg(target_os = "windows")'.dependencies]
+# Read Explorer's CF_HDROP clipboard format through a safe wrapper already used by arboard.
+clipboard-win = "=5.4.1"
 # Legacy Windows Recent Items shortcuts encode paths in the system ANSI code page.
 encoding_rs = { workspace = true }
 # Enumerate local fixed volumes without starting a shell or probing mapped drives.

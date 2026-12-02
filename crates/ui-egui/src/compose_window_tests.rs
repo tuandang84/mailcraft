@@ -312,6 +312,66 @@ fn closing_a_window_with_changes_asks_save_dont_save_or_cancel() {
 }
 
 #[test]
+fn copied_files_attach_only_to_the_composer_window_with_the_keyboard() {
+    use std::sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    };
+
+    struct Files {
+        path: String,
+        reads: Arc<AtomicUsize>,
+    }
+    impl crate::RichClipboard for Files {
+        fn put(&self, _: &str, _: &str) -> Result<(), String> {
+            Ok(())
+        }
+        fn html(&self) -> Option<String> {
+            None
+        }
+        fn has_files(&self) -> bool {
+            true
+        }
+        fn files(&self) -> Result<Vec<String>, String> {
+            self.reads.fetch_add(1, Ordering::Relaxed);
+            Ok(vec![self.path.clone()])
+        }
+    }
+
+    let path = std::env::temp_dir().join(format!("mailcraft-clipboard-window-{}.txt", std::process::id()));
+    std::fs::write(&path, b"synthetic clipboard window attachment").unwrap();
+    let reads = Arc::new(AtomicUsize::new(0));
+    let mut a = app();
+    a.services.clipboard = Some(Box::new(Files { path: path.to_string_lossy().into_owned(), reads: reads.clone() }));
+    let mut h = window(a);
+    let inline = script(&mut h, "mail.new", json!({"body": "Pane stays unchanged"}))["compose"].as_u64().unwrap();
+    let inline_body = text_of(&h, inline);
+    let first = new_window(&mut h);
+    let second = new_window(&mut h);
+    let counts = |h: &Harness| [inline, first, second].map(|id| h.state().session.composing_by_id(id).unwrap().attachments.len());
+    let w = window_of(&h, second);
+    let pos = h.state().hit.rect("window", w).unwrap().min + egui::vec2(12.0, 12.0);
+    click(&mut h, pos);
+    into_body(&mut h, second);
+    assert_eq!(crate::keys::active(&h.ctx), crate::windows::embedded_layer(w));
+    h.event(egui::Event::Paste(String::new()));
+    h.run_steps(3);
+    assert_eq!(counts(&h), [0, 0, 1]);
+    assert_eq!(reads.load(Ordering::Relaxed), 1);
+    assert_eq!(text_of(&h, inline), inline_body);
+    // Activating the other window must not reuse the previously current compose.
+    let w = window_of(&h, first);
+    let pos = h.state().hit.rect("window", w).unwrap().min + egui::vec2(12.0, 12.0);
+    click(&mut h, pos);
+    into_body(&mut h, first);
+    h.event(egui::Event::Paste(String::new()));
+    h.run_steps(3);
+    assert_eq!(counts(&h), [0, 1, 1]);
+    assert_eq!(reads.load(Ordering::Relaxed), 2);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
 fn ui_close_window_says_save_or_discard_for_a_message_being_written() {
     let mut h = window(app());
     let compose = new_window(&mut h);

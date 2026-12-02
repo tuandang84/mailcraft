@@ -620,7 +620,7 @@ pub struct Services {
     /// and the text Paste in a text's menu takes (`text_menu`). Absent in the browser and the
     /// tests: copying and pasting are then text, and a text's menu has no Paste to offer.
     pub clipboard: Option<Box<dyn RichClipboard>>,
-    /// Desktop, under Wayland: the window layer's clipboard shortcuts are off, so Ctrl+X, Ctrl+C
+    /// Desktop, on Windows and under Wayland: the window layer's clipboard shortcuts are off, so Ctrl+X, Ctrl+C
     /// and Ctrl+V arrive as key presses and are turned into cut, copy and paste here
     /// ([`paste_keys`]), in the main window and in the windows of their own alike (#1217).
     pub clipboard_keys: bool,
@@ -697,6 +697,15 @@ impl Services {
 
 /// The system's clipboard with HTML on it ([`Services::clipboard`]).
 pub trait RichClipboard {
+    /// Whether copied files are offered, without reading their paths or contents.
+    fn has_files(&self) -> bool {
+        false
+    }
+    /// Copied file paths, read only for an explicit Paste into the message being written.
+    /// An error never falls back to pasting a filename or importing/opening a mailbox.
+    fn files(&self) -> Result<Vec<String>, String> {
+        Ok(Vec::new())
+    }
     /// Put `html` on the clipboard with `text` beside it for programs that take text.
     fn put(&self, html: &str, text: &str) -> Result<(), String>;
     /// The HTML on the clipboard, when what is on it has HTML.

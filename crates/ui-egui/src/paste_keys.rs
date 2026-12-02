@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: MailCraft contributors
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Ctrl+X, Ctrl+C and Ctrl+V under Wayland, where the window layer can't see a picture (#1217).
+//! Clipboard shortcuts on Windows (copied files) and Wayland (pictures, #1217).
 //!
 //! `egui-winit` turns the clipboard shortcuts into `Event::Cut`, `Copy` and `Paste` itself, and
 //! for a paste it reads the text on the clipboard; only when there is no text and its own
@@ -8,13 +8,15 @@
 //! clipboard can't open (no data-control protocol, no X11), so a picture copied alone (a
 //! screenshot, "Copy Image") produced no event at all and nothing was pasted.
 //!
-//! So under Wayland the window layer's shortcuts are off (`NativeOptions::clipboard_shortcuts`)
+//! On Windows the same text-first translation misses Explorer's CF_HDROP file lists.
+//! On both platforms the window layer's shortcuts are off (`NativeOptions::clipboard_shortcuts`)
 //! and the keys come through as ordinary key events, which [`translate`] turns into the same three
 //! events (`Services::clipboard_keys`; the main window does it in `raw_input_hook`, which eframe
 //! doesn't call for a window of its own that is shown immediately, so those do it in
 //! `windows`): a paste reads the text from the system clipboard (winit's data device) and, when there
 //! is none but there is a picture, sends an empty paste, which a message being written answers by
-//! asking the clipboard for the picture (`RichClipboard::image`). Nothing else changes.
+//! asking the clipboard for the picture (`RichClipboard::image`). Copied files take precedence
+//! over text or thumbnails and send an empty paste for the focused composer to attach.
 
 use egui::{Event, Key};
 
@@ -40,6 +42,10 @@ fn shortcut(key: Key, modifiers: egui::Modifiers) -> Option<Shortcut> {
         Key::X if modifiers.command_only() => Some(Shortcut::Cut),
         Key::C if modifiers.command_only() => Some(Shortcut::Copy),
         Key::V if modifiers.command_only() => Some(Shortcut::Paste),
+        // Keep the window layer's alternative Windows clipboard shortcuts too.
+        Key::Delete if cfg!(target_os = "windows") && modifiers.shift => Some(Shortcut::Cut),
+        Key::Insert if cfg!(target_os = "windows") && modifiers.ctrl => Some(Shortcut::Copy),
+        Key::Insert if cfg!(target_os = "windows") && modifiers.shift => Some(Shortcut::Paste),
         _ => None,
     }
 }
@@ -59,6 +65,12 @@ pub fn translate(events: &mut Vec<Event>, board: Option<&dyn RichClipboard>) {
             Some(Shortcut::Cut) => out.push(Event::Cut),
             Some(Shortcut::Copy) => out.push(Event::Copy),
             Some(Shortcut::Paste) => {
+                // Copied files take precedence over Explorer's optional text/HTML or thumbnail.
+                // The composer alone reads their paths; no filenames become message text.
+                if board.is_some_and(|b| b.has_files()) {
+                    out.push(Event::Paste(String::new()));
+                    continue;
+                }
                 let text = board.and_then(|b| b.text()).map(|t| t.replace("\r\n", "\n")).unwrap_or_default();
                 if !text.is_empty() {
                     out.push(Event::Paste(text));

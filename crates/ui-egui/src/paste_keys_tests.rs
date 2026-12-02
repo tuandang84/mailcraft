@@ -131,3 +131,80 @@ fn an_empty_paste_asks_whether_a_picture_is_offered_and_does_not_read_it() {
     assert!(matches!(events.as_slice(), [Event::Paste(t)] if t.is_empty()));
     assert_eq!(board.0.get(), 0);
 }
+
+#[test]
+fn copied_files_request_a_paste_without_reading_paths_text_or_thumbnails() {
+    struct Files;
+    impl RichClipboard for Files {
+        fn put(&self, _: &str, _: &str) -> Result<(), String> {
+            Ok(())
+        }
+        fn html(&self) -> Option<String> {
+            panic!("no HTML read while translating keys")
+        }
+        fn has_files(&self) -> bool {
+            true
+        }
+        fn files(&self) -> Result<Vec<String>, String> {
+            panic!("only the focused composer reads paths")
+        }
+        fn text(&self) -> Option<String> {
+            panic!("a copied file must not paste its path")
+        }
+        fn has_image(&self) -> bool {
+            panic!("a copied image file must attach, not paste a thumbnail")
+        }
+    }
+    for key in [Key::V, Key::Paste] {
+        let mut events = vec![press(key, Modifiers::COMMAND)];
+        translate(&mut events, Some(&Files));
+        assert!(matches!(events.as_slice(), [Event::Paste(t)] if t.is_empty()));
+    }
+}
+
+#[cfg(target_os = "windows")]
+#[test]
+fn windows_alternative_clipboard_shortcuts_keep_their_native_behavior() {
+    let mut events = vec![press(Key::Delete, Modifiers::SHIFT), press(Key::Insert, Modifiers::CTRL)];
+    translate(&mut events, None);
+    assert!(matches!(events.as_slice(), [Event::Cut, Event::Copy]));
+    let board = Board { text: Some("alternative paste"), picture: false };
+    let mut events = vec![press(Key::Insert, Modifiers::SHIFT)];
+    translate(&mut events, Some(&board));
+    assert!(matches!(events.as_slice(), [Event::Paste(text)] if text == "alternative paste"));
+}
+
+#[test]
+fn a_control_channels_key_never_reads_the_owners_clipboard_in_a_native_window() {
+    struct Private;
+    impl RichClipboard for Private {
+        fn put(&self, _: &str, _: &str) -> Result<(), String> {
+            panic!("no clipboard write")
+        }
+        fn html(&self) -> Option<String> {
+            panic!("no HTML read")
+        }
+        fn text(&self) -> Option<String> {
+            panic!("no text read")
+        }
+        fn has_files(&self) -> bool {
+            panic!("no clipboard access for synthetic input")
+        }
+        fn has_image(&self) -> bool {
+            panic!("no image read")
+        }
+    }
+    let mut app = crate::MailApp::new(mailcraft_engine::Session::at(mailcraft_engine::sample::mailbox(0, 0), 0, 0), crate::Services::default());
+    app.services.clipboard = Some(Box::new(Private));
+    app.services.clipboard_keys = true;
+    app.driven = true;
+    let ctx = egui::Context::default();
+    let raw = egui::RawInput { events: vec![press(Key::V, Modifiers::COMMAND)], ..Default::default() };
+    let mut seen = Vec::new();
+    let mut out = ctx.run_ui(raw, |ui| {
+        crate::windows::clipboard_keys(&app, ui.ctx());
+        seen = ui.input(|i| i.events.clone());
+    });
+    out.textures_delta.clear();
+    assert!(matches!(seen.as_slice(), [Event::Key { key: Key::V, .. }]));
+}

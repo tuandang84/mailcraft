@@ -17914,6 +17914,11 @@ msgid "The conversations' messages in other folders stay where they are."
 msgstr "这些会话在其他文件夹中的邮件仍保留在原处。"
 
 #. interface
+#: crates/ui-egui/src/compose/clipboard_files.rs
+msgid "The copied files couldn't be attached. Copy them again and try Paste."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "The day after"

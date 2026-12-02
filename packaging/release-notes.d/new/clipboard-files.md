@@ -1,0 +1,1 @@
+- Windows: copy files in Explorer and paste them into a message's recipients, subject or body to attach them, including in a separate composer window. Text and screenshot pastes retain their existing behavior.

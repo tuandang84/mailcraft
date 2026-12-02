@@ -76,6 +76,24 @@ impl Board {
 }
 
 impl RichClipboard for Board {
+    fn has_files(&self) -> bool {
+        #[cfg(target_os = "windows")]
+        {
+            crate::clipboard_files::offered()
+        }
+        #[cfg(not(target_os = "windows"))]
+        false
+    }
+
+    fn files(&self) -> Result<Vec<String>, String> {
+        #[cfg(target_os = "windows")]
+        {
+            crate::clipboard_files::read()
+        }
+        #[cfg(not(target_os = "windows"))]
+        Ok(Vec::new())
+    }
+
     fn put(&self, html: &str, text: &str) -> Result<(), String> {
         let r = self.with(|b| b.set().html(html, Some(text)));
         if let Err(e) = &r {

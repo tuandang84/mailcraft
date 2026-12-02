@@ -9,6 +9,7 @@ use serde_json::json;
 use crate::theme::{Tokens, paint_clipped, regular};
 use crate::{MailApp, icons};
 
+mod clipboard_files;
 pub(crate) mod editor;
 #[cfg(test)]
 mod font_tests;
@@ -26,7 +27,8 @@ mod tests;
 const MIN_LABEL_WIDTH: f32 = 62.0;
 
 /// One labelled single-line field. Returns the new text when it was edited.
-fn field(ui: &mut Ui, label: &str, text: &str, label_width: f32) -> Option<String> {
+fn field(app: &mut MailApp, ui: &mut Ui, label: &str, text: &str, label_width: f32) -> Option<String> {
+    clipboard_files::paste(app, ui, ui.scope_id().with(("compose", label)));
     let at = line(ui, label, label_width, 0.0);
     let mut buf = text.to_string();
     let resp = crate::text_menu::field(ui.put(at, line_edit(&mut buf, ui.scope_id().with(("compose", label)), "", at.width())));
@@ -155,6 +157,7 @@ fn bcc_width(ui: &Ui) -> f32 {
 /// A recipient line, with the recipient suggestions under it ([`recipient_line`]).
 fn recipient_field(app: &mut MailApp, ui: &mut Ui, key: &str, label: &str, text: &str, label_width: f32, focus: bool) {
     let id = ui.scope_id().with(("compose", label));
+    clipboard_files::paste(app, ui, id);
     // The Bcc link sits at the right end of the To line: a click there is for it, so the line's
     // text stops short of it (a long To line was otherwise impossible to click at its end).
     let right = if key == "to" && bcc_link(app) { bcc_width(ui) + 4.0 } else { 0.0 };
@@ -231,6 +234,7 @@ pub fn show(app: &mut MailApp, ui: &mut Ui) {
 /// take the keyboard when it has just opened and nothing has it (not one that opened behind the
 /// owner's window).
 pub(crate) fn show_in(app: &mut MailApp, ui: &mut Ui, window: Option<u64>, keyboard: bool) {
+    clipboard_files::paste(app, ui, editor::id(app));
     let t = Tokens::get(ui.ctx());
     let Some(c) = Shown::of(app) else { return };
     ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
@@ -485,7 +489,7 @@ fn header(app: &mut MailApp, ui: &mut Ui, c: &Shown, focus_to: bool) {
     if !c.reply_to.is_empty() {
         recipient_field(app, ui, "replyTo", reply_to, &c.reply_to, label_width, false);
     }
-    if let Some(new) = field(ui, subject, &c.subject, label_width) {
+    if let Some(new) = field(app, ui, subject, &c.subject, label_width) {
         let _ = app.execute("compose.set", json!({"subject": new}));
     }
     if bcc_link(app) {

@@ -20,6 +20,11 @@ Local fork note for mail grouping: [Group related mail](related-mail.md) is dire
 above the Inbox list. It exposes the existing conversation view and remembers the choice;
 unrelated messages with distinct identities remain separate even when their subjects match.
 
+Local fork note for gap 7: Windows Explorer files copied with Ctrl+C can be attached by Ctrl+V
+in a composer's recipients, subject or body, including a popped-out composer. Text and picture
+pastes retain their existing routes. The [Vietnamese comparison](outlook-comparison.vi.md)
+lists this build's supported features and remaining Outlook gaps.
+
 ## Ranked
 
 | # | Gap | B | Evidence | Impact | Hours | Doc |

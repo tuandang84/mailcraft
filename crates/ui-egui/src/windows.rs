@@ -1369,7 +1369,7 @@ pub(crate) fn edit_keys(app: &mut MailApp, ctx: &egui::Context) {
 /// Where the window layer's clipboard keys are off (`Services::clipboard_keys`), the key presses
 /// of this pass become cut, copy and paste.
 pub(crate) fn clipboard_keys(app: &MailApp, ctx: &egui::Context) {
-    if app.services.clipboard_keys {
+    if app.services.clipboard_keys && !app.driven {
         let board = app.services.clipboard.as_deref();
         ctx.input_mut(|i| crate::paste_keys::translate(&mut i.events, board));
     }
