@@ -52,6 +52,10 @@ pub(super) fn register(path: &Path, entries: Index, _replace: bool) {
     }
     entry.refs.extend(entries);
 }
+/// A full compaction changes every root. Its caller has preserved the old parts for Undo.
+pub(crate) fn forget(path: &Path) {
+    lock(indexes()).remove(&key(path));
+}
 pub(super) fn capture<R: Read + Seek>(pst: &mut Pst<R>, mid: u32, stored: &StoredMessage) -> Result<Index> {
     locations(pst.content_roots(Nid(mid)).map_err(|e| e.to_string())?, stored)
 }
@@ -60,7 +64,7 @@ pub(crate) fn fetch(path: &Path, r: &ContentRef) -> Result<Arc<Vec<u8>>> {
     file.try_lock_shared().map_err(|e| format!("{BUSY_CONTENT}: {e}"))?;
     fetch_from(file, path, r)
 }
-pub(super) fn fetch_from<R: Read + Seek>(reader: R, path: &Path, r: &ContentRef) -> Result<Arc<Vec<u8>>> {
+pub(crate) fn fetch_from<R: Read + Seek>(reader: R, path: &Path, r: &ContentRef) -> Result<Arc<Vec<u8>>> {
     if r.len > MAX_PART {
         return Err("PST content exceeds its size limit".into());
     }
@@ -104,7 +108,7 @@ pub(crate) fn evictable(path: &Path, m: &Message) -> Option<Message> {
 pub(crate) fn whole(m: &Message, path: &Path) -> Result<Message> {
     hydrate(m, |r| crate::store::fetch(path, r))
 }
-pub(super) fn hydrate(m: &Message, mut fetch: impl FnMut(&ContentRef) -> Result<Arc<Vec<u8>>>) -> Result<Message> {
+pub(crate) fn hydrate(m: &Message, mut fetch: impl FnMut(&ContentRef) -> Result<Arc<Vec<u8>>>) -> Result<Message> {
     if m.size() > 256 << 20 {
         return Err("PST message exceeds the 256 MiB content budget".into());
     }

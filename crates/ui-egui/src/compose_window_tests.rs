@@ -29,6 +29,23 @@ fn app() -> MailApp {
     app
 }
 
+#[test]
+fn templates_and_contact_groups_follow_the_separate_compose_window_preference() {
+    let mut app = app();
+    app.ui.replies_in_window = true;
+    let original = app.run("mail.new", json!({"subject": "Reusable", "body": "Synthetic text"})).unwrap()["compose"].as_u64().unwrap();
+    app.run("templates.save", json!({"name": "Reusable"})).unwrap();
+    let template = app.run("templates.new", json!({"name": "Reusable"})).unwrap()["compose"].as_u64().unwrap();
+    app.run("contactGroups.save", json!({"name": "Team", "members": "team@example.org"})).unwrap();
+    let group = app.run("contactGroups.email", json!({"name": "Team"})).unwrap()["compose"].as_u64().unwrap();
+    for id in [original, template, group] {
+        assert!(app.windows.of_compose(id).is_some());
+        assert!(app.session.composing_by_id(id).is_some());
+    }
+    assert_eq!(app.session.composing_by_id(template).unwrap().subject, "Reusable");
+    assert!(app.session.composing_by_id(group).unwrap().to.contains("team@example.org"));
+}
+
 /// The whole window, its frames a sixtieth of a second apart. (Windows of their own are inside
 /// the main one here, as in the browser.)
 fn window(app: MailApp) -> Harness {

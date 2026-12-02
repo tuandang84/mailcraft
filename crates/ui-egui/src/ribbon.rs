@@ -568,6 +568,7 @@ fn home_mail(app: &MailApp) -> Tab {
             "New",
             vec![
                 Item::big("newMail", "New\nEmail", "mail.new", no()).at(0, 1),
+                Item::small("mail", "Mail Templates", "Mail Templates", "templates.list", no()).under("mail.new"),
                 Item::big_menu("newItems", "plus", "New\nItems", "New Items", Menu::NewItems).under("mail.new"),
             ],
         ),
@@ -601,6 +602,7 @@ fn home_mail(app: &MailApp) -> Tab {
                 Item::small("send", "Resend Message", "Open a message you sent as a new one", "mail.resend", no()).at(5, 7),
             ],
         ),
+        g("Action Shortcuts", vec![Item::big("rules", "Action\nShortcuts", "quickSteps.list", no()).at(4, 4)]),
         g(
             "Tags",
             vec![
@@ -746,6 +748,7 @@ fn home_people(app: &MailApp) -> Tab {
         "New",
         vec![
             Item::big("newContact", "New\nContact", "people.new", no()).at(0, 1),
+            Item::big("people", "Contact\nGroups", "contactGroups.list", no()).at(0, 2),
             Item::big_menu("newItems", "plus", "New\nItems", "New Items", Menu::NewItems).under("people.new"),
         ],
     );
@@ -939,6 +942,8 @@ fn message(app: &MailApp) -> Tab {
                 Item::big("attach", "Attach\nFile", "ui.attach", no()).at(2, 2),
                 Item::big("insertLink", "Link", "compose.link", no()).checked(look.link && !look.plain).at(2, 3),
                 Item::big_menu("signature", "signature", "Signature", "Signature", Menu::Signature).at(2, 3),
+                Item::small("mail", "Save as Template", "Save as Template", "templates.save", no()).at(2, 4),
+                Item::small("people", "Contact Groups", "Contact Groups", "contactGroups.list", no()).at(2, 4),
             ],
         ),
         g(
@@ -1156,7 +1161,13 @@ fn folder(app: &MailApp) -> Tab {
     // (As the folder pane lists it: by Outlook's own list where an account has one.)
     let favorite = mailcraft_engine::cmd::folder::favorites(&app.session).contains(&app.session.view.folder);
     Tab::of(vec![
-        g("New", vec![Item::big("folderNew", "New\nFolder", "folder.new", no()).at(0, 1)]),
+        g(
+            "New",
+            vec![
+                Item::big("folderNew", "New\nFolder", "folder.new", no()).at(0, 1),
+                Item::big("search", "Search\nFolders", "searchFolders.list", no()).at(0, 2),
+            ],
+        ),
         g(
             "Actions",
             vec![
@@ -1241,7 +1252,7 @@ fn view_of_any(app: &MailApp) -> Tab {
         g(
             "Messages",
             vec![
-                Item::big("conversations", "Show as\nConversations", "view.conversations", no()).checked(v.conversations).at(1, 2),
+                Item::big("conversations", "Group Related\nMail", "view.conversations", no()).checked(v.conversations).at(0, 1),
                 Item::big_menu("preview", "previewLines", "Message\nPreview", "Message Preview", Menu::Preview).at(1, 3),
                 Item::big("density", "Tighter\nSpacing", "view.density", no()).checked(tight).at(1, 4),
                 Item::big("shadeRows", "Shade\nRows", "view.shadeRows", no()).checked(shade).at(1, 4),
@@ -3033,7 +3044,7 @@ mod tests {
         let buttons = row(&tab);
         let keys: Vec<&str> = buttons.iter().map(|b| b.item.key).collect();
         assert_eq!(
-            keys.iter().take(12).copied().collect::<Vec<_>>(),
+            keys.iter().take(13).copied().collect::<Vec<_>>(),
             [
                 "mail.new",
                 "mail.delete",
@@ -3046,14 +3057,15 @@ mod tests {
                 "categorize",
                 "followUp",
                 "rules",
+                "quickSteps.list",
                 "filter"
             ]
         );
-        let sections: Vec<u8> = buttons.iter().take(12).map(|b| b.item.section).collect();
-        assert_eq!(sections, [0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4]);
+        let sections: Vec<u8> = buttons.iter().take(13).map(|b| b.item.section).collect();
+        assert_eq!(sections, [0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4]);
         let button = |key: &str| buttons.iter().find(|b| b.item.key == key).unwrap();
         // New Email and Delete run their command and open a menu; Move only opens one; Archive only runs.
-        assert!(button("mail.new").is_split() && button("mail.new").drops.iter().map(|d| d.key).eq(["newItems"]));
+        assert!(button("mail.new").is_split() && button("mail.new").drops.iter().map(|d| d.key).eq(["templates.list", "newItems"]));
         assert!(button("mail.delete").is_split() && button("mail.delete").drops.iter().map(|d| d.key).eq(["junk", "mail.deletePermanently"]));
         assert!(!button("moveMessages").is_split() && button("moveMessages").has_drop());
         assert!(!button("mail.archive").has_drop());
@@ -3332,6 +3344,15 @@ mod tests {
         let pos = at(&harness, "ribbonMenu", "mail.new");
         click(&mut harness, pos);
         assert!(harness.state().session.compose.is_none(), "the ▾ doesn't start a message");
+        harness.get_by_role_and_label(egui::accesskit::Role::Button, "Mail Templates").click();
+        harness.run_steps(3);
+        assert_eq!(harness.state().dialog.as_ref().map(|d| d.name()), Some("templates"));
+        harness.state_mut().execute("ui.closeDialog", json!({})).unwrap();
+        harness.run_steps(2);
+        let pos = at(&harness, "ribbonMenu", "mail.new");
+        click(&mut harness, pos);
+        harness.get_by_role_and_label(egui::accesskit::Role::Button, "New Items").click();
+        harness.run_steps(3);
         harness.get_by_label_contains("Folder…").click();
         harness.run_steps(3);
         assert_eq!(harness.state().dialog.as_ref().map(|d| d.name()), Some("folder"));
@@ -3500,13 +3521,14 @@ mod tests {
         assert_eq!(
             groups,
             [
-                ("New", vec!["New\nEmail", "New\nItems"]),
+                ("New", vec!["New\nEmail", "Mail Templates", "New\nItems"]),
                 ("Delete", vec!["Delete", "Archive", "Junk", "Delete Permanently"]),
                 (
                     "Respond",
                     vec!["Reply", "Reply\nAll", "Forward", "Forward as Attachment", "Reply and Delete", "View Source", "Meeting", "Add Sender"]
                 ),
                 ("Move", vec!["Move", "Rules", "Resend Message"]),
+                ("Action Shortcuts", vec!["Action\nShortcuts"]),
                 ("Tags", vec!["Unread/\nRead", "Categorize", "Follow\nUp", "Pin"]),
                 ("Find", vec!["Filter\nEmail", "Related", "From Sender"]),
                 ("Send/Receive", vec!["Send/Receive\nAll Folders"]),

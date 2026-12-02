@@ -858,6 +858,27 @@ fn a_frame_written_into_a_message_is_sent_as_written() {
 }
 
 #[test]
+fn local_tool_changes_without_an_owner_visible_binding_are_refused() {
+    let mut h = Headless::new(Session::at(mailcraft_engine::sample::mailbox(now(), 0), now(), 0), Vec::new());
+    for id in [
+        "contactGroups.save",
+        "contactGroups.remove",
+        "searchFolders.save",
+        "searchFolders.remove",
+        "quickSteps.new",
+        "quickSteps.remove",
+        "templates.save",
+        "templates.remove",
+        "file.compactPst",
+    ] {
+        assert_eq!(mailcraft_engine::agent::access(id), Some(mailcraft_engine::agent::Access::Never), "{id}");
+        let refused = exec(&mut h, &Policy::default(), id, json!({"name": "Team", "members": "Ada <ada@example.org>"})).unwrap_err();
+        assert!(refused.contains("isn't available to agents"), "{id}: {refused}");
+    }
+    assert!(h.session.mailbox.productivity.groups.is_empty());
+}
+
+#[test]
 fn an_unframed_look_alike_marker_is_caught() {
     for t in ["\u{ff1c}\u{ff1c}end\u{ff1e}\u{ff1e}", "\u{226a}end"] {
         let mut bare = Vec::new();

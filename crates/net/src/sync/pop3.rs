@@ -58,7 +58,9 @@ pub(super) fn receive(run: &mut Run<'_>) {
     // Never try another command on a partially read response. Complete pieces remain usable.
     if result.is_ok() && !run.cancelled() {
         pop.get_mut().leave();
-        let _ = pop.quit();
+        if let Err(error) = pop.quit() {
+            run.failed(said!("Couldn't finish POP3 receive; server deletions will be checked on the next run"), &NetError::from(error));
+        }
     }
 }
 
@@ -98,13 +100,20 @@ fn download(
         }
         let max = usize::try_from(run.limits.largest).unwrap_or(usize::MAX).min(remaining);
         let raw = pop.retr(**number, max)?;
+        let raw_len = raw.len();
         let mut message = mailcraft_mime_model::parse_fetched(&raw);
+        if message.unfetched || message.incomplete || message.not_downloaded > 0 {
+            return Err(NetError::Config(said!("POP3 could not keep a complete message; no server deletions were committed")));
+        }
+        // MIME display parsing has deliberate part/header caps. Keep the entire completed
+        // retrieval too, so expiry never leaves only a lossy parsed projection on disk.
+        message.original = Some(mailcraft_model::Original { data: std::sync::Arc::new(raw), kept: None });
         message.received = message.date;
         let received = run.out.pop3.get_or_insert_with(|| Pop3Result { source: source.clone(), new: Vec::new() });
         received.new.push(Pop3Message { uidl: (*uidl).clone(), message });
         count = count.saturating_add(1);
-        bytes = bytes.saturating_add(raw.len());
-        batch_bytes = batch_bytes.saturating_add(raw.len());
+        bytes = bytes.saturating_add(raw_len);
+        batch_bytes = batch_bytes.saturating_add(raw_len);
         if received.new.len() >= run.limits.batch_messages
             || batch_bytes >= run.limits.batch_bytes
             || run.handed_over.elapsed() >= run.limits.batch_wait
@@ -115,6 +124,21 @@ fn download(
     }
     if too_large != 0 {
         run.out.problem(said!("POP3 left {n} oversized messages on the server; they were not marked as downloaded", n = too_large));
+    }
+    // Only previously saved receipts may expire; this run's new mail cannot be deleted.
+    // Resolve numbers from this session's UIDLs, never from saved sequence numbers. If any
+    // command fails, receive drops the connection without QUIT, rolling back all marks.
+    if !run.cancelled() {
+        let mut marked = 0usize;
+        for (number, uidl) in &ids {
+            if run.cancelled() || marked >= mailcraft_model::pop::MAX_DELETIONS {
+                break;
+            }
+            if run.request.pop3_delete.contains(uidl) && seen.is_some_and(|known| known.contains(uidl)) {
+                pop.delete(*number)?;
+                marked = marked.saturating_add(1);
+            }
+        }
     }
     Ok(())
 }

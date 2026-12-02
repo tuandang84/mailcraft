@@ -1,9 +1,9 @@
 # POP3 accounts
 
 POP3 receives mail into a local Inbox. SMTP sends it. Unlike IMAP, this implementation does not
-keep server folders, read marks, flags, moves or deletions in step. MailCraft never sends `DELE`;
-deleting a downloaded message here does not ask the server to delete its copy. The server's own
-retention policy still applies.
+keep server folders, read marks, flags, moves or local deletions in step. Server copies expire
+fourteen full days after a complete local download, and only after the mailbox and download
+receipts have been saved successfully. The server's own retention policy still applies.
 
 ## Set up an account
 
@@ -32,6 +32,8 @@ The server must support **UIDL**. A session's message numbers are never treated 
 MailCraft remembers a UIDL only after a whole message has entered the mailbox. A truncated
 download is not recorded; earlier complete messages in the same run remain usable. Identical
 copies that share one UIDL are downloaded once.
+The complete retrieved source is retained alongside its display projection, including parts
+or headers beyond the display parser's limits, before its server copy can become eligible.
 
 History belongs to the account, not the local folder or message. Moving or permanently deleting
 a local copy, Undo, saving and reopening do not make its server copy new again. The state is
@@ -42,17 +44,27 @@ copies of messages present at both sources.
 
 ## Limits and tested scope
 
+The retention clock uses local download time, never the sender's Date header. Existing UIDL
+histories without timestamps start their fourteen-day clock on the first successful receive
+after this upgrade. Expired copies are deleted during a later successful Send/Receive, not by
+a timer while the app is closed. Each run resolves current server message numbers from UIDL,
+marks at most 1,000 expired copies with `DELE`, and commits them with `QUIT`. Cancelling or a
+failed receive/delete closes without QUIT; a failed QUIT is reported and checked next time.
+An unsaved mailbox, failed save or changed incoming identity prevents expiry deletion. Deleting
+a local message does not immediately delete the server copy or reset its retention clock.
+
 - UIDL and LIST must agree on message numbers. Unsupported UIDL or a malformed/inconsistent
   listing stops retrieval instead of risking repeats or downloading the wrong message.
 - A listing has at most 250,000 messages; history has at most 1,000,000 ids. A full history stops
   downloading rather than forgetting old ids. The working PST's own lower message/file limits
   still apply ([PST preview](local-pst-storage.md)).
 - Existing send/receive byte, message and batching limits apply. The default per-message
-  download ceiling is 25 MiB; actual retrieved bytes are bounded independently of LIST's size.
+  download ceiling is 50 MiB (52,428,800 bytes); actual retrieved bytes are bounded independently of LIST's size.
   Oversized mail stays on the server and is not marked downloaded.
 - Messages to download per folder limits the number of unseen POP3 messages per run. Further
   runs can download more. Newest session message numbers are attempted first.
-- No server deletion option, remote folder management, OAuth, APOP, SASL or `TOP` preview mode.
+- The fourteen-day policy is fixed in this customized build. No configurable per-account
+  retention period, remote folder management, OAuth, APOP, SASL or `TOP` preview mode yet.
 - Protocol/property tests and synthetic loopback tests cover TLS/STLS, interrupted retrieval,
   cancellation, UIDL deduplication, hostile responses and persistence. No real mailbox or provider
   account was used. These tests are not a claim of Outlook or provider acceptance.
@@ -60,3 +72,8 @@ copies of messages present at both sources.
 ## References
 
 Written from RFC 1939 (POP3) and RFC 2595 (STLS), using MailCraft's existing TLS and MIME layers.
+
+## Revision history
+
+| Date | Change | Summary |
+|---|---|---|

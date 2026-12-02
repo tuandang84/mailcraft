@@ -72,13 +72,15 @@ fn serving(broken: bool) -> (SyncRequest, thread::JoinHandle<Vec<String>>) {
 #[test]
 fn pop3_downloads_only_unseen_uidls_and_keeps_server_mail() {
     let (mut req, server) = serving(false);
-    req.account.pop3 = Some(Pop3State { source: Pop3Source::of(&req.account).unwrap(), seen: BTreeSet::from(["uid-two".into()]) });
+    req.account.pop3 =
+        Some(Pop3State { source: Pop3Source::of(&req.account).unwrap(), seen: BTreeSet::from(["uid-two".into()]), ..Default::default() });
     let result = sync(&req);
     assert!(result.errors.is_empty(), "{:?}", result.errors);
     let pop = result.pop3.unwrap();
     assert_eq!(pop.new.len(), 1);
     assert_eq!(pop.new[0].uidl, "uid-one");
     assert!(pop.new[0].message.body.text.contains(".leading dot"));
+    assert_eq!(pop.new[0].message.original.as_ref().unwrap().data.as_slice(), MAIL.replace("..leading", ".leading").as_bytes());
     assert_eq!(pop.new[0].message.uid, 0);
     let commands = server.join().unwrap();
     assert!(commands.contains(&"RETR 1".into()));
@@ -97,8 +99,66 @@ fn pop3_interruption_keeps_completed_messages_but_not_truncated_one() {
 }
 
 #[test]
+fn pop3_failed_download_prevents_deleting_an_expired_saved_copy() {
+    let (mut req, server) = serving(true);
+    req.account.pop3 =
+        Some(Pop3State { source: Pop3Source::of(&req.account).unwrap(), seen: BTreeSet::from(["uid-two".into()]), ..Default::default() });
+    req.pop3_delete.insert("uid-two".into());
+    let result = sync(&req);
+    assert!(!result.errors.is_empty());
+    assert_eq!(result.new_count(), 0);
+    let commands = server.join().unwrap();
+    assert!(commands.contains(&"RETR 1".into()));
+    assert!(commands.iter().all(|c| !c.starts_with("DELE ") && c != "QUIT"));
+}
+
+#[test]
+fn pop3_keeps_the_whole_retrieval_even_when_the_mime_projection_reaches_its_part_cap() {
+    let mut raw = String::from("From: sender@example.org\r\nContent-Type: multipart/mixed; boundary=synthetic\r\n\r\n");
+    for number in 0..1100 {
+        raw.push_str(&format!("--synthetic\r\nContent-Type: application/octet-stream\r\nContent-Disposition: attachment; filename=part-{number}.txt\r\n\r\npart {number}\r\n"));
+    }
+    raw.push_str("--synthetic--\r\n");
+    let expected = raw.clone();
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let server = thread::spawn(move || {
+        let (stream, _) = listener.accept().unwrap();
+        stream.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        let mut io = BufReader::new(stream);
+        io.get_mut().write_all(b"+OK synthetic\r\n").unwrap();
+        loop {
+            let mut line = String::new();
+            if io.read_line(&mut line).unwrap_or(0) == 0 {
+                break;
+            }
+            let reply = match line.trim_end() {
+                "UIDL" => "+OK\r\n1 uid-one\r\n.\r\n".into(),
+                "LIST" => format!("+OK\r\n1 {}\r\n.\r\n", raw.len()),
+                "RETR 1" => format!("+OK\r\n{raw}.\r\n"),
+                "QUIT" => {
+                    io.get_mut().write_all(b"+OK\r\n").unwrap();
+                    break;
+                }
+                _ => "+OK\r\n".into(),
+            };
+            io.get_mut().write_all(reply.as_bytes()).unwrap();
+        }
+    });
+    let result = sync(&request(port, Security::None));
+    server.join().unwrap();
+    assert!(result.errors.is_empty(), "{:?}", result.errors);
+    let message = &result.pop3.as_ref().unwrap().new[0].message;
+    assert!(message.attachments.len() < 1100);
+    assert_eq!(message.original.as_ref().unwrap().data.as_slice(), expected.as_bytes());
+}
+
+#[test]
 fn pop3_streamed_pieces_can_be_applied_independently_and_cancelled() {
-    let (req, server) = serving(false);
+    let (mut req, server) = serving(false);
+    req.account.pop3 =
+        Some(Pop3State { source: Pop3Source::of(&req.account).unwrap(), seen: BTreeSet::from(["uid-one".into()]), ..Default::default() });
+    req.pop3_delete.insert("uid-one".into());
     let cancel = AtomicBool::new(false);
     let mut pieces = Vec::new();
     let limits = Limits { batch_messages: 1, ..Limits::in_pieces() };
@@ -113,6 +173,8 @@ fn pop3_streamed_pieces_can_be_applied_independently_and_cancelled() {
     assert!(!pieces.last().unwrap().partial);
     let commands = server.join().unwrap();
     assert!(!commands.contains(&"RETR 1".into()));
+    assert!(!commands.iter().any(|c| c.starts_with("DELE ")));
+    assert!(!commands.contains(&"QUIT".into()));
 }
 
 #[test]
@@ -173,7 +235,11 @@ fn pop3_stls_refusal_sends_no_password_and_oauth_is_not_sent() {
     assert!(matches!(error, NetError::Config(_)));
 }
 
-fn listing_server(uidl: &'static str, sizes: &'static str) -> (SyncRequest, thread::JoinHandle<Vec<String>>) {
+fn listing_server(uidl: impl Into<String>, sizes: impl Into<String>) -> (SyncRequest, thread::JoinHandle<Vec<String>>) {
+    listing_server_with_quit(uidl.into(), sizes.into(), true)
+}
+
+fn listing_server_with_quit(uidl: String, sizes: String, quit_ok: bool) -> (SyncRequest, thread::JoinHandle<Vec<String>>) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     let server = thread::spawn(move || {
@@ -192,6 +258,7 @@ fn listing_server(uidl: &'static str, sizes: &'static str) -> (SyncRequest, thre
                 "UIDL" => uidl.to_string(),
                 "LIST" => sizes.to_string(),
                 "RETR 1" | "RETR 2" => format!("+OK\r\n{MAIL}.\r\n"),
+                "QUIT" if !quit_ok => "-ERR update refused\r\n".into(),
                 _ => "+OK\r\n".into(),
             };
             let done = command == "QUIT";
@@ -239,6 +306,81 @@ fn pop3_bounds_actual_retrieval_even_when_list_understates_size() {
     assert!(!result.errors.is_empty());
     assert_eq!(result.new_count(), 0);
     assert!(server.join().unwrap().contains(&"RETR 1".into()));
+}
+
+#[test]
+fn pop3_expiry_deletes_only_saved_uidls_using_current_session_numbers() {
+    let (mut req, server) = listing_server("+OK\r\n1 fresh\r\n2 old\r\n.\r\n", "+OK\r\n1 140\r\n2 140\r\n.\r\n");
+    req.account.pop3 = Some(Pop3State { source: Pop3Source::of(&req.account).unwrap(), seen: BTreeSet::from(["old".into()]), ..Default::default() });
+    req.pop3_delete = BTreeSet::from(["old".into(), "fresh".into(), "missing".into()]);
+    let result = sync(&req);
+    assert!(result.errors.is_empty(), "{:?}", result.errors);
+    let commands = server.join().unwrap();
+    assert!(commands.contains(&"DELE 2".into()));
+    assert!(!commands.contains(&"DELE 1".into()));
+    assert_eq!(commands.last().unwrap(), "QUIT");
+    assert_eq!(result.new_count(), 1);
+}
+
+#[test]
+fn pop3_rejected_delete_drops_connection_without_committing_any_deletions() {
+    let (mut req, server) = serving(false);
+    req.account.pop3 =
+        Some(Pop3State { source: Pop3Source::of(&req.account).unwrap(), seen: BTreeSet::from(["uid-two".into()]), ..Default::default() });
+    req.pop3_delete.insert("uid-two".into());
+    assert!(!sync(&req).errors.is_empty());
+    let commands = server.join().unwrap();
+    assert!(commands.contains(&"DELE 2".into()));
+    assert!(!commands.contains(&"QUIT".into()));
+}
+
+#[test]
+fn pop3_expiry_stops_at_a_thousand_deletions_per_session() {
+    let mut uidl = String::from("+OK\r\n");
+    let mut sizes = String::from("+OK\r\n");
+    let mut seen = BTreeSet::new();
+    for number in 1..=1002 {
+        uidl.push_str(&format!("{number} old-{number}\r\n"));
+        sizes.push_str(&format!("{number} 140\r\n"));
+        seen.insert(format!("old-{number}"));
+    }
+    uidl.push_str(".\r\n");
+    sizes.push_str(".\r\n");
+    let (mut req, server) = listing_server(uidl, sizes);
+    req.pop3_delete = seen.clone();
+    req.account.pop3 = Some(Pop3State { source: Pop3Source::of(&req.account).unwrap(), seen, ..Default::default() });
+    assert!(sync(&req).errors.is_empty());
+    let commands = server.join().unwrap();
+    assert_eq!(commands.iter().filter(|c| c.starts_with("DELE ")).count(), 1000);
+    assert_eq!(commands.last().unwrap(), "QUIT");
+}
+
+#[test]
+fn pop3_changed_source_does_not_delete_and_quit_failure_is_reported() {
+    for quit_ok in [true, false] {
+        let (mut req, server) = listing_server_with_quit("+OK\r\n1 old\r\n.\r\n".into(), "+OK\r\n1 140\r\n.\r\n".into(), quit_ok);
+        let mut source = Pop3Source::of(&req.account).unwrap();
+        if quit_ok {
+            source.host = "previous.example.org".into();
+        }
+        req.account.pop3 = Some(Pop3State { source, seen: BTreeSet::from(["old".into()]), ..Default::default() });
+        req.pop3_delete.insert("old".into());
+        assert_eq!(sync(&req).errors.is_empty(), quit_ok);
+        let commands = server.join().unwrap();
+        assert_eq!(commands.contains(&"DELE 1".into()), !quit_ok);
+        assert_eq!(commands.last().unwrap(), "QUIT");
+    }
+}
+
+#[test]
+fn default_download_limit_is_fifty_mib_and_oversized_mail_is_not_deleted() {
+    assert_eq!(Limits::in_pieces().largest, 50 * 1024 * 1024);
+    let (mut req, server) = listing_server("+OK\r\n1 big\r\n.\r\n", "+OK\r\n1 52428801\r\n.\r\n");
+    req.pop3_delete.insert("big".into());
+    let result = sync(&req);
+    assert_eq!(result.new_count(), 0);
+    let commands = server.join().unwrap();
+    assert!(!commands.iter().any(|c| c.starts_with("RETR") || c.starts_with("DELE")));
 }
 
 #[test]

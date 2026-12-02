@@ -61,6 +61,9 @@ mod opening_tests;
 #[cfg(test)]
 mod openpgp_signature_tests;
 mod picture_fit;
+mod print_pdf;
+#[cfg(test)]
+mod print_pdf_tests;
 pub mod private_keys;
 #[cfg(test)]
 #[allow(dead_code)]

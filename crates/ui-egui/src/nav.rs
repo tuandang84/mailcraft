@@ -1095,7 +1095,14 @@ pub fn folder_pane(app: &mut MailApp, ui: &mut Ui) {
             let gmail_now = mailcraft_engine::gmail::in_view(&app.session);
             // (Every account's folder of a kind, #625: its row under All Accounts, no folder's.)
             let unified = mailcraft_engine::unified::of(&app.session);
-            let current = if (gmail_now.is_some() && !gmail_tabs) || unified.is_some() { 0 } else { app.session.view.folder };
+            let current = if (gmail_now.is_some() && !gmail_tabs)
+                || unified.is_some()
+                || mailcraft_engine::cmd::productivity::current_search(&app.session).is_some()
+            {
+                0
+            } else {
+                app.session.view.folder
+            };
             let gmail_current = app.session.view.folder;
             let among_favorites = !folded.contains(&FAVORITES) && favorites.iter().any(|f| f.id == current);
             let in_a_list = lists.iter().any(|(_, _, rows)| rows.iter().any(|(f, _, _)| f.id == current));
@@ -1139,6 +1146,9 @@ pub fn folder_pane(app: &mut MailApp, ui: &mut Ui) {
                 }
             }
             // Where each of the owner's accounts starts, for a drag of one.
+            if head(app, ui, Id::MAX - 1, tl!("Search Folders")) {
+                crate::productivity::pane(app, ui);
+            }
             let mut blocks: Vec<Block> = Vec::new();
             for (account, name, rows) in &lists {
                 if movable.contains(account) {

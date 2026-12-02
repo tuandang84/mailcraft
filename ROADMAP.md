@@ -91,6 +91,13 @@ How far each side of MailCraft has come against Outlook (estimated, [how](#metho
 
 ## Upcoming: the parity themes
 
+Customized build update (2026-12-02): local Search Folders, Action Shortcuts, whole-message
+templates and Contact Groups now have persisted commands and window controls. Selected mail
+can be exported as a selectable Vietnamese text PDF (A4/Letter) and opened in the system viewer
+to print. Rich HTML-layout, calendar/contact printing and server-synchronized productivity
+tools remain gaps; the dated estimates below have not been recalculated. POP3 retention and
+PST maintenance are described in the [local tools guide](docs/productivity-tools.md).
+
 The themes that close the gap to Outlook's own features, taken in this order, each finished
 against a pass/fail checklist, several at once. The shortfalls behind them are in
 [`docs/gaps.md`](docs/gaps.md).

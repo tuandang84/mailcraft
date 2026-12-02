@@ -8,6 +8,10 @@ use serde_json::{Value, json};
 use crate::backend::Backend;
 use crate::files::FilesDir;
 
+#[cfg(test)]
+#[path = "tools_members_tests.rs"]
+mod members_tests;
+
 /// What the owner gave the agent when starting the server: a folder for files (`--files`) and
 /// what may be done without asking (`--allow`).
 #[derive(Clone, Debug, Default)]
@@ -278,6 +282,7 @@ pub(crate) const NAMING_PARAMS: &[&str] = &[
     "attendees",
     "optional",
     "people",
+    "members",
     "displayName",
     "username",
     "first",

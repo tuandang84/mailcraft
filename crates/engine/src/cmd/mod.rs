@@ -146,6 +146,10 @@ pub mod people_merge;
 pub mod picture;
 #[cfg(test)]
 mod picture_tests;
+pub mod print_mail;
+pub mod productivity;
+#[cfg(test)]
+mod productivity_tests;
 #[cfg(test)]
 mod protected_moves_tests;
 #[cfg(test)]
@@ -234,6 +238,7 @@ use crate::{CmdError, CmdResult, Registry, Session, p};
 pub fn registry() -> Registry {
     let mut v = Vec::new();
     v.extend(file::specs());
+    v.extend(print_mail::specs());
     v.extend(help::specs());
     v.extend(edit::specs());
     v.extend(mail::specs());
@@ -253,6 +258,7 @@ pub fn registry() -> Registry {
     v.extend(calendar_settings::specs());
     v.extend(zones::specs());
     v.extend(people::specs());
+    v.extend(productivity::specs());
     v.extend(people_merge::specs());
     v.extend(imported_dupes::specs());
     v.extend(tasks::specs());

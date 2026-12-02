@@ -80,6 +80,17 @@ fn export_name(app: &MailApp, id: &str, params: &Value) -> Option<String> {
             "ics",
         ),
         "file.exportContacts" => "contacts.vcf".to_string(),
+        "file.exportPdf" | "file.print" => {
+            let named = params.get("id").and_then(Value::as_u64).or_else(|| {
+                let ids = params.get("ids").and_then(Value::as_array)?;
+                if ids.len() == 1 { ids.first().and_then(Value::as_u64) } else { None }
+            });
+            let explicit = params.get("id").is_some() || params.get("ids").is_some();
+            let message = named
+                .and_then(|id| s.mailbox.message(id))
+                .or_else(|| (!explicit && s.sel.messages.len() <= 1).then(|| s.focused_message()).flatten());
+            clean(message.map_or("messages", |m| m.subject.as_str()), "pdf")
+        }
         // Report a Problem on GitHub with the diagnostics: a file to attach on the page.
         "ui.reportProblem" if crate::report_problem::saves_file(params) => crate::report_problem::file_name(app),
         "mail.saveAttachment" => {
@@ -95,6 +106,9 @@ fn export_name(app: &MailApp, id: &str, params: &Value) -> Option<String> {
 /// A user-run command that writes a file and has no `path` yet: ask where (desktop) or download
 /// what it produces (browser). `None` for every other command.
 pub(crate) fn intercept(app: &mut MailApp, id: &str, params: &Value) -> Option<Result<Value, String>> {
+    if id == "file.print" && params.get("path").is_none() && app.services.open_file.is_some() {
+        return Some(open_printout(app, params.clone()));
+    }
     // Open, Import and Attach without a file: pick one.
     if id == "file.importFolderTree" && params.get("path").is_none() && params.get("entries").is_none() && params.get("staged").is_none() {
         // A host that can't ask for a folder lets the command say what it needs.
@@ -139,12 +153,36 @@ pub(crate) fn intercept(app: &mut MailApp, id: &str, params: &Value) -> Option<R
         return None;
     }
     let name = export_name(app, id, params)?;
+    let mut bound = params.clone();
+    if matches!(id, "file.exportPdf" | "file.print") && params.get("id").is_none() && params.get("ids").is_none() {
+        let mut ids = app.session.sel.messages.clone();
+        if ids.is_empty()
+            && let Some(m) = app.session.focused_message()
+        {
+            ids.push(m.id);
+        }
+        if !bound.is_object() {
+            bound = json!({});
+        }
+        bound["ids"] = json!(ids);
+    }
     if app.services.download.is_some() {
-        return Some(download(app, id, params.clone()));
+        return Some(download(app, id, bound));
     }
     // No way to ask: let the command answer with its bytes (scripts, tests).
     app.services.file_dialog.as_ref()?;
-    Some(ask(app, FileDialogRequest::Save { name }, AfterPick::Export { command: id.to_string(), params: params.clone() }))
+    Some(ask(app, FileDialogRequest::Save { name }, AfterPick::Export { command: id.to_string(), params: bound }))
+}
+
+fn open_printout(app: &mut MailApp, params: Value) -> Result<Value, String> {
+    let result = app.execute("file.exportPdf", params)?;
+    let name = result.get("name").and_then(Value::as_str).ok_or_else(|| tl!("The printout has no file name").to_string())?;
+    let data =
+        result.get("data").and_then(Value::as_str).and_then(base64_lite::decode).ok_or_else(|| tl!("The printout could not be read").to_string())?;
+    let open = app.services.open_file.as_ref().ok_or_else(|| tl!("No PDF viewer is available").to_string())?;
+    open(name, &data)?;
+    app.status(print_said(tl!("PDF preview opened. Use Print in the PDF viewer to choose a printer."), &result));
+    Ok(json!({"openedForPrinting": true, "pages": result["pages"], "missingGlyphs": result["missingGlyphs"]}))
 }
 
 /// Run an export without a path and hand its bytes to the browser.
@@ -154,7 +192,8 @@ fn download(app: &mut MailApp, id: &str, params: Value) -> Result<Value, String>
     let bytes = base64_lite::decode(data).ok_or_else(|| "the export wasn't readable".to_string())?;
     let Some(save) = &app.services.download else { return Ok(r) };
     save(name, &bytes)?;
-    app.status(crate::i18n::fmt(tl!("Downloaded {name}"), &[("name", name)]));
+    let said = crate::i18n::fmt(tl!("Downloaded {name}"), &[("name", name)]);
+    app.status(if matches!(id, "file.print" | "file.exportPdf") { print_said(&said, &r) } else { said });
     Ok(json!({"name": name, "bytes": bytes.len(), "downloaded": true}))
 }
 
@@ -298,6 +337,7 @@ pub(crate) fn file_name(path: &str) -> String {
 /// into it, in plain words.
 pub(crate) fn saved_said(command: &str, v: &Value, name: &str) -> String {
     match command {
+        "file.exportPdf" | "file.print" => print_said(&crate::i18n::fmt(tl!("Saved {name}"), &[("name", name)]), v),
         "file.exportFolder" => {
             let n = v.get("messages").and_then(Value::as_u64).unwrap_or(0);
             crate::i18n::fmt(&tln!(n, "Saved {n} message to {name}", "Saved {n} messages to {name}"), &[("name", name)])
@@ -310,6 +350,21 @@ pub(crate) fn saved_said(command: &str, v: &Value, name: &str) -> String {
         "file.exportMessage" => crate::i18n::fmt(tl!("Saved the message to {name}"), &[("name", name)]),
         _ => crate::i18n::fmt(tl!("Saved {name}"), &[("name", name)]),
     }
+}
+
+fn print_said(said: &str, result: &Value) -> String {
+    let missing = result.get("missingGlyphs").and_then(Value::as_u64).unwrap_or(0);
+    if missing == 0 {
+        return said.to_string();
+    }
+    format!(
+        "{said} · {}",
+        tln!(
+            missing,
+            "The PDF font could not draw {n} distinct character; check the preview before printing.",
+            "The PDF font could not draw {n} distinct characters; check the preview before printing."
+        )
+    )
 }
 
 /// The most files attached from one pick: a person picks a handful, a stuck key a great many.
@@ -854,6 +909,9 @@ mod attach_many_tests;
 
 #[cfg(test)]
 mod export_name_tests;
+
+#[cfg(test)]
+mod print_tests;
 
 #[cfg(test)]
 mod system_tests;

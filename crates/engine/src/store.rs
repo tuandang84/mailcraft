@@ -84,8 +84,11 @@ mod export;
 mod index;
 #[path = "store_pack.rs"]
 mod pack;
+#[path = "store_pst_compact.rs"]
+mod pst_compact;
 #[path = "store_stream.rs"]
 mod stream;
+pub use pst_compact::{Compacted, compact_pst};
 
 use index::{Coll, Fp, Key, Tail};
 

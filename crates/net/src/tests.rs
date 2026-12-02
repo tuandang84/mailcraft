@@ -921,7 +921,7 @@ fn of_a_message_too_large_to_take_the_header_is_kept_with_a_note() {
     assert_eq!((two.date, two.received, two.flag, two.answered, two.read), (SENT_AT, ARRIVED_AT, FlagStatus::Flagged, true, false));
     // In place of its text, for the reading pane to show.
     assert!(two.body.text.starts_with("This message is too large to download: it is 60 MB on the server"), "{}", two.body.text);
-    assert!(two.body.text.contains("up to 25 MB") && two.body.text.contains("still on the server"), "{}", two.body.text);
+    assert!(two.body.text.contains("up to 50 MB") && two.body.text.contains("still on the server"), "{}", two.body.text);
     assert!(!two.body.text.contains("The body of Two") && two.body.html.is_none() && two.attachments.is_empty());
     // A program knows it by its header, which says how large the message is.
     assert_eq!(two.headers.iter().find(|(name, _)| name == "X-MailCraft-Not-Downloaded").map(|(_, size)| size.as_str()), Some("62914560"));

@@ -115,6 +115,16 @@ impl Access {
 }
 
 const SAFE: &[&str] = &[
+    "searchFolders.list",
+    "searchFolders.open",
+    "quickSteps.list",
+    "quickSteps.manage",
+    "quickSteps.run",
+    "templates.list",
+    "templates.new",
+    "contactGroups.list",
+    "contactGroups.email",
+    "contactGroups.insert",
     // A result the servers found for the owner's search, opened (and so fetched) as any message.
     "search.openServerResult",
     // File: content goes in and out as `data`; a path is refused separately.
@@ -125,6 +135,8 @@ const SAFE: &[&str] = &[
     "file.exportFolder",
     "file.exportCalendar",
     "file.exportContacts",
+    "file.print",
+    "file.exportPdf",
     "file.info",
     // Reads what is known of the automatic replies (and has the window read them again).
     "account.automaticReplies",
@@ -633,6 +645,17 @@ const SETTINGS: &[&str] = &[
 ];
 
 const NEVER: &[&str] = &[
+    // Local tool configuration and PST replacement have no owner-visible agent approval
+    // binding yet. Refuse them explicitly rather than advertise a question we cannot show.
+    "file.compactPst",
+    "searchFolders.save",
+    "searchFolders.remove",
+    "quickSteps.new",
+    "quickSteps.remove",
+    "templates.save",
+    "templates.remove",
+    "contactGroups.save",
+    "contactGroups.remove",
     // The owner's Dismiss and Snooze of a follow-up reminder (#948): an agent never does either
     // for the owner.
     "mail.dismissReminder",
@@ -796,6 +819,8 @@ pub const FILE_PARAMS: &[(&str, &str, FileUse)] = &[
     ("file.exportFolder", "path", FileUse::Writes { ext: "mbox" }),
     ("file.exportCalendar", "path", FileUse::Writes { ext: "ics" }),
     ("file.exportContacts", "path", FileUse::Writes { ext: "vcf" }),
+    ("file.print", "path", FileUse::Writes { ext: "pdf" }),
+    ("file.exportPdf", "path", FileUse::Writes { ext: "pdf" }),
     ("mail.saveAttachment", "path", FileUse::Writes { ext: "" }),
     ("mail.saveAllAttachments", "path", FileUse::Folder),
     ("ui.reportProblem", "path", FileUse::Writes { ext: "txt" }),

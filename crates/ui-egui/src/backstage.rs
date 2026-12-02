@@ -14,6 +14,7 @@ use crate::{MailApp, icons};
 pub const PAGES: &[(&str, &str, &str)] = &[
     ("info", "Info", "info"),
     ("open", "Open & Export", "import"),
+    ("print", "Print", "print"),
     ("options", "Options", "options"),
     ("signatures", "Signatures", "signature"),
     ("about", "About", "help"),
@@ -77,6 +78,7 @@ pub fn show(app: &mut MailApp, ui: &mut Ui) {
                 ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
                 match app.ui.backstage_page.as_str() {
                     "open" => open(app, ui, &t),
+                    "print" => print(app, ui, &t),
                     "options" => options(app, ui, &t),
                     "signatures" => crate::signatures::page(app, ui, &t),
                     "about" => about(app, ui, &t),
@@ -89,6 +91,32 @@ pub fn show(app: &mut MailApp, ui: &mut Ui) {
 fn heading(ui: &mut Ui, text: &str, t: &Tokens) {
     ui.label(egui::RichText::new(text).font(semibold(22.0)).color(t.text));
     ui.add_space(4.0);
+}
+
+fn print(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
+    heading(ui, tl!("Print Mail"), t);
+    ui.label(tl!("Print the selected mail or save a PDF. Each message starts on a new page."));
+    let key = egui::Id::unique("print_letter_paper");
+    let mut letter = ui.ctx().data(|d| d.get_temp::<bool>(key)).unwrap_or(false);
+    ui.horizontal(|ui| {
+        ui.label(tl!("Paper size"));
+        ui.radio_value(&mut letter, false, "A4");
+        ui.radio_value(&mut letter, true, "Letter");
+    });
+    ui.ctx().data_mut(|d| d.insert_temp(key, letter));
+    ui.label(tl!("Includes the visible text, sender, recipients, date and attachment names. Pictures and attachment contents are not printed. Nothing is fetched from the Internet."));
+    ui.add_space(10.0);
+    ui.add_enabled_ui(app.enabled("file.print"), |ui| {
+        if tile(ui, "print", tl!("Print / PDF Preview"), tl!("Open a PDF preview, then choose Print in your PDF viewer"), t) {
+            let _ = app.run("file.print", json!({"paper": if letter { "letter" } else { "a4" }}));
+        }
+        if tile(ui, "save", tl!("Save Mail as PDF"), tl!("Save a searchable PDF with embedded fonts and Vietnamese text"), t) {
+            let _ = app.run("file.exportPdf", json!({"paper": if letter { "letter" } else { "a4" }}));
+        }
+    });
+    if !app.enabled("file.print") {
+        ui.label(tl!("Select mail in the message list first."));
+    }
 }
 
 fn section(ui: &mut Ui, text: &str, t: &Tokens) {
@@ -402,6 +430,18 @@ fn info(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
             (None, false) => tl!("Not kept anywhere yet: use Open & Export › Save Mailbox As.").to_string(),
         };
         ui.label(egui::RichText::new(place).color(t.text_dim));
+    }
+    if app.session.path.as_ref().is_some_and(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("pst"))) {
+        let label = if app.compacting_pst.is_some() { tl!("Compacting PST…") } else { tl!("Compact PST Database") };
+        let button = ui
+            .add_enabled(app.compacting_pst.is_none(), egui::Button::new(label))
+            .on_hover_text(tl!("Reclaim obsolete database pages without removing mail. Deleted Items remain until you empty that folder."));
+        app.hit.add("compactPst", 0, button.rect);
+        if button.clicked()
+            && let Err(error) = app.run("file.compactPst", json!({}))
+        {
+            app.status(error);
+        }
     }
     section(ui, tl!("Rules and Categories"), t);
     if tile(ui, "rules", tl!("Manage Rules"), tl!("What happens to mail as it arrives"), t) {

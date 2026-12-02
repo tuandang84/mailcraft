@@ -33,19 +33,19 @@ hơn. Luồng Windows nhận danh sách tệp Unicode chuẩn CF_HDROP của Exp
 |---|---|---|---|---|
 | 1 | Nhiều tài khoản; gửi/nhận; Reply/Reply All/Forward | Có | Có | Khả năng máy chủ tùy giao thức và tài khoản |
 | 2 | IMAP + SMTP qua TLS/STARTTLS | Có | Có | Đồng bộ IMAP chưa bao phủ hết thay đổi thư mục, drafts, category và importance |
-| 3 | POP3 + SMTP | Có | Một phần | UIDL được lưu để tránh tải lặp; không xóa thư trên POP3 server, chưa có chính sách xóa hoặc OAuth POP3 |
+| 3 | POP3 + SMTP | Có | Một phần | Lưu UIDL; xóa bản server sau đủ 14 ngày từ lúc tải thành công và chỉ sau khi lưu cục bộ bền vững; trần nhận 50 MiB; chưa có OAuth POP3 |
 | 4 | Microsoft 365/Outlook.com | Có | Một phần | Microsoft OAuth và Graph đã có; quyền của tổ chức có thể cần quản trị viên duyệt |
 | 5 | Gmail/Workspace | Có | Một phần | IMAP/app password; OAuth phụ thuộc đăng ký Google được cấu hình và xác minh cho bản phát hành |
 | 6 | Exchange Server tại tổ chức | Có | Một phần | EWS cho mail; chưa đồng bộ lịch/danh bạ của tài khoản EWS |
 | 7 | Hộp thư dùng chung; gửi từ hộp thư đó | Có | Một phần | Qua Graph và quyền được cấp; không phải mọi giao thức |
 | 8 | Làm việc offline, Outbox | Có | Có | Nhận/gửi cần kết nối; thư chưa tải đầy đủ cần máy chủ |
-| 9 | Gom hội thoại, mở/thu từng chuỗi | Có | Có | Group related mail đã có trên Inbox; ghép bằng header/server id, không chỉ cùng tiêu đề |
+| 9 | Gom hội thoại, mở/thu từng chuỗi | Có | Có | Nút Group Related Mail ở ribbon View; ghép bằng header/server id, không chỉ cùng tiêu đề |
 | 10 | Tìm kiếm người gửi, nội dung, khoảng ngày, tệp đính kèm | Có | Có | Có chỉ mục cục bộ; tìm thêm trên server chỉ có một số tài khoản Microsoft |
-| 11 | Search Folders tự cập nhật theo điều kiện | Có | Chưa | Tìm kiếm hiện thời chưa phải thư mục tìm kiếm được lưu |
+| 11 | Search Folders tự cập nhật theo điều kiện | Có | Có trong phạm vi cục bộ | Lưu truy vấn và phạm vi; tự đổi theo thư hiện có; chưa đồng bộ Search Folders của Outlook |
 | 12 | Di chuyển, sao chép, xóa, lưu trữ thư | Có | Có | Lệnh cục bộ có; đồng bộ từng thay đổi tùy tài khoản |
 | 13 | Cờ theo dõi, nhắc việc, category màu | Có | Có | Giờ nhắc theo dõi lưu tại máy; category IMAP không đồng bộ đầy đủ |
 | 14 | Rules tự động phân loại thư | Có | Một phần | Có rules cục bộ và Microsoft server rules; còn thiếu điều kiện/hành động, sửa rule và rule thư gửi |
-| 15 | Quick Steps: một nút thực hiện nhiều việc | Có | Chưa | Ví dụ đánh dấu đã đọc + chuyển thư vào thư mục |
+| 15 | Quick Steps: một nút thực hiện nhiều việc | Có | Một phần | Home → Action Shortcuts: đọc/chưa đọc, cờ, category, chuyển/lưu trữ; một bước Undo; chưa gán phím tắt riêng hoặc gửi/chuyển tiếp tự động |
 | 16 | Ignore/Clean Up Conversation | Có | Chưa | Chưa tự bỏ qua hoặc dọn các bản trích dẫn thừa trong hội thoại |
 | 17 | Focused Inbox | Có với tài khoản hỗ trợ | Chưa | Không đồng nghĩa với bộ lọc All/Unread hoặc category của Gmail |
 | 18 | Chặn người gửi, đánh dấu Junk | Có | Một phần | Có Safe/Blocked Senders; thiếu bộ lọc chống spam riêng và Report Phishing tương đương |
@@ -66,7 +66,7 @@ hơn. Luồng Windows nhận danh sách tệp Unicode chuẩn CF_HDROP của Exp
 | 28 | Ctrl+V ảnh chụp màn hình; đổi kích thước ảnh trong thư | Có | Có | Hình ảnh dán vào nội dung; khác tệp ảnh sao chép từ Explorer |
 | 29 | Bảng trong nội dung thư | Có | Một phần | Giữ bảng spreadsheet dán vào trong giới hạn; chưa có bộ chỉnh sửa ô/bảng đầy đủ |
 | 30 | Kiểm tra chính tả và ngữ pháp | Có | Một phần | Chính tả dùng từ điển hệ thống Windows/macOS; chưa có kiểm tra ngữ pháp tương đương Editor |
-| 31 | Quick Parts, mẫu câu/chữ dùng lại | Có | Chưa | Chữ ký đã có, nhưng chưa phải thư viện Quick Parts |
+| 31 | Mẫu thư và Quick Parts/mẫu câu dùng lại | Có | Một phần | Home → Mail Templates lưu cả thư định dạng và đính kèm; mở bản mới để sửa; chưa có thư viện khối văn bản hoặc nhập OFT |
 | 32 | Mail Merge gửi cá nhân hóa theo danh sách | Có, qua luồng Word/Outlook | Chưa | Không chỉ là gửi nhiều người trong To/Cc/Bcc |
 | 33 | Delay Delivery | Có | Có | MailCraft giữ thư chờ gửi tại máy; ứng dụng cần chạy và có kết nối khi đến hạn |
 | 34 | Undo Send có khoảng chờ | New Outlook có; classic dùng trì hoãn gửi | Có | Chỉ hủy trong khoảng chờ trước khi gửi thật |
@@ -84,7 +84,7 @@ hơn. Luồng Windows nhận danh sách tệp Unicode chuẩn CF_HDROP của Exp
 | 41 | Xem/sửa lịch dùng chung | Có với quyền phù hợp | Một phần | Có đọc shared calendar Microsoft; chưa sửa lịch đó |
 | 42 | Tạo liên kết họp Teams | Có với tài khoản phù hợp | Một phần | Có cho luồng Microsoft; không phải toàn bộ chat/presence của Teams |
 | 43 | Danh bạ, gợi ý địa chỉ, hợp nhất trùng | Có | Có | Có dữ liệu cục bộ; Microsoft contacts tải về ở chế độ chỉ đọc |
-| 44 | Contact Groups/danh sách gửi thư | Có | Chưa | Chưa có quản lý nhóm liên hệ tương đương |
+| 44 | Contact Groups/danh sách gửi thư | Có | Một phần | Nhóm cục bộ tối đa 200 thành viên; chèn To/Cc/Bcc hoặc mở thư mới; không đồng bộ nhóm máy chủ |
 | 45 | Tasks và Microsoft To Do | Có | Một phần | Có task/đồng bộ To Do; thiếu task lặp, giao việc, My Day |
 | 46 | To-Do Bar bên cạnh mail | Có | Chưa | Tasks là module riêng |
 
@@ -93,9 +93,9 @@ hơn. Luồng Windows nhận danh sách tệp Unicode chuẩn CF_HDROP của Exp
 | STT | Tính năng | Outlook | MailCraft này | Giới hạn đáng lưu ý |
 |---|---|---|---|---|
 | 47 | Nhập PST | Có | Có | Có báo cáo các mục không nhập được; không phải mọi biến thể PST đều được chứng nhận |
-| 48 | Dùng/lưu PST làm kho thư | Có | Một phần | Kho Unicode PST tăng dần tới 32 GiB; thư/thư mục/đính kèm là dữ liệu PST, lịch/danh bạ/tasks còn là metadata MailCraft |
+| 48 | Dùng/lưu PST làm kho thư | Có | Một phần | Kho Unicode PST tới 32 GiB; File → Info có Compact PST Database; lịch/danh bạ/tasks và công cụ cá nhân còn là metadata MailCraft |
 | 49 | MSG, OST, OLM và mẫu OFT | Tùy phiên bản/nền tảng | Chưa | MailCraft có EML, mbox, ICS, VCF và PST trong phạm vi nêu trên |
-| 50 | In thư, lịch; xuất qua máy in PDF | Có | Chưa | Chưa có lệnh Print tích hợp |
+| 50 | In thư, lịch; xuất qua máy in PDF | Có | Một phần | File → Print: PDF văn bản tiếng Việt, A4/Letter; mở trình PDF để chọn máy in; chưa in bố cục HTML/ảnh, lịch hoặc danh bạ |
 | 51 | Thay đổi cột danh sách thư, lưu view riêng | Có | Một phần | Có sắp xếp, single-line, mật độ và các view sẵn; chưa tùy chọn cột/view nâng cao |
 | 52 | AutoArchive/Mailbox Cleanup | Có trong classic | Chưa | Archive bằng tay đã có; chưa có chính sách tự lưu trữ/dọn hộp thư tương đương |
 | 53 | Kiểm tra chữ ký số S/MIME/OpenPGP | S/MIME có; OpenPGP cần tiện ích | Một phần | MailCraft kiểm tra chữ ký đã có; chưa kiểm tra thu hồi chứng thư đầy đủ |
@@ -107,18 +107,16 @@ hơn. Luồng Windows nhận danh sách tệp Unicode chuẩn CF_HDROP của Exp
 | 59 | Giao diện tiếng Việt | Có với gói ngôn ngữ phù hợp | Chưa | Gõ/đọc tiếng Việt được; khác với việc đã dịch toàn bộ giao diện |
 | 60 | Biểu tượng khay hệ thống và báo thư mới | Có | Có | MailCraft chỉ báo khi còn chạy; badge hiện chấm đỏ, chưa có số thư chưa đọc |
 
-## Gợi ý thứ tự để người dùng lựa chọn
+## Các chức năng đã bổ sung theo yêu cầu
 
-Đây là đề xuất dựa trên thao tác mail/POP3/PST đang dùng, chưa phải các chức năng được giao làm:
+Xem [hướng dẫn các công cụ mới](productivity-tools.md) để tạo Search Folders, Action Shortcuts
+(tương ứng nhóm thao tác Quick Steps), mẫu thư, nhóm người nhận và in/PDF. Dữ liệu này được giữ
+cục bộ trong hộp thư; tạo mẫu hoặc mở thư cho nhóm không tự gửi thư.
 
-1. **Search Folders:** lưu các tập thư chưa đọc, có đính kèm, từ khách hàng hoặc quá hạn.
-2. **Quick Steps:** gom các thao tác thường lặp lại thành một nút có phím tắt.
-3. **Mẫu thư/Quick Parts:** dùng lại báo giá, xác nhận, thông tin thanh toán.
-4. **Contact Groups:** quản lý danh sách khách hàng/nhóm nhận thư tại máy.
-5. **In thư/PDF** và **tùy chỉnh cột**: tiện tra cứu và lưu hồ sơ.
-6. **Chính sách POP3:** giữ hoặc xóa bản trên server theo số ngày; cần quyết định riêng trước
-   khi cho phép xóa thư thật trên server.
-7. **AutoArchive/cleanup PST:** chính sách lưu trữ, xem trước số thư bị tác động và khả năng phục hồi.
+POP3 giữ bản server đủ **14 ngày kể từ lúc tải thành công**; thư quá trần **50 MiB** được để lại
+trên server. **Compact PST Database** ở File → Info ghi lại dữ liệu còn dùng rồi thay tệp sau khi
+kiểm tra. Thu gọn không tự xóa Deleted Items và không thay thế AutoArchive. Còn thiếu tùy chỉnh
+cột nâng cao, khối Quick Parts, chính sách AutoArchive và đồng bộ các công cụ cá nhân với Outlook.
 
 Nếu nhu cầu chính là họp và làm việc nhóm trên Microsoft 365, nên ưu tiên lịch dùng chung,
 Scheduling Assistant và quyền đại diện trước những mục trên. Thu hồi thư không phải chức năng

@@ -48,7 +48,7 @@ pub fn specs() -> Vec<CommandSpec> {
     ]
 }
 
-const ACCOUNT: &str = r##"{"email": string, "displayName"?: string, "name"?: string (what the folder pane calls the account; empty: its address), "username"?: string, "incoming"?: {"host": string, "port"?: number, "security"?: "tls"|"starttls"|"none"} | null, "outgoing"?: same | null, "outgoingWithoutSignIn"?: bool (the outgoing server takes mail without a sign-in, a relay: it is never shown the password; not for an account that signs in on the provider's page), "auth"?: "password"|"oauth2" (oauth2: sign in on the provider's page), "provider"?: "microsoft"|"google", "clientId"?: string, "tenant"?: string, "directory"?: "organisation"|"personal" (which kind of Microsoft account signs in, when the sign-in said), "kind"?: "imap"|"pop3"|"local"|"microsoft"|"jmap"|"exchange" (pop3: receives with USER/PASS and mandatory UIDL over TLS/STLS, sends through SMTP, never deletes server mail; folders and flags stay local; microsoft: kept in step through Microsoft Graph, no mail servers; jmap: kept in step over JMAP, no mail servers; exchange: an Exchange server account, kept in step through Exchange Web Services, no mail servers), "ews"?: {"url": string (the https:// address of the server's Exchange Web Services, `…/EWS/Exchange.asmx`), "username"?: string (DOMAIN\user or a UPN; default the e-mail address), "trusted"?: string (the SHA-256 fingerprint of the one certificate trusted for this account besides the system's)} (an Exchange server account's server; the password is never a setting), "jmap"?: {"session": string (the https:// address of the server's JMAP session resource), "bearer"?: bool (the secret is a bearer token, not the account's password)} (a JMAP account's server; the secret is never a setting), "color"?: "#RRGGBB" | null (the account's colour: a dot by its name in the folder pane and a stripe on its mail in a list of more than one account's; a new account is given one of the palette's that no other has unless this says, null for none)}"##;
+const ACCOUNT: &str = r##"{"email": string, "displayName"?: string, "name"?: string (what the folder pane calls the account; empty: its address), "username"?: string, "incoming"?: {"host": string, "port"?: number, "security"?: "tls"|"starttls"|"none"} | null, "outgoing"?: same | null, "outgoingWithoutSignIn"?: bool (the outgoing server takes mail without a sign-in, a relay: it is never shown the password; not for an account that signs in on the provider's page), "auth"?: "password"|"oauth2" (oauth2: sign in on the provider's page), "provider"?: "microsoft"|"google", "clientId"?: string, "tenant"?: string, "directory"?: "organisation"|"personal" (which kind of Microsoft account signs in, when the sign-in said), "kind"?: "imap"|"pop3"|"local"|"microsoft"|"jmap"|"exchange" (pop3: receives with USER/PASS and mandatory UIDL over TLS/STLS, sends through SMTP, removes server copies after fourteen full days from successful download only once durably saved here; folders and flags stay local; microsoft: kept in step through Microsoft Graph, no mail servers; jmap: kept in step over JMAP, no mail servers; exchange: an Exchange server account, kept in step through Exchange Web Services, no mail servers), "ews"?: {"url": string (the https:// address of the server's Exchange Web Services, `…/EWS/Exchange.asmx`), "username"?: string (DOMAIN\user or a UPN; default the e-mail address), "trusted"?: string (the SHA-256 fingerprint of the one certificate trusted for this account besides the system's)} (an Exchange server account's server; the password is never a setting), "jmap"?: {"session": string (the https:// address of the server's JMAP session resource), "bearer"?: bool (the secret is a bearer token, not the account's password)} (a JMAP account's server; the secret is never a setting), "color"?: "#RRGGBB" | null (the account's colour: a dot by its name in the folder pane and a stripe on its mail in a list of more than one account's; a new account is given one of the palette's that no other has unless this says, null for none)}"##;
 
 fn has_server(s: &Session) -> Option<&'static str> {
     if s.mailbox.accounts.iter().any(|a| a.kind.has_server()) {
@@ -965,7 +965,29 @@ pub fn sync_request(s: &Session, account: Id) -> Result<SyncRequest, CmdError> {
     }
     let mut again = super::imap_again::wanted(&s.mailbox, account, s.now());
     if a.kind == AccountKind::Pop3 {
-        return Ok(SyncRequest { account: a.clone(), outbox: s.loaded_outbox(outbox), max_per_folder: s.prefs.sync_limit, ..Default::default() });
+        let mut pop3_delete = a
+            .pop3
+            .as_ref()
+            .filter(|state| Some(&state.source) == mailcraft_model::pop::Pop3Source::of(a).as_ref())
+            .map(|state| state.due(s.now()))
+            .unwrap_or_default();
+        // Never remove the server's copy until the complete mailbox (including receipts) is
+        // safely on disk. Busy, unwritable or unsaved mailboxes keep receiving without deletion.
+        #[cfg(not(target_arch = "wasm32"))]
+        if !pop3_delete.is_empty()
+            && s.path.as_ref().is_none_or(|path| crate::store::save_within(path, &s.mailbox, std::time::Duration::from_secs(2)).is_err())
+        {
+            pop3_delete.clear();
+        }
+        #[cfg(target_arch = "wasm32")]
+        pop3_delete.clear();
+        return Ok(SyncRequest {
+            account: a.clone(),
+            pop3_delete,
+            outbox: s.loaded_outbox(outbox),
+            max_per_folder: s.prefs.sync_limit,
+            ..Default::default()
+        });
     }
     let now = s.now();
     let folders = s
@@ -1613,8 +1635,20 @@ fn take_pop3(mb: &mut Mailbox, account: Id, result: mailcraft_model::pop::Pop3Re
     {
         a.pop3 = Some(Pop3State { source: result.source, ..Default::default() });
     }
+    if let Ok(a) = mb.account_mut(account)
+        && let Some(state) = &mut a.pop3
+    {
+        for uidl in state.seen.iter().filter(|uidl| valid_uidl(uidl)).take(MAX_SEEN) {
+            state.downloaded_at.entry(uidl.clone()).or_insert(clock.now);
+        }
+    }
     for mut received in result.new {
-        if !valid_uidl(&received.uidl) {
+        if !valid_uidl(&received.uidl)
+            || received.message.unfetched
+            || received.message.incomplete
+            || received.message.not_downloaded > 0
+            || received.message.kept.as_ref().is_some_and(|kept| kept.failed)
+        {
             continue;
         }
         let Some(state) = mb.account(account).and_then(|a| a.pop3.as_ref()) else { break };
@@ -1637,6 +1671,7 @@ fn take_pop3(mb: &mut Mailbox, account: Id, result: mailcraft_model::pop::Pop3Re
         if let Ok(a) = mb.account_mut(account)
             && let Some(state) = &mut a.pop3
         {
+            state.downloaded_at.insert(received.uidl.clone(), clock.now);
             state.seen.insert(received.uidl);
         }
         if !mb.sort_junk(id) {

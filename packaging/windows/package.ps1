@@ -66,7 +66,8 @@ if (-not $SkipBuild) {
   # Static CRT: no VC++ redistributable needed. Scoped to the target so host build scripts and
   # proc-macros are unaffected.
   $flagVar = 'CARGO_TARGET_' + ($Target.ToUpper() -replace '-', '_') + '_RUSTFLAGS'
-  [Environment]::SetEnvironmentVariable($flagVar, '-C target-feature=+crt-static')
+  # Target flags override [build].rustflags: retain the safe dalek backend (RUSTSEC-2026-0620).
+  [Environment]::SetEnvironmentVariable($flagVar, '-C target-feature=+crt-static --cfg curve25519_dalek_backend="serial"')
   # Fail the build (rather than warn) if the icon/VERSIONINFO can't be embedded.
   $env:MAILCRAFT_REQUIRE_WINRES = '1'
   Invoke-Native "cargo build ($Target)" { cargo build --release --locked -p mailcraft -p mailcraft-cli --target $Target }

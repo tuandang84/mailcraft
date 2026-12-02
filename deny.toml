@@ -19,6 +19,10 @@ unmaintained = "all"
 yanked = "warn"
 # The same advisories are listed in osv-scanner.toml, for the OSV scanner and Scorecard.
 ignore = [
+    # 2026-12-02: the workspace forces the serial backend in .cargo/config.toml,
+    # the advisory's workaround for 4.1.3, including nightly/fuzz builds. rPGP,
+    # ed25519-dalek and x25519-dalek still require 4.x. Remove after moving to 5.1+.
+    { id = "RUSTSEC-2026-0620", reason = "workspace rustflags force curve25519_dalek_backend=serial; the affected AVX-512 backend cannot be selected; remove when rPGP and dalek callers support fixed 5.1+" },
     # 2026-10-17: zvariant, zvariant_derive and zbus_names are merged into zbus 6 and no longer
     # kept up as crates of their own; nothing is known wrong with them.
     # 2026-10-18: the credential store moved from keyring 3 to keyring-core 1, and with it from

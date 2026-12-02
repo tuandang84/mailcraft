@@ -35,6 +35,10 @@ mailcraft-pst = { workspace = true }
 unicode-segmentation = { workspace = true }
 # Pictures put in a message are scaled down to fit (`picture_fit`); already in the tree under egui.
 image = { workspace = true }
+# Local printouts embed the existing OFL Inter font; no platform or network dependency.
+pdf-writer = { workspace = true }
+skrifa = { workspace = true }
+unicode-normalization = { workspace = true }
 
 # SHA-256 names the content files of a mailbox kept on disk (`store`). Not in the browser, which
 # keeps the mailbox as one file.

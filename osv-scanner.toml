@@ -2,6 +2,10 @@
 # same list, with the same reasons, as `[advisories] ignore` in deny.toml: keep the two together.
 
 [[IgnoredVulns]]
+id = "RUSTSEC-2026-0620"
+reason = "workspace rustflags force curve25519_dalek_backend=serial; the affected AVX-512 backend cannot be selected; remove when rPGP and dalek callers support fixed 5.1+"
+
+[[IgnoredVulns]]
 id = "RUSTSEC-2026-0370"
 reason = "Unmaintained notice, not a vulnerability: zvariant was merged into zbus 6; zbus 5 waits on accesskit/atspi and secret-service"
 

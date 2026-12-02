@@ -34,7 +34,7 @@ jobs:
         run: |
           set -eu
           for dir in first elsewhere/second; do
-            (cd "$dir" && RUSTFLAGS="--remap-path-prefix=$PWD=/mailcraft --remap-path-prefix=$HOME/.cargo=/cargo --remap-path-prefix=$HOME/.rustup=/rustup" \
+            (cd "$dir" && RUSTFLAGS="--cfg curve25519_dalek_backend=\"serial\" --remap-path-prefix=$PWD=/mailcraft --remap-path-prefix=$HOME/.cargo=/cargo --remap-path-prefix=$HOME/.rustup=/rustup" \
               cargo build --release --locked -p mailcraft -p mailcraft-cli)
           done
       - name: Compare

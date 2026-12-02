@@ -1,0 +1,1 @@
+| 2026-12-02 | Local mail tools: fourteen-day POP3 retention after durable local save, 50 MiB receive limit, verified PST compaction, Group Related Mail in View, local saved searches, action shortcuts, mail templates, contact groups and Vietnamese text PDF printing |

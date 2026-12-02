@@ -28,6 +28,7 @@ const SENDER_WRITERS: &[(&str, &str)] = &[
 const OTHER_WRITERS: &[(&str, &str)] = &[
     ("crates/engine/src/mark.rs", "the mark itself, and the writers of the sender's bytes"),
     ("crates/engine/src/store.rs", "the mailbox file and its content folder"),
+    ("crates/engine/src/store_pst_compact.rs", "the working PST mailbox's validated atomic replacement"),
     ("crates/engine/src/store_stream.rs", "the mailbox file's time"),
     ("crates/engine/src/store_pack.rs", "the packs of header blocks in the mailbox's content folder"),
     ("crates/engine/src/pst_transaction.rs", "PST infrastructure pages and their temporary header/allocation-map recovery journal"),

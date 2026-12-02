@@ -90,6 +90,9 @@ mod clicks_tests;
 pub mod close_to_tray;
 #[cfg(test)]
 mod close_to_tray_tests;
+mod compact_pst;
+#[cfg(test)]
+mod compact_pst_tests;
 pub mod compose;
 #[cfg(test)]
 mod confirm_ids_tests;
@@ -133,6 +136,7 @@ mod follow_up_tick;
 mod font_index;
 #[cfg(test)]
 mod foreign_sign_in_tests;
+mod productivity;
 
 /// The fonts of this computer that text is drawn in: what a message asks for and what the
 /// composer offers, the index of what is installed and the faces read for it.
@@ -520,6 +524,8 @@ pub struct Services {
     /// take a while for a large mailbox. Without one (tests, scripts) the copy is written in
     /// place by `account.graphSwitch`.
     pub write_copy: Option<Box<dyn Fn(std::path::PathBuf, mailcraft_model::Mailbox) -> Receiver<Result<(), String>>>>,
+    /// Reclaim obsolete PST pages away from the window thread.
+    pub compact_pst: Option<Box<dyn Fn(std::path::PathBuf, mailcraft_model::Mailbox) -> Receiver<Result<Value, String>>>>,
     /// Desktop: walk, read and parse a folder of mbox files on a background thread
     /// (`mailcraft_engine::import_tree::load_path`), so that neither the look at it nor the
     /// import holds the window up (#420). The job carries the folder and a shared progress the
@@ -1638,6 +1644,7 @@ pub const UI_COMMANDS: &[(&str, &str, &str, &str)] = &[
 
 /// The application.
 pub struct MailApp {
+    compacting_pst: Option<compact_pst::Pending>,
     attachment_selection: Option<attachment_preview::Selection>,
     attachment_preview: Option<attachment_preview::Preview>,
     pending_attachment_preview: Option<attachment_preview::Click>,
@@ -2044,6 +2051,7 @@ impl MailApp {
         let saved_rev = session.rev();
         let own_mailbox = session.path.as_ref().map(|p| unconfirmed::kept_path(&p.to_string_lossy()));
         MailApp {
+            compacting_pst: None,
             session,
             trust_anchors_arriving: None,
             row_checks_left: 1,
@@ -2372,6 +2380,9 @@ impl MailApp {
     /// input the user hasn't given yet opens its dialog; one that writes a file asks where (or, in
     /// the browser, downloads it); a failure shows in the status bar.
     pub fn run(&mut self, id: &str, params: Value) -> Result<Value, String> {
+        if self.compacting_pst.is_some() && matches!(id, "file.new" | "file.open" | "file.save" | "file.saveAs") {
+            return Err(tl!("Wait for PST compaction to finish before saving or opening another mailbox").into());
+        }
         if self.opening.is_some() {
             return Err(opening::STILL_OPENING.into());
         }
@@ -2613,6 +2624,9 @@ impl MailApp {
     /// Run a command for a script or an agent (control channel, MCP bridge): never asks first.
     /// UI-level commands (`ui.*`) are handled here, the rest by the engine.
     pub fn execute(&mut self, id: &str, params: Value) -> Result<Value, String> {
+        if self.compacting_pst.is_some() && matches!(id, "file.new" | "file.open" | "file.save" | "file.saveAs") {
+            return Err(tl!("Wait for PST compaction to finish before saving or opening another mailbox").into());
+        }
         if self.opening.is_some() {
             return Err(opening::STILL_OPENING.into());
         }
@@ -2652,6 +2666,11 @@ impl MailApp {
             .then(|| self.session.mailbox.accounts.iter().map(|a| (a.id, keys(a), a.clone())).collect::<Vec<_>>());
         if let Some(r) = self.through_saver(id, &params) {
             return r;
+        }
+        if id == "file.compactPst"
+            && let Some(result) = compact_pst::start(self)
+        {
+            return result;
         }
         if let Some(r) = send_receive::before(self, id) {
             return r;
@@ -5167,6 +5186,7 @@ impl MailApp {
     /// Per-frame logic before layout: control requests, screenshots, background results, file
     /// drops, saving.
     pub fn logic(&mut self, ctx: &egui::Context) {
+        compact_pst::poll(self);
         swipe::observe_cancelled(ctx);
         attachment_preview::poll(self, ctx);
         // One-click unsubscribes go one at a time, whatever message is shown (#1207).
@@ -5514,7 +5534,7 @@ impl MailApp {
                 Err(error) => json!({"command": id, "ok": false, "error": error}),
             });
         }
-        if !self.autosave || self.session.rev() == self.saved_rev || self.after_save.is_some() {
+        if !self.autosave || self.session.rev() == self.saved_rev || self.after_save.is_some() || self.compacting_pst.is_some() {
             return;
         }
         // From the first change on, whatever replaces the mailbox (File › Open, File › New)
@@ -5859,6 +5879,10 @@ impl MailApp {
     /// The window's close button. MailCraft saves by itself, so closing only waits for a message
     /// being written: `false` keeps the window open and asks about it.
     pub fn close_requested(&mut self) -> bool {
+        if self.compacting_pst.is_some() {
+            self.status(tl!("Wait for PST compaction to finish before closing MailCraft"));
+            return false;
+        }
         // What closing waited for being written lets this one close request through, and no
         // later one: held below by a question, the close the owner asks for next waits again for
         // whatever the saver is at by then.

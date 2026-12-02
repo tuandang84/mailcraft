@@ -24,6 +24,7 @@ pub enum FolderMode {
 }
 
 pub enum Dialog {
+    Productivity(crate::productivity::Dialog),
     /// Search every command by name and run one.
     Commands {
         query: String,
@@ -346,6 +347,7 @@ impl Dialog {
             Dialog::ViewSource(_) => "viewSource",
             Dialog::Security(d) => d.name(),
             Dialog::Symbol(_) => "symbol",
+            Dialog::Productivity(d) => d.kind.name(),
             Dialog::FindReplace(d) => {
                 if d.replace {
                     "replace"
@@ -369,6 +371,9 @@ impl Dialog {
     /// The dialog called `name`, set up from the app's state and `params`; `None` when it can't
     /// open now (nothing selected to edit, an unknown name).
     pub fn open(name: &str, app: &MailApp, params: &Value) -> Option<Dialog> {
+        if let Some(kind) = crate::productivity::Kind::parse(name) {
+            return Some(Dialog::Productivity(crate::productivity::Dialog::new(kind, app)));
+        }
         let id = |k: &str| params.get(k).and_then(Value::as_u64).filter(|i| *i != 0);
         Some(match name {
             "commands" => Dialog::Commands { query: params.get("query").and_then(Value::as_str).unwrap_or("").to_string(), selected: 0 },
@@ -2091,6 +2096,10 @@ pub fn input_dialog(id: &str, params: &Value) -> Option<&'static str> {
     let names_messages = params.get("id").is_some() || params.get("ids").is_some();
     match id {
         "folder.new" | "folder.rename" if !has("name") => Some("folder"),
+        "searchFolders.list" | "searchFolders.save" if !has("name") => Some("searchFolders"),
+        "quickSteps.list" | "quickSteps.manage" | "quickSteps.new" if !has("name") => Some("quickSteps"),
+        "templates.list" | "templates.save" if !has("name") => Some("templates"),
+        "contactGroups.list" | "contactGroups.save" if !has("name") => Some("contactGroups"),
         "calendar.new" if !has("title") => Some("event"),
         "calendar.newMeeting" | "people.meeting" if !has("title") => Some("meeting"),
         // (Which of a series is meant says nothing of what to change: the form is still to come.)
@@ -3152,6 +3161,11 @@ pub fn show(app: &mut MailApp, ctx: &egui::Context) {
             if close {
                 app.want_body_focus();
             }
+        }
+        Dialog::Productivity(dialog) => {
+            let mut done = false;
+            let open = window(ctx, tl!(dialog.kind.title()), 540.0, |ui| done = dialog.show(app, ui));
+            close |= !open || done;
         }
         Dialog::FindReplace(dialog) => {
             let mut done = false;

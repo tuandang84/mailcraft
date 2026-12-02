@@ -35,6 +35,9 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("file.exportCalendar", "Save Calendar", "File › Save Calendar", export_calendar).pure().params(r#"{"calendar"?: number, "id"?: number (one event), "path"?: string} — .ics"#),
         CommandSpec::new("file.exportContacts", "Export Contacts", "File › Open & Export", export_contacts).pure().params(r#"{"ids"?: [number], "path"?: string} — .vcf"#),
         CommandSpec::new("file.info", "Info", "File › Info", info).pure(),
+        CommandSpec::new("file.compactPst", "Compact PST", "File › Info", compact_pst).pure()
+            .params(r#"{} — rewrites the open working PST atomically to reclaim obsolete database pages; preserves mail and Undo; answers before, after and reclaimed bytes"#)
+            .when(pst_open),
         CommandSpec::new("file.options", "Options", "File", options).pure().params(
             r#"{"clock"?: "auto" (the interface language's) | "12" | "24" (independent of the language), "twelveHour"?: bool, "weekStart"?: "sun"|"mon"|…, "workDays"?: ["mon",…], "workStart"?: 0-23, "workEnd"?: 1-24, "markReadOnOpen"?: bool, "defaultReminder"?: minutes | null, "quoteOnReply"?: bool, "autoLists"?: bool, "previewLines"?: 0-3, "syncLimit"?: number, "syncMinutes"?: 0-1440 (0: only when asked)}"#,
         ),
@@ -335,6 +338,34 @@ fn save_as(s: &mut Session, v: &Value) -> CmdResult {
 #[cfg(not(target_arch = "wasm32"))]
 fn same_file(a: &std::path::Path, b: &std::path::Path) -> bool {
     a == b || matches!((std::fs::canonicalize(a), std::fs::canonicalize(b)), (Ok(x), Ok(y)) if x == y)
+}
+
+fn pst_open(s: &Session) -> Option<&'static str> {
+    if cfg!(target_arch = "wasm32") {
+        return Some("Compact PST is available in the desktop app");
+    }
+    if s.path.as_ref().is_some_and(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("pst"))) {
+        None
+    } else {
+        Some("open a working PST first")
+    }
+}
+
+fn compact_pst(s: &mut Session, _: &Value) -> CmdResult {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        refuse_while_importing(s)?;
+        let path = s.path.as_ref().ok_or_else(|| bad("open a working PST first"))?;
+        let report = crate::store::compact_pst(path, &s.mailbox).map_err(fail)?;
+        s.dirty = false;
+        s.note_saved();
+        Ok(json!(report))
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = s;
+        Err(bad("Compact PST is available in the desktop app"))
+    }
 }
 
 fn import(s: &mut Session, v: &Value) -> CmdResult {

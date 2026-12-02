@@ -1124,6 +1124,7 @@ fn services(
     let download_ctx = ctx.clone();
     let report_ctx = ctx.clone();
     let copy_ctx = ctx.clone();
+    let compact_ctx = ctx.clone();
     let tree_ctx = ctx.clone();
     let pst_ctx = ctx.clone();
     let alert_ctx = ctx.clone();
@@ -1262,6 +1263,11 @@ fn services(
         // mailbox takes a while to write, and the window shows a spinner meanwhile (#118).
         write_copy: Some(Box::new(move |path, mailbox| {
             background(&copy_ctx, "mailbox copy", move || mailcraft_engine::store::save_single(&path, &mailbox).map(|_| ()))
+        })),
+        compact_pst: Some(Box::new(move |path, mailbox| {
+            background(&compact_ctx, "PST compaction", move || {
+                mailcraft_engine::store::compact_pst(&path, &mailbox).map(|report| serde_json::json!(report))
+            })
         })),
         // A folder of mbox files, walked, read and parsed off the window's thread (#420); the
         // window shows its progress and cancels it.

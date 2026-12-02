@@ -1297,6 +1297,8 @@ pub struct Mailbox {
     #[serde(skip_serializing_if = "BTreeMap::is_empty", deserialize_with = "crate::load_limit::capped_map")]
     pub junk_accounts: BTreeMap<Id, crate::JunkLists>,
     pub signatures: Vec<Signature>,
+    #[serde(skip_serializing_if = "crate::productivity::Productivity::is_empty")]
+    pub productivity: crate::productivity::Productivity,
     /// Moves and deletions the mail server is yet to be told, oldest first.
     #[serde(skip_serializing_if = "Vec::is_empty", deserialize_with = "crate::sync::lenient_list")]
     pub pending: Vec<Pending>,
@@ -1454,6 +1456,7 @@ impl Default for Mailbox {
             junk: crate::JunkLists::default(),
             junk_accounts: BTreeMap::new(),
             signatures: Vec::new(),
+            productivity: Default::default(),
             pending: Vec::new(),
             event_changes: Vec::new(),
             task_gone: Vec::new(),
@@ -4994,6 +4997,7 @@ impl Mailbox {
     /// loop, every message is in a folder, every event in a calendar. Returns what was fixed.
     pub fn repair(&mut self) -> Vec<String> {
         let mut fixed = Vec::new();
+        self.productivity.repair();
         if self.rules.len() > MAX_RULES {
             self.rules.truncate(MAX_RULES);
             fixed.push(format!("rules cut to {MAX_RULES}"));

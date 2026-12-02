@@ -142,6 +142,8 @@ const FILE: &[Row] = &[
     Cmd("file.exportFolder"),
     Cmd("file.exportCalendar"),
     Cmd("file.exportContacts"),
+    Cmd("file.print"),
+    Cmd("file.exportPdf"),
     Sep,
     Cmd("account.add"),
     O(Own::Info),

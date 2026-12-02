@@ -45,7 +45,7 @@ pub(crate) const ANSWERS: [&str; 5] = ["mail.reply", "mail.replyAll", "mail.repl
 /// and forwards in a new window"): New Email and the answers. Each starts in the reading pane
 /// otherwise, and stays there at the bound of windows.
 fn pane_first(id: &str) -> bool {
-    id == "mail.new" || ANSWERS.contains(&id)
+    matches!(id, "mail.new" | "templates.new" | "contactGroups.email") || ANSWERS.contains(&id)
 }
 
 /// What the window says when there is no room for another window.

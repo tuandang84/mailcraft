@@ -297,17 +297,6 @@ fn direction_label(sort: SortBy, descending: bool) -> &'static str {
 fn list_header(app: &mut MailApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), HEADER_H), Sense::hover());
-    // Use the header's top line so the switch leaves the message viewport as tall as before.
-    let control = Rect::from_min_max(r.min + vec2(TEXT_LEFT - 1.0, 0.0), pos2(r.max.x - lane_width(app) - 4.0, r.min.y + 22.0));
-    let mut conversations = app.session.view.conversations;
-    let response =
-        ui.place(control, egui::Checkbox::new(&mut conversations, egui::RichText::new(tl!("Group related mail")).font(regular(12.0)))).on_hover_text(
-            tl!("Group replies into conversations. Use the arrow beside a conversation to show or hide its messages. This choice is remembered."),
-        );
-    app.hit.add("listConversations", 0, response.rect);
-    if response.changed() {
-        let _ = app.run("view.conversations", json!({"value": conversations}));
-    }
     let rows_end = r.max.x - lane_width(app);
 
     // The arrow: up while the list starts where its arrangement naturally starts (the newest,
@@ -1529,6 +1518,8 @@ fn clicks(app: &mut MailApp, ui: &Ui, resp: &egui::Response, row: &Row, m: &Mess
             mi(ui, app, "Unsubscribe", "ui.unsubscribe", json!({"message": id}));
         }
         mi(ui, app, "Save Message As…", "file.exportMessage", json!({}));
+        mi(ui, app, "Print / PDF Preview…", "file.print", json!({}));
+        mi(ui, app, "Save Mail as PDF…", "file.exportPdf", json!({}));
         mi(ui, app, "View Source", "mail.viewSource", json!({}));
     });
 }

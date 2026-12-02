@@ -42,6 +42,68 @@ fn apply(s: &mut Session, result: SyncResult) -> serde_json::Value {
 }
 
 #[test]
+fn pop3_retention_requires_a_saved_copy_and_survives_pst_reopen() {
+    use mailcraft_model::pop::RETENTION_SECONDS;
+    let (mut s, account) = session();
+    s.clock.now = Some(1_795_900_000);
+    let result = downloaded(&s, account, &["one"]);
+    apply(&mut s, result);
+    s.clock.now = Some(1_795_900_000 + RETENTION_SECONDS - 1);
+    assert!(cmd::account::sync_request(&s, account).unwrap().pop3_delete.is_empty());
+    s.clock.now = Some(1_795_900_000 + RETENTION_SECONDS);
+    assert!(cmd::account::sync_request(&s, account).unwrap().pop3_delete.is_empty(), "no on-disk copy");
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("retention.pst");
+    s.run("file.save", &json!({"path": path})).unwrap();
+    assert!(cmd::account::sync_request(&s, account).unwrap().pop3_delete.contains("one"));
+    s.run("file.open", &json!({"path": path})).unwrap();
+    assert!(cmd::account::sync_request(&s, account).unwrap().pop3_delete.contains("one"));
+}
+
+#[test]
+fn legacy_pop3_receipts_start_the_clock_without_trusting_the_message_date() {
+    use mailcraft_model::pop::{Pop3State, RETENTION_SECONDS};
+    let (mut s, account) = session();
+    s.clock.now = Some(1_795_900_000);
+    let source = Pop3Source::of(s.mailbox.account(account).unwrap()).unwrap();
+    s.mailbox.account_mut(account).unwrap().pop3 =
+        Some(Pop3State { source, seen: std::collections::BTreeSet::from(["legacy".into()]), ..Default::default() });
+    let mut result = downloaded(&s, account, &["new"]);
+    result.pop3.as_mut().unwrap().new[0].message.date = 1;
+    apply(&mut s, result);
+    let state = s.mailbox.account(account).unwrap().pop3.as_ref().unwrap();
+    assert_eq!(state.downloaded_at["legacy"], s.now());
+    assert_eq!(state.downloaded_at["new"], s.now());
+    assert!(state.due(s.now() + RETENTION_SECONDS - 1).is_empty());
+}
+
+#[test]
+fn pop3_failed_save_prevents_expiry_and_incomplete_downloads_never_get_receipts() {
+    use mailcraft_model::pop::RETENTION_SECONDS;
+    let (mut s, account) = session();
+    s.clock.now = Some(1_795_900_000);
+    let mut result = downloaded(&s, account, &["complete", "truncated", "headers-only", "missing-part"]);
+    let messages = &mut result.pop3.as_mut().unwrap().new;
+    messages[1].message.incomplete = true;
+    messages[2].message.unfetched = true;
+    messages[3].message.not_downloaded = 1;
+    assert_eq!(apply(&mut s, result)["new"], 1);
+    let at = s.mailbox.account(account).unwrap().pop3.as_ref().unwrap().downloaded_at["complete"];
+    s.clock.now = Some(s.now() + RETENTION_SECONDS);
+    let duplicate = downloaded(&s, account, &["complete"]);
+    apply(&mut s, duplicate);
+    let state = s.mailbox.account(account).unwrap().pop3.as_ref().unwrap();
+    assert_eq!(state.downloaded_at["complete"], at, "duplicate results must not restart retention");
+    assert_eq!(state.seen.len(), 1);
+    let dir = tempfile::tempdir().unwrap();
+    let parent = dir.path().join("not-a-directory");
+    std::fs::write(&parent, b"synthetic blocker").unwrap();
+    s.path = Some(parent.join("mailbox.pst"));
+    assert!(cmd::account::sync_request(&s, account).unwrap().pop3_delete.is_empty());
+    assert_eq!(std::fs::read(parent).unwrap(), b"synthetic blocker");
+}
+
+#[test]
 fn pop3_account_roundtrips_and_has_no_imap_pushes() {
     let (s, account) = session();
     assert_eq!(s.mailbox.account(account).unwrap().kind, AccountKind::Pop3);

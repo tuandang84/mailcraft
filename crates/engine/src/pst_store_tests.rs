@@ -114,6 +114,70 @@ fn pst_never_overwrites_an_unopened_existing_file() {
 }
 
 #[test]
+fn compact_pst_reclaims_deleted_pages_and_preserves_live_parts_and_undo() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("compact.pst");
+    let mut mb = sample();
+    let id = *mb.messages.keys().next().unwrap();
+    Arc::make_mut(mb.messages.get_mut(&id).unwrap()).attachments.push(Attachment::new(
+        "obsolete.bin",
+        "application/octet-stream",
+        vec![87; 2_000_000],
+    ));
+    mb.repair();
+    store::save(&path, &mb).unwrap();
+    let mut s = Session::new(store::open(&path).unwrap().mailbox);
+    s.path = Some(path.clone());
+    let original = s.mailbox.messages.get(&id).unwrap().clone();
+    let r = original.attachments.last().unwrap().kept.unwrap();
+    // A normal delete remains in Deleted Items and therefore survives compacting. A
+    // permanent deletion removes the live object but remains available in this session's Undo.
+    s.run("mail.deletePermanently", &json!({"id": id})).unwrap();
+    s.run("file.save", &json!({})).unwrap();
+    let report = s.run("file.compactPst", &json!({})).unwrap();
+    assert!(report["reclaimed"].as_u64().unwrap() > 1_000_000, "{report}");
+    assert!(s.can_undo());
+    assert!(!store::open(&path).unwrap().mailbox.messages.contains_key(&id));
+    assert_eq!(store::fetch(&path, &r).unwrap().as_slice(), vec![87; 2_000_000]);
+    // The deferred parts of every remaining message still load after replacement.
+    let mut reloaded = store::open(&path).unwrap().mailbox;
+    store::load_all(&path, &mut reloaded).unwrap();
+    assert_eq!(reloaded.messages.len(), mb.messages.len() - 1);
+    s.run("edit.undo", &json!({})).unwrap();
+    assert!(s.mailbox.messages.contains_key(&id));
+    s.run("file.save", &json!({})).unwrap();
+    assert_eq!(store::fetch(&path, &r).unwrap().as_slice(), vec![87; 2_000_000]);
+}
+
+#[test]
+fn compact_pst_refuses_external_changes_without_modifying_the_database() {
+    use std::io::Write;
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("changed.pst");
+    let mb = sample();
+    store::save(&path, &mb).unwrap();
+    std::fs::OpenOptions::new().append(true).open(&path).unwrap().write_all(b"external").unwrap();
+    let before = std::fs::read(&path).unwrap();
+    assert!(store::compact_pst(&path, &mb).is_err());
+    assert_eq!(std::fs::read(&path).unwrap(), before);
+}
+
+#[test]
+fn compact_pst_refuses_a_locked_source_without_modifying_the_database() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("locked.pst");
+    let mb = sample();
+    store::save(&path, &mb).unwrap();
+    let before = std::fs::read(&path).unwrap();
+    let source = std::fs::File::open(&path).unwrap();
+    source.try_lock().unwrap();
+    assert!(store::compact_pst(&path, &mb).is_err());
+    drop(source);
+    assert_eq!(std::fs::read(&path).unwrap(), before);
+    assert!(store::compact_pst(&path, &mb).is_ok());
+}
+
+#[test]
 fn pst_save_command_keeps_content_deferred_and_streams_to_another_destination() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("commands.pst");

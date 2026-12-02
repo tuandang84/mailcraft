@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: MailCraft contributors
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! POP3 receiving (RFC 1939) and STLS (RFC 2595), over any bounded stream.
-//! No DELE command: downloaded mail is always left on the server.
+//! Deletions are marked in TRANSACTION and committed only by a successful QUIT (RFC 1939).
 
 use std::collections::BTreeMap;
 use std::io::{Read, Write};
@@ -142,6 +142,13 @@ impl<S: Read + Write> Pop3<S> {
 
     pub fn quit(mut self) -> Result<(), ProtoError> {
         self.command("QUIT")
+    }
+
+    pub fn delete(&mut self, number: u32) -> Result<(), ProtoError> {
+        if number == 0 {
+            return Err(invalid());
+        }
+        self.transaction(&format!("DELE {number}"))
     }
 
     fn transaction(&mut self, command: &str) -> Result<(), ProtoError> {

@@ -16,7 +16,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 #[path = "pst_content.rs"]
-mod content;
+pub(crate) mod content;
 #[path = "pst_incremental.rs"]
 mod incremental;
 #[cfg(test)]

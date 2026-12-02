@@ -47,7 +47,7 @@ const MAX_RUN_BYTES: usize = 256 * 1024 * 1024;
 const MAX_RUN_MESSAGES: usize = 100_000;
 /// The largest message that is downloaded whole. Of a larger one only the header is, and a note
 /// takes the place of its text ([`too_large`]).
-const MAX_MESSAGE: u64 = 25 * 1024 * 1024;
+const MAX_MESSAGE: u64 = 50 * 1024 * 1024;
 /// Most messages of a Gmail account's Inbox whose Gmail category is read in one run, the newest
 /// (#911); older ones keep what they had.
 const MAX_GMAIL_SORTED: usize = 200_000;
@@ -116,6 +116,8 @@ impl Limits {
 /// by UID MOVE, or marked `\Deleted` and expunged by its UID (UIDPLUS). A server without
 /// UIDPLUS keeps it marked; the mailbox-wide EXPUNGE, which would take what other programs
 /// marked too, is never sent.
+/// POP3 separately deletes the expired, durably saved copies named by `pop3_delete`, checked
+/// against the current connection's UIDL listing; newly downloaded mail is never in that list.
 ///
 /// The answer comes back whole, when everything is done; as all of it is held until then, one
 /// run downloads only so much, and the rest comes with the next. A host that shows mail as it
@@ -1906,7 +1908,7 @@ mod tests {
         );
         assert_eq!((m.read, m.flag, m.date, m.received), (true, FlagStatus::Flagged, 1_057_049_557, 1_057_053_157));
         assert!(
-            m.body.text.starts_with("This message is too large to download: it is 61 MB on the server, and MailCraft takes messages of up to 25 MB.")
+            m.body.text.starts_with("This message is too large to download: it is 61 MB on the server, and MailCraft takes messages of up to 50 MB.")
         );
         assert!(m.body.html.is_none() && m.attachments.is_empty());
         // Its mark says how large it is, once: a sender can't plant another.

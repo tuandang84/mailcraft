@@ -4105,6 +4105,7 @@ impl Session {
         let (to, now) = (&step.mailbox, &self.mailbox);
         // (Public keys imported or removed, #30: the keys Digital signatures are checked with.)
         to.rules != now.rules
+            || to.productivity != now.productivity
             || to.signatures != now.signatures
             || to.junk != now.junk
             || to.junk_accounts != now.junk_accounts

@@ -41,6 +41,7 @@ mod offline;
 pub mod outlook_colors;
 pub mod pictures;
 pub mod pop;
+pub mod productivity;
 pub mod protected;
 pub mod provider;
 pub mod public_keys;

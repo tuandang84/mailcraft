@@ -117,6 +117,10 @@ impl RemoteOp {
 #[serde(default, rename_all = "camelCase")]
 pub struct SyncRequest {
     pub account: Account,
+    /// POP3 UIDLs whose local copies and download times have been durably saved, and whose
+    /// fourteen-day retention has expired. A fresh UIDL listing resolves session numbers.
+    #[serde(skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub pop3_delete: std::collections::BTreeSet<String>,
     /// Never written to disk or logs.
     #[serde(skip)]
     pub password: String,
