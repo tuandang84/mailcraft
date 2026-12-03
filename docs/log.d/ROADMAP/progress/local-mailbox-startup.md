@@ -1,0 +1,1 @@
+| 2026-12-03 | Windows installers retain the working PST location across reinstall and upgrade, apply the same default to new computers, and prevent an incompatible upstream self-update from selecting a different empty mailbox. |

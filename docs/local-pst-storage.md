@@ -29,6 +29,28 @@ An existing default PST is opened directly. No conversion is attempted over an e
 Settings, logs and credentials keep their existing Windows locations; this change moves the
 working mailbox, not every preference file.
 
+## Windows installation, reinstall and upgrades
+
+The Windows MSI uses the same `D:\Mailcraft\Data` default on a new computer and when installing
+over an existing version. It records the directory in the machine's `MAILCRAFT_DATA_DIR`
+environment setting, independently of `ui.json`. This setting remains after uninstall so a
+reinstall still finds the same mailbox. The installer never packages, replaces or removes the
+PST or the owner's account configuration. A new Windows process picks up an environment change;
+this build also has the same directory built in for its first launch immediately after setup.
+
+If `D:` is missing or the directory cannot be written, opening reports the problem rather than
+silently selecting a new database under AppData. An administrator can explicitly select another
+directory with the MSI property `MAILCRAFTDATADIR`, or the owner can open a particular file with
+`--mailbox`. Account passwords remain in the Windows credential store; using the same path on a
+new computer does not copy an existing mailbox or its credentials to that computer.
+
+This MSI disables automatic upstream updates for every user by default, using MailCraft's
+existing `DisableAutomaticUpdates` machine policy. Upstream binaries do not yet have this
+build's working PST storage or its Windows default, so replacing the application with one can
+show an empty mailbox even while the existing PST and its accounts remain intact. Install new
+versions with a compatible MSI from this build. A deliberate `DISABLEAUTOMATICUPDATES=0` MSI
+option permits upstream updating again; it is not appropriate while relying on this storage.
+
 ## Save, backup and recovery
 
 New mailboxes and Save Mailbox As write a temporary PST, flush it and replace the destination
@@ -113,3 +135,8 @@ Implemented from Microsoft Open Specifications [MS-PST], especially sections 2.2
 2.2.2.7.7.3.1 (reference counts), 2.3 (LTP), and 2.6.1 (NDB updates). The temporary application
 journal and MailCraft named-property metadata are MailCraft mechanisms; they are not claims
 about Outlook's private recovery implementation.
+
+## Revision history
+
+| Date | Change | Summary |
+|---|---|---|

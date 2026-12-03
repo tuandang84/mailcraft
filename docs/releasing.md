@@ -174,8 +174,13 @@ made for it alone, checked against the signed list's SHA-256 as it is opened, ne
 itself. So a release's packages must keep their names
 (`mailcraft-<version>-<os>-<arch>.<ext>`), the `.dmg` must hold the app at its top, and the `.msi`
 must keep its `UpgradeCode` and `AllowDowngrades` (going back installs the older `.msi` over the
-newer). An organisation installs the `.msi` with `DISABLEAUTOMATICUPDATES=1` to turn updating by
-itself off for every user of the computer.
+newer). This Windows working-PST build's MSI defaults to `DISABLEAUTOMATICUPDATES=1`, turning
+updating by itself off for every user of the computer: upstream binaries cannot open its
+working PST metadata. Upgrade it with a compatible MSI. The package also persists the default
+`MAILCRAFT_DATA_DIR` as `D:\Mailcraft\Data` across uninstall/reinstall and upgrade, including on
+a new computer; `MAILCRAFTDATADIR` explicitly selects another directory. Run
+`packaging/windows/verify-storage.ps1 -Msi <file>` to check these defaults and the upgrade
+sequence in the compiled MSI; `package.ps1` does this before signing the package.
 
 **On macOS a copy doesn't install updates by itself for now** (#497): it says a new version is
 out, with a link to its page, as a copy installed by a package manager does. The builds are signed

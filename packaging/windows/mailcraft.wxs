@@ -30,8 +30,10 @@
          1.2.3-rc.2 are both 1.2.3; AllowDowngrades takes in AllowSameVersionUpgrades) and an
          older one. Downgrades are allowed so that MailCraft can go back to the version an update replaced, when the
          new one doesn't start (apps/mailcraft/src/self_update.rs): installing this package over
-         a newer MailCraft replaces it. The mailbox is in the user's own folder either way. -->
-    <MajorUpgrade AllowDowngrades="yes" />
+          a newer MailCraft replaces it. Remove the old product before installing shared
+          components, so a same-version reinstall cannot remove the newly installed files.
+          Mailbox data is never an installer component. -->
+    <MajorUpgrade AllowDowngrades="yes" Schedule="afterInstallInitialize" />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
     <Icon Id="MailcraftIcon.ico" SourceFile="$(var.IconPath)" />
@@ -57,12 +59,18 @@
           Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
     </UI>
 
-    <!-- An organisation turns MailCraft's updating by itself off for every user of the computer
-         by installing with DISABLEAUTOMATICUPDATES=1
-         (`msiexec /i mailcraft-….msi DISABLEAUTOMATICUPDATES=1`): the policy value the program
-         reads (HKLM\Software\Policies\MailCraft, DisableAutomaticUpdates = 1) is written, and
-         removed again with the program. A Group Policy can set the same value instead. -->
-    <Property Id="DISABLEAUTOMATICUPDATES" Secure="yes" />
+    <!-- This Windows build uses working PST storage not understood by the upstream binary.
+         Always install its update policy, including on a new computer: an upstream update
+         must not silently replace this build and open a different, empty mailbox. Install
+         future versions with a compatible MSI. DISABLEAUTOMATICUPDATES=0 is an explicit opt-in
+         to the upstream updater, not a setting inherited from an older installation. -->
+    <Property Id="DISABLEAUTOMATICUPDATES" Value="1" Secure="yes" />
+
+    <!-- The program has this same built-in Windows default. Persist it machine-wide as well,
+         independently of ui.json, for new users, reinstalls and upgrades. An administrator
+         may explicitly choose another directory with MAILCRAFTDATADIR=... . The installer
+         never creates, replaces or removes the mailbox; first launch handles that safely. -->
+    <Property Id="MAILCRAFTDATADIR" Value="D:\Mailcraft\Data" Secure="yes" />
 
     <StandardDirectory Id="ProgramFiles6432Folder">
       <Directory Id="INSTALLFOLDER" Name="MailCraft" />
@@ -146,6 +154,11 @@
       </Component>
       <Component Id="MailcraftUpdatePolicy" Guid="3B0C9E57-5A2D-4F0B-9C0E-7D8E2F61A4C3" Condition="DISABLEAUTOMATICUPDATES = 1">
         <RegistryValue Root="HKLM" Key="Software\Policies\MailCraft" Name="DisableAutomaticUpdates" Value="1" Type="integer" KeyPath="yes" />
+      </Component>
+      <Component Id="MailcraftDataDirectory" Guid="4BE091EF-E8B8-44BD-8EFF-E02560FA7A3A">
+        <RegistryValue Root="HKLM" Key="Software\MailCraft" Name="DataDirectory" Value="[MAILCRAFTDATADIR]" Type="string" KeyPath="yes" />
+        <Environment Id="MailcraftDataDirectoryEnvironment" Name="MAILCRAFT_DATA_DIR"
+            Value="[MAILCRAFTDATADIR]" Action="set" Part="all" System="yes" Permanent="yes" />
       </Component>
       <Component Id="MailcraftCli">
         <File Id="MailcraftCliExe" Source="$(var.BinDir)\mailcraft-cli.exe" KeyPath="yes" />

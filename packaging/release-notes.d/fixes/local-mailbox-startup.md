@@ -1,0 +1,1 @@
+- Windows installations now persist the working PST directory across reinstalls and upgrades, use `D:\Mailcraft\Data` on new computers, and disable incompatible upstream self-updates by default.
