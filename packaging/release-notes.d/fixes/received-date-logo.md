@@ -1,0 +1,2 @@
+- Newly received mail without a usable Date header now uses reception time instead of appearing in 1970. Older saved mail recovers dates from recorded reception evidence without resetting download history or changing original message sources.
+- Replaced the desktop application logo with the artwork supplied by the repository owner on December 3, 2026, including Windows, macOS and Linux icon sizes.

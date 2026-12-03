@@ -35,6 +35,13 @@ copies that share one UIDL are downloaded once.
 The complete retrieved source is retained alongside its display projection, including parts
 or headers beyond the display parser's limits, before its server copy can become eligible.
 
+When a downloaded message has no usable `Date` header, its displayed date and received time use
+the time MailCraft receives it, so it appears with other newly received mail rather than in 1970.
+Valid sender dates and the complete original source remain unchanged. Older saved messages with
+no date are recovered from an existing received time or the first readable `Received` timestamp;
+opening a mailbox never assigns today's date to old mail without reception evidence. This does
+not clear UIDL history or download messages again.
+
 History belongs to the account, not the local folder or message. Moving or permanently deleting
 a local copy, Undo, saving and reopening do not make its server copy new again. The state is
 stored with account metadata in `.mailcraft` and working `.pst` mailboxes. Changing the incoming

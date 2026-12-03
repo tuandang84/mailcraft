@@ -42,6 +42,67 @@ fn apply(s: &mut Session, result: SyncResult) -> serde_json::Value {
 }
 
 #[test]
+fn pop3_without_a_usable_date_uses_receive_time_and_stays_newest_after_pst_reopen() {
+    let now = 1_796_300_000;
+    for date in ["", "Date: not a date\r\n", "Date: \r\n"] {
+        let (mut s, account) = session();
+        s.clock.now = Some(now - 60);
+        let mut older = downloaded(&s, account, &["older"]);
+        older.pop3.as_mut().unwrap().new[0].message.date = now - 60;
+        older.pop3.as_mut().unwrap().new[0].message.received = now - 60;
+        apply(&mut s, older);
+        s.clock.now = Some(now);
+        let raw = format!(
+            "From: sender@example.org\r\nTo: ada@example.org\r\n{date}Subject: A new dateless message\r\nMessage-ID: <dateless@example.org>\r\n\r\nSynthetic body.\r\n"
+        );
+        let mut message = mailcraft_mime_model::parse_fetched(raw.as_bytes());
+        assert_eq!((message.date, message.received), (0, 0));
+        message.original = Some(mailcraft_model::Original { data: std::sync::Arc::new(raw.as_bytes().to_vec()), kept: None });
+        let mut result = downloaded(&s, account, &["dateless"]);
+        result.pop3.as_mut().unwrap().new[0].message = message;
+        let replay = result.clone();
+        assert_eq!(apply(&mut s, result)["new"], 1);
+        let message = s.mailbox.messages.values().find(|m| m.message_id == "dateless@example.org").unwrap();
+        let id = message.id;
+        assert_eq!((message.date, message.received), (now, now));
+        assert_eq!(message.original.as_ref().unwrap().data.as_slice(), raw.as_bytes());
+        s.run("folder.select", &json!({"kind": "inbox", "account": account})).unwrap();
+        assert_eq!(s.rows().first().unwrap().id, id);
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("dateless.pst");
+        s.run("file.save", &json!({"path": path})).unwrap();
+        s.run("file.open", &json!({"path": path})).unwrap();
+        let message = s.mailbox.message(id).unwrap();
+        assert_eq!((message.date, message.received), (now, now));
+        s.clock.now = Some(now + 3600);
+        assert_eq!(apply(&mut s, replay)["new"], 0);
+        let state = s.mailbox.account(account).unwrap().pop3.as_ref().unwrap();
+        assert_eq!(state.downloaded_at["dateless"], now);
+        assert_eq!(state.seen.len(), 2);
+        assert_eq!(s.mailbox.message(id).unwrap().date, now);
+        let loaded = crate::io::open_path(&path).unwrap();
+        assert_eq!(loaded.message(id).unwrap().original.as_ref().unwrap().data.as_slice(), raw.as_bytes());
+    }
+}
+
+#[test]
+fn pop3_keeps_valid_sender_dates_and_records_retention_by_actual_download_time() {
+    let (mut s, account) = session();
+    let now = 1_796_300_000;
+    s.clock.now = Some(now);
+    let raw = b"From: sender@example.org\r\nDate: Tue, 1 Dec 2026 08:00:00 +0700\r\nSubject: Valid sender date\r\n\r\nSynthetic body.";
+    let message = mailcraft_mime_model::parse_fetched(raw);
+    let dates = (message.date, message.received);
+    assert_ne!(dates.0, 0);
+    let mut result = downloaded(&s, account, &["valid-date"]);
+    result.pop3.as_mut().unwrap().new[0].message = message;
+    assert_eq!(apply(&mut s, result)["new"], 1);
+    let message = s.mailbox.messages.values().next().unwrap();
+    assert_eq!((message.date, message.received), dates);
+    assert_eq!(s.mailbox.account(account).unwrap().pop3.as_ref().unwrap().downloaded_at["valid-date"], now);
+}
+
+#[test]
 fn pop3_retention_requires_a_saved_copy_and_survives_pst_reopen() {
     use mailcraft_model::pop::RETENTION_SECONDS;
     let (mut s, account) = session();

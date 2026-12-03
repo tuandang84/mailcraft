@@ -1791,7 +1791,11 @@ pub const OPENING_ROWS: usize = 200;
 
 fn open_as(path: &Path, progress: &OpenProgress, launch: Launch) -> Result<Opened, String> {
     let started = Instant::now();
-    let (opened, read_now) = open_file(path, progress, launch)?;
+    let (mut opened, read_now) = open_file(path, progress, launch)?;
+    let dates = crate::received_date::recover(path, &mut opened.mailbox);
+    if dates != 0 {
+        log::info!("recovered reception dates for {dates} messages without a sender date");
+    }
     // (What was read ahead was logged when it was read.)
     if read_now {
         let line = open_line(started.elapsed(), opened.bytes, counts(&opened.mailbox), opened.repaired);

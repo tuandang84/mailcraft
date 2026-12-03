@@ -12,6 +12,10 @@ Local desktop fork: the message list exposes a **Group related mail** checkbox a
 It uses the existing `view.conversations` command, remembers the choice, and leaves each message
 and folder intact. See [Group related mail](related-mail.md).
 
+Incoming messages without a usable sender date display and sort by reception time, rather than
+1970. The desktop fork uses the owner's replacement logo (red envelope on a yellow tile) for its
+window, tray and packaged platform icons; see [the icon source notes](../assets/app-icon/README.md).
+
 | Part | State | Notes |
 |---|---|---|
 | 2026-11-01 | minor | #286: a message being written in a window of its own (New Email, Pop Out, a double-clicked draft, replies from a message's window or by the Options switch); its ribbon with Format Text; Save / Don't Save / Cancel on closing; quitting saves every message to Drafts |

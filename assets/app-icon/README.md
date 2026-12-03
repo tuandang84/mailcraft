@@ -1,11 +1,12 @@
 # MailCraft app icon
 
 > **Local fork build.** In this fork the files below carry a logo supplied by the repository
-> owner (a cream envelope with an `@` on a rounded red tile), not the upstream drawing described next.
-> It was brought in from `Logo.png`; the surrounding white matte is transparent, while the cream
-> envelope stays opaque. The supplied artwork is embedded as a PNG, preserving its proportions.
-> It is for this build only; check the logo's own licence
-> before publishing a build with it.
+> owner (a red envelope, cream letter and `@` on a rounded yellow tile), not the upstream drawing
+> described next. The replacement `Logo.png` was supplied on December 3, 2026, with an explicit
+> request to use it in this fork and publish the completed changes to its GitHub repository.
+> The exterior checkerboard is transparent; the interior artwork remains opaque and is embedded
+> as a PNG with its proportions preserved. No separate open licence or original artist was
+> supplied for this artwork; the upstream drawing's licence does not apply to the replacement.
 
 An **envelope that is also a calendar page**, with two ring tabs at its top, in front of two
 tilted sheets, on a rounded tile, in blue: mail, calendar and the rest of the program in one mark.

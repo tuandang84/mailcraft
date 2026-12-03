@@ -1660,6 +1660,7 @@ fn take_pop3(mb: &mut Mailbox, account: Id, result: mailcraft_model::pop::Pop3Re
             break;
         }
         let m = &mut received.message;
+        crate::received_date::fill(m, clock.now);
         m.id = 0;
         m.account = account;
         m.folder = folder;
@@ -2524,6 +2525,7 @@ fn take_in(
             }
             continue;
         }
+        crate::received_date::fill(&mut m, clock.now);
         m.id = 0;
         m.folder = folder;
         m.synced = (uid != 0).then(|| RemoteFlags::of(&m, uid));

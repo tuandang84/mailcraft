@@ -74,6 +74,9 @@ mod private_keys_tests;
 pub mod pst_store;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod pst_store_tests;
+mod received_date;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod received_date_tests;
 pub mod sample;
 pub mod send_warnings;
 pub mod sender_warnings;
