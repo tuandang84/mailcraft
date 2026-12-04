@@ -717,6 +717,10 @@ fn module_delete(app: &MailApp) -> Option<&'static str> {
 /// Command shortcuts when no text field has the keyboard and no dialog is open. Keys with Mod (or
 /// function keys) also work while typing, except the ones text editing needs.
 pub fn global_shortcuts(app: &mut MailApp, ctx: &egui::Context) {
+    #[cfg(not(target_arch = "wasm32"))]
+    if crate::archive::has_keyboard(app, ctx) {
+        return;
+    }
     if !takes_commands(app) {
         // Escape closes File when it is on top: not when a dialog, a menu or a window is over
         // it, and not on the repeats of a held Escape (#393, #406).

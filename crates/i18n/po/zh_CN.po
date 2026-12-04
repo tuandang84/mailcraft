@@ -190,7 +190,7 @@ msgid "(no recipients)"
 msgstr "（无收件人）"
 
 #. android, interface, what a command says, why a mail server couldn't be used
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MessageHeader.kt crates/engine/src/cmd/compose.rs crates/engine/src/cmd/graph_drafts.rs crates/engine/src/cmd/graph_send.rs crates/engine/src/cmd/snooze.rs crates/mobile/src/sync.rs crates/net/src/sync.rs crates/ui-egui/src/alerts.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/mail_view/server_rows.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/pick_item.rs crates/ui-egui/src/reading.rs crates/ui-egui/src/reminders.rs crates/ui-egui/src/tasks_view.rs crates/ui-egui/src/windows.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MessageHeader.kt crates/engine/src/cmd/compose.rs crates/engine/src/cmd/graph_drafts.rs crates/engine/src/cmd/graph_send.rs crates/engine/src/cmd/snooze.rs crates/mobile/src/sync.rs crates/net/src/sync.rs crates/ui-egui/src/alerts.rs crates/ui-egui/src/archive.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/mail_view/server_rows.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/pick_item.rs crates/ui-egui/src/reading.rs crates/ui-egui/src/reminders.rs crates/ui-egui/src/tasks_view.rs crates/ui-egui/src/windows.rs
 #, fuzzy
 msgid "(no subject)"
 msgstr "（无主题）"
@@ -740,6 +740,16 @@ msgstr "端口是 1 到 65535 之间的数字"
 #, fuzzy
 msgid "A preview may omit some content from the original file."
 msgstr "预览可能无法显示原始文件中的全部内容。"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "A recent reply keeps the entire conversation in the working mailbox."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "A reply within the last nine months keeps the entire conversation in the working mailbox, including older messages in Inbox and Sent. Long conversations stay here until every archive batch is verified."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/import_pst.rs
@@ -1734,6 +1744,11 @@ msgstr "一个 https:// 或 webcal:// 地址。在您点击“订阅”之前不
 msgid "An import is under way"
 msgstr "正在导入"
 
+#. what a command says
+#: crates/engine/src/cmd/archive.rs
+msgid "An imported message is no longer in the working mailbox"
+msgstr ""
+
 #. interface
 #: crates/ui-egui/src/calendar_view.rs
 #, fuzzy
@@ -2054,11 +2069,62 @@ msgstr "4月"
 msgid "Aqua"
 msgstr "水绿色"
 
-#. android, command label, interface, name, ribbon
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt crates/engine/src/cmd/mail.rs crates/model/src/mailbox.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/productivity.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/swipe.rs
+#. android, command label, interface, name, ribbon, ribbon location
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt crates/engine/src/cmd/mail.rs crates/model/src/mailbox.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/productivity.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/swipe.rs
 #, fuzzy
 msgid "Archive"
 msgstr "归档"
+
+#. command label, interface
+#: crates/engine/src/cmd/archive.rs crates/ui-egui/src/archive.rs
+msgid "Archive Older Mail Now"
+msgstr ""
+
+#. command label
+#: crates/engine/src/cmd/archive.rs
+msgid "Archive Settings"
+msgstr ""
+
+#. command label
+#: crates/engine/src/cmd/archive.rs
+msgid "Archive Status"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Archive open for reading. Mail continues in the working mailbox."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Archive search is not available here"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Archive search stopped. Try the search again."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Archive task stopped; working mail was kept"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Archive workers are not available here"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Archived {n} message. Saving the working mailbox…"
+msgid_plural "Archived {n} messages. Saving the working mailbox…"
+msgstr[0] ""
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Archiving older mail… The working mailbox remains available."
+msgstr ""
 
 #. name
 #: crates/model/src/rich.rs
@@ -2602,6 +2668,11 @@ msgstr "自动设置 (Autodiscover)"
 #, fuzzy
 msgid "Automatic setup can't sign in to this server. Type its address in Server settings and MailCraft will sign in with NTLM."
 msgstr "自动设置无法登录此服务器。在服务器设置中键入其地址，MailCraft 将使用 NTLM 登录。"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Automatically move older local and POP3 mail to a separate, verified PST. Open it to search, read and open attachments; close it to release memory. It starts closed while your working mailbox stays available."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/meeting_dialogs/share.rs
@@ -3622,7 +3693,7 @@ msgid "Clean Up"
 msgstr "清理"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/reading/remote.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/archive.rs crates/ui-egui/src/reading/remote.rs
 #, fuzzy
 msgid "Clear"
 msgstr "清除"
@@ -3722,6 +3793,11 @@ msgstr ""
 msgid "Close"
 msgstr "关闭"
 
+#. command label, interface
+#: crates/ui-egui/src/archive.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/nav.rs
+msgid "Close Archive"
+msgstr ""
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -3769,6 +3845,11 @@ msgstr "关闭并保留为草稿"
 #, fuzzy
 msgid "Close menu"
 msgstr "关闭菜单"
+
+#. interface
+#: crates/ui-egui/src/archive.rs crates/ui-egui/src/lib.rs
+msgid "Close the archive and wait for its current task to finish first"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -3915,6 +3996,16 @@ msgstr "于 {date} 完成"
 #, fuzzy
 msgid "Completed."
 msgstr "已完成。"
+
+#. what a command says
+#: crates/engine/src/cmd/archive.rs
+msgid "Configure a working mailbox archive first"
+msgstr ""
+
+#. interface, what a command says
+#: crates/engine/src/cmd/archive.rs crates/ui-egui/src/archive.rs
+msgid "Configure an archive first"
+msgstr ""
 
 #. command label, interface
 #: crates/ui-egui/src/lib.rs crates/ui-egui/src/unconfirmed.rs
@@ -4201,10 +4292,20 @@ msgid "Copy to folder"
 msgstr "复制到文件夹"
 
 #. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Copying an older conversation to the archive. Its messages stay here until the whole conversation is verified."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup/help.rs
 #, fuzzy
 msgid "Could not open Google sign-in"
 msgstr "无法打开 Google 登录"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Couldn't archive mail: {error}"
+msgstr ""
 
 #. why a mail server couldn't be used
 #: crates/net/src/push.rs
@@ -5862,6 +5963,11 @@ msgid_plural "Every {n} years"
 msgstr[0] "每 {n} 年"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Everyday mail tools"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/auto_replies.rs
 #, fuzzy
 msgid "Everyone outside my organization"
@@ -6086,7 +6192,7 @@ msgid "Fewer than two of these contacts are still here, so there is nothing to m
 msgstr "这些联系人中剩余的不足两人，无需合并。"
 
 #. command label, name, ribbon location
-#: crates/engine/src/cmd/account.rs crates/engine/src/cmd/auto_replies.rs crates/engine/src/cmd/calendar/invitation.rs crates/engine/src/cmd/calendar_extra.rs crates/engine/src/cmd/calendar_opened.rs crates/engine/src/cmd/calendar_settings.rs crates/engine/src/cmd/calendar_subscribed.rs crates/engine/src/cmd/dav_account.rs crates/engine/src/cmd/device_limits.rs crates/engine/src/cmd/file.rs crates/engine/src/cmd/folder.rs crates/engine/src/cmd/graph_switch.rs crates/engine/src/cmd/help.rs crates/engine/src/cmd/keys.rs crates/engine/src/cmd/offline.rs crates/engine/src/cmd/print_mail.rs crates/engine/src/cmd/senders.rs crates/engine/src/cmd/shared.rs crates/engine/src/cmd/signature.rs crates/engine/src/cmd/tasks_remote.rs crates/engine/src/cmd/zones.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/menubar.rs
+#: crates/engine/src/cmd/account.rs crates/engine/src/cmd/archive.rs crates/engine/src/cmd/auto_replies.rs crates/engine/src/cmd/calendar/invitation.rs crates/engine/src/cmd/calendar_extra.rs crates/engine/src/cmd/calendar_opened.rs crates/engine/src/cmd/calendar_settings.rs crates/engine/src/cmd/calendar_subscribed.rs crates/engine/src/cmd/dav_account.rs crates/engine/src/cmd/device_limits.rs crates/engine/src/cmd/file.rs crates/engine/src/cmd/folder.rs crates/engine/src/cmd/graph_switch.rs crates/engine/src/cmd/help.rs crates/engine/src/cmd/keys.rs crates/engine/src/cmd/offline.rs crates/engine/src/cmd/print_mail.rs crates/engine/src/cmd/senders.rs crates/engine/src/cmd/shared.rs crates/engine/src/cmd/signature.rs crates/engine/src/cmd/tasks_remote.rs crates/engine/src/cmd/zones.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/menubar.rs
 #, fuzzy
 msgid "File"
 msgstr "文件"
@@ -6226,6 +6332,11 @@ msgstr "首先完成登录（您的浏览器正在等待）"
 #, fuzzy
 msgid "Finish signing in on Microsoft's page in your browser. MailCraft is waiting."
 msgstr "请在浏览器中的 Microsoft 页面上完成登录。MailCraft 正在等待。"
+
+#. interface
+#: crates/ui-egui/src/lib.rs
+msgid "Finishing the current archive batch before closing MailCraft"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/credits.rs
@@ -7130,6 +7241,11 @@ msgid ""
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Group Related Mail on the View ribbon, saved Search Folders, Action Shortcuts, Mail Templates, Contact Groups, and A4 or Letter PDF printing with fonts for Vietnamese text."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/merge_contacts.rs
 #, fuzzy
 msgid "Group {n} of {total}"
@@ -7362,6 +7478,11 @@ msgstr "高重要性"
 #, fuzzy
 msgid "High on top"
 msgstr "高重要性在上"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Highlights in this customized build"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/graph_send.rs
@@ -7873,13 +7994,18 @@ msgid "Increase Indent"
 msgstr "增加缩进"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Incremental background saves, verified PST compaction, and a Windows data-folder setting preserved across upgrades."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/chrome.rs
 #, fuzzy
 msgid "Indexing mail: {percent}%"
 msgstr "正在索引邮件：{percent}%"
 
 #. command label, interface, name, ribbon location
-#: crates/engine/src/cmd/account.rs crates/engine/src/cmd/auto_replies.rs crates/engine/src/cmd/calendar_subscribed.rs crates/engine/src/cmd/dav_account.rs crates/engine/src/cmd/device_limits.rs crates/engine/src/cmd/file.rs crates/engine/src/cmd/graph_switch.rs crates/engine/src/cmd/offline.rs crates/engine/src/cmd/shared.rs crates/engine/src/cmd/tasks_remote.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/menubar.rs
+#: crates/engine/src/cmd/account.rs crates/engine/src/cmd/archive.rs crates/engine/src/cmd/auto_replies.rs crates/engine/src/cmd/calendar_subscribed.rs crates/engine/src/cmd/dav_account.rs crates/engine/src/cmd/device_limits.rs crates/engine/src/cmd/file.rs crates/engine/src/cmd/graph_switch.rs crates/engine/src/cmd/offline.rs crates/engine/src/cmd/shared.rs crates/engine/src/cmd/tasks_remote.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/menubar.rs
 #, fuzzy
 msgid "Info"
 msgstr "信息"
@@ -8403,6 +8529,11 @@ msgstr "在此保持来自网络的日历为最新：其地址以 .ics 结尾或
 msgid "Keep account"
 msgstr "保留账户"
 
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Keep active conversations together"
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AboutPages.kt
 #, fuzzy
@@ -8491,6 +8622,11 @@ msgstr "保持待办任务同步？"
 #, fuzzy
 msgid "Keep {address}"
 msgstr "保留 {address}"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Keep {months} months in the working mailbox. Open the archive only when needed."
+msgstr ""
 
 #. what a command says
 #: crates/model/src/sync/progress.rs
@@ -8852,6 +8988,11 @@ msgstr "列表 {n}"
 msgid "Loading…"
 msgstr "正在加载…"
 
+#. what a command says
+#: crates/engine/src/cmd/archive.rs
+msgid "Local PST archives need the desktop app"
+msgstr ""
+
 #. interface
 #: crates/ui-egui/src/backstage.rs crates/ui-egui/src/dialogs.rs
 #, fuzzy
@@ -9000,6 +9141,16 @@ msgstr "在其他程序或网页中创建，其中部分内容 MailCraft 无法�
 #, fuzzy
 msgid "Mail"
 msgstr "邮件"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Mail Archive"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Mail Archive — Read Only"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/device_limits.rs
@@ -9733,6 +9884,11 @@ msgstr "邮件预览"
 #, fuzzy
 msgid "Message menu"
 msgstr "邮件菜单"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Message not found in the archive"
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposeHost.kt
@@ -10914,6 +11070,11 @@ msgid "Nickname"
 msgstr "昵称"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Nine-month mailbox and PST archive"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/updates.rs
 #, fuzzy
 msgid "No"
@@ -11205,6 +11366,11 @@ msgstr "没有更改邮箱或现有凭据。请重试，或返回账户设置并
 #, fuzzy
 msgid "No message is being read there"
 msgstr "该处没有正在读取的邮件"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "No messages have been archived in this folder. Check the counts beside the other folders."
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListScreen.kt
@@ -12271,6 +12437,11 @@ msgstr ""
 msgid "Open & Export"
 msgstr "打开和导出"
 
+#. command label, interface
+#: crates/ui-egui/src/archive.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/nav.rs
+msgid "Open Archive"
+msgstr ""
+
 #. command label
 #: crates/engine/src/cmd/mail.rs
 #, fuzzy
@@ -12377,7 +12548,7 @@ msgid "Open a message you sent as a new one"
 msgstr "将已发送的邮件作为新邮件打开"
 
 #. interface
-#: crates/ui-egui/src/compact_pst.rs
+#: crates/ui-egui/src/archive.rs crates/ui-egui/src/compact_pst.rs
 msgid "Open a working PST first"
 msgstr ""
 
@@ -12466,6 +12637,11 @@ msgid "Open the Inbox"
 msgstr "打开收件箱"
 
 #. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Open the archive first"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/data_removal.rs
 #, fuzzy
 msgid "Open the mailbox's folder"
@@ -12530,6 +12706,11 @@ msgstr "使用 {owner} 的登录信息打开。此操作需要组织管理员授
 #, fuzzy
 msgid "Opening Mail Attachment"
 msgstr "正在打开邮件附件"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Opening archive…"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/opening.rs
@@ -12638,6 +12819,11 @@ msgstr "组织者：您自己的日历"
 #, fuzzy
 msgid "Organizer: {name}"
 msgstr "组织者：{name}"
+
+#. what a command says
+#: crates/engine/src/cmd/archive.rs
+msgid "Original dates must match imported local or POP3 messages"
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt
@@ -12804,6 +12990,11 @@ msgstr "PLAIN 需要不带 NUL 字符的用户名和密码"
 #, fuzzy
 msgid "PM"
 msgstr "下午"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "POP3 and original messages"
+msgstr ""
 
 #. why a mail server couldn't be used
 #: crates/net/src/sync/pop3.rs
@@ -13119,6 +13310,11 @@ msgstr "图片未显示。"
 #, fuzzy
 msgid "Pictures on the web aren't downloaded for a message that is not in your mailbox: move it to a folder first."
 msgstr "对于不在您邮箱中的邮件，不会下载其中的网络图片；请先将邮件移到文件夹中。"
+
+#. interface
+#: crates/ui-egui/src/reading.rs
+msgid "Pictures on the web aren't downloaded in the archive."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/dialogs.rs
@@ -13587,6 +13783,11 @@ msgstr "立即从 Outlook 重新读取收藏夹"
 #, fuzzy
 msgid "Read with {owner}'s sign-in, for as long as you keep it: the person has to have shared their calendar with you. It is kept on this computer only: it won't appear in Outlook or on your other devices. Microsoft asks you once to let MailCraft read other people's calendars."
 msgstr "使用 {owner} 的登录信息读取，直到您移除该日历：对方须先与您共享日历。此日历仅保存在本机，不会出现在 Outlook 或其他设备上。Microsoft 会询问您是否允许 MailCraft 读取他人的日历。"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Read, search and open attachments here. Your working mailbox continues to send and receive."
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Navigation.kt
@@ -15109,6 +15310,11 @@ msgid ""
 "Folders"
 msgstr ""
 
+#. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Search Archive"
+msgstr ""
+
 #. command label, interface, name
 #: crates/engine/src/cmd/calendar/share.rs crates/ui-egui/src/meeting_dialogs.rs
 #, fuzzy
@@ -15150,6 +15356,11 @@ msgid "Search again"
 msgstr "重新搜索"
 
 #. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Search archive:"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/pick_item.rs
 #, fuzzy
 msgid "Search by subject or sender"
@@ -15178,6 +15389,11 @@ msgstr "搜索文件夹"
 #, fuzzy
 msgid "Search in"
 msgstr "搜索范围"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Search is too long"
+msgstr ""
 
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListBar.kt crates/ui-egui/src/chrome.rs
@@ -15213,6 +15429,11 @@ msgstr "搜索地址列表"
 #, fuzzy
 msgid "Search time zones"
 msgstr "搜索时区"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Searching all archive message text…"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/address_book.rs
@@ -15327,6 +15548,11 @@ msgstr "选择联系人"
 #, fuzzy
 msgid "Select a task"
 msgstr "选择任务"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Select an archived message to read"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/reading.rs
@@ -15846,6 +16072,11 @@ msgstr "已发送："
 #, fuzzy
 msgid "Sep"
 msgstr "9月"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Separate compose windows, copied files pasted as attachments, supported HTML and pictures, and editable spacing above reply signatures."
+msgstr ""
 
 #. date and time
 #: crates/i18n/src/date.rs
@@ -17316,6 +17547,11 @@ msgstr "系统"
 msgid "System default"
 msgstr "系统默认"
 
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "TLS receiving with persistent download history, fourteen-day server retention after durable saving, a 50 MiB receive ceiling, and retained original MIME sources. Undated incoming mail uses its reception date."
+msgstr ""
+
 #. interface, ribbon
 #: crates/ui-egui/src/credits.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -17909,6 +18145,16 @@ msgstr "日历的地址"
 #, fuzzy
 msgid "The approval didn't go through."
 msgstr "审批没有通过。"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "The archive could not be opened"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/lib.rs
+msgid "The archive is read-only"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/attachment_preview.rs
@@ -19450,6 +19696,11 @@ msgstr "开始和结束都需要日期和时间"
 #, fuzzy
 msgid "The start and the end need a time"
 msgstr "开始和结束都需要时间"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "The supplied MailCraft logo, with local settings, signatures and saved sign-ins preserved."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/graph_switch.rs
@@ -21396,6 +21647,11 @@ msgstr "正在更新 {account}"
 msgid "Use Google sign-in instead"
 msgstr "请改用 Google 登录"
 
+#. command label
+#: crates/engine/src/cmd/archive.rs
+msgid "Use Original Dates for Imported Mail"
+msgstr ""
+
 #. interface
 #: crates/ui-egui/src/lib.rs crates/ui-egui/src/shared_mailboxes.rs
 #, fuzzy
@@ -21571,7 +21827,7 @@ msgid "View All Proposals…"
 msgstr "查看所有建议时间…"
 
 #. command label, interface, ribbon
-#: crates/engine/src/cmd/mail.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/ribbon.rs
+#: crates/engine/src/cmd/mail.rs crates/ui-egui/src/archive.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "View Source"
 msgstr "查看源代码"
@@ -21605,8 +21861,23 @@ msgid "Wait for PST compaction to finish before saving or opening another mailbo
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Wait for PST maintenance or import to finish before archiving"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Wait for the archive batch to finish before opening it"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/compact_pst.rs
 msgid "Wait for the current save to finish before compacting"
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/archive.rs
+msgid "Wait for the import to finish before archiving"
 msgstr ""
 
 #. interface
@@ -21619,6 +21890,11 @@ msgstr ""
 #, fuzzy
 msgid "Wait for the other attachment preview to finish."
 msgstr "请等待另一个附件预览完成。"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Wait for the working mailbox to finish saving before archiving"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/sync_panel.rs
@@ -22046,6 +22322,11 @@ msgstr "离线工作"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
+msgid "Working PST and safe maintenance"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
 #, fuzzy
 msgid "Working hours"
 msgstr "工作时间"
@@ -22097,6 +22378,11 @@ msgstr "输入您的邮件"
 #, fuzzy
 msgid "Write your signature"
 msgstr "输入您的签名"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Writing and clipboard"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/forms.rs
@@ -22529,6 +22815,11 @@ msgstr "您自己的密钥只能由您在窗口中移除"
 #, fuzzy
 msgid "Your own name."
 msgstr "您自己的姓名。"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Your workspace"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/mail_view.rs
@@ -27353,7 +27644,7 @@ msgid_plural "{n} mailbox files"
 msgstr[0] "{n} 个邮箱文件"
 
 #. interface
-#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/mail_view.rs
+#: crates/ui-egui/src/archive.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/mail_view.rs
 #, fuzzy
 msgid "{n} message"
 msgid_plural "{n} messages"
@@ -27379,6 +27670,12 @@ msgstr[0] "{n} 封邮件已更改"
 msgid "{n} message copied into the account: Send/Receive puts it on Microsoft's server, without most of its headers (such as Received)"
 msgid_plural "{n} messages copied into the account: Send/Receive puts them on Microsoft's server, without most of their headers (such as Received)"
 msgstr[0] "已将 {n} 封邮件复制到账户中：发送/接收时会将其上传到 Microsoft 服务器，但大多数邮件头（如 Received）不会保留"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "{n} message could not be searched"
+msgid_plural "{n} messages could not be searched"
+msgstr[0] ""
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs

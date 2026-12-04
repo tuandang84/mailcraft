@@ -96,6 +96,11 @@ pub(crate) fn let_go(app: &mut MailApp, ctx: &egui::Context) {
     crate::fonts::let_go(ctx);
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn forget_place(ctx: &egui::Context, place: Place) {
+    view::Store::forget_place(ctx, place);
+}
+
 /// Most recipient names the header of the reading pane lists, and most category chips it paints.
 const SHOWN_NAMES: usize = 50;
 const SHOWN_CATEGORIES: usize = 8;
@@ -128,6 +133,13 @@ pub enum Place {
 /// never fetched for it, and it has no invitation or sharing bar, no sender picture from the web.
 pub fn show_file_message(app: &mut MailApp, ui: &mut Ui, m: &Arc<Message>, place: Place) {
     let ctx = ui.ctx().clone();
+    if app.read_only && crate::attachment_preview::showing(app, m.id) {
+        select::begin(app, ui, m, place, false);
+        header(app, ui, m, place, |_, _, _| {});
+        crate::attachment_preview::show(app, ui, m);
+        select::settle(app, ui, place);
+        return;
+    }
     remote::tick(app, &ctx);
     select::begin(app, ui, m, place, true);
     let doc = view::doc_shown(&ctx, m, place, false, view::env_of(app, ui, place));
@@ -135,7 +147,11 @@ pub fn show_file_message(app: &mut MailApp, ui: &mut Ui, m: &Arc<Message>, place
     ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
     header(app, ui, m, place, |app, ui, t| {
         if !doc.remote.is_empty() {
-            let said = tl!("Pictures on the web aren't downloaded for a message that is not in your mailbox: move it to a folder first.");
+            let said = if app.read_only {
+                tl!("Pictures on the web aren't downloaded in the archive.")
+            } else {
+                tl!("Pictures on the web aren't downloaded for a message that is not in your mailbox: move it to a folder first.")
+            };
             ui.add(egui::Label::new(egui::RichText::new(said).font(regular(11.5)).color(t.text_dim)).wrap());
         }
         unreadable_line(ui, m, doc.from_text, t, app.windows.len());
@@ -521,7 +537,7 @@ fn header(app: &mut MailApp, ui: &mut Ui, m: &Arc<Message>, place: Place, pictur
             let subject = if m.subject.trim().is_empty() { tl!("(no subject)") } else { m.subject.as_str() };
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
                 ui.spacing_mut().item_spacing = vec2(2.0, 0.0);
-                if place == Place::Pane {
+                if place == Place::Pane && !app.read_only {
                     for (icon, tip, id) in ACTIONS.iter().rev() {
                         let sc = crate::widgets::shortcut_text(app, id);
                         if crate::widgets::icon_button(ui, icon, &format!("{} ({sc})", tl!(tip)), 17.0, true).clicked() {
@@ -542,7 +558,7 @@ fn header(app: &mut MailApp, ui: &mut Ui, m: &Arc<Message>, place: Place, pictur
         // Who and when.
         ui.horizontal(|ui| {
             let (r, _) = ui.allocate_exact_size(vec2(36.0, 36.0), Sense::hover());
-            if m.id == 0 {
+            if m.id == 0 || app.read_only {
                 // (Not in the mailbox: nothing is asked of the web for its sender.)
                 crate::widgets::avatar(ui, r.center(), 17.0, &m.from);
             } else {
@@ -723,6 +739,10 @@ fn notes(app: &mut MailApp, ui: &mut Ui, m: &Arc<Message>, t: &Tokens, pictures:
                 );
                 app.hit.add("conversationMessage", *id, button.rect);
                 if button.clicked() {
+                    if app.read_only {
+                        app.session.sel.messages = vec![*id];
+                        continue;
+                    }
                     // The newest message of a conversation open in the list, by its own row there,
                     // not by the conversation's (#503).
                     let own = app.session.rows_in_view().is_some_and(|rows| rows.iter().any(|r| r.id == *id && r.under.is_some() && r.copy == 1));

@@ -15,6 +15,7 @@ mod agent_leaves_compose_tests;
 mod agent_owners_message_tests;
 #[cfg(test)]
 mod answered_tests;
+pub mod archive;
 pub mod auto_replies;
 #[cfg(test)]
 mod auto_replies_tests;
@@ -238,6 +239,7 @@ use crate::{CmdError, CmdResult, Registry, Session, p};
 pub fn registry() -> Registry {
     let mut v = Vec::new();
     v.extend(file::specs());
+    v.extend(archive::specs());
     v.extend(print_mail::specs());
     v.extend(help::specs());
     v.extend(edit::specs());

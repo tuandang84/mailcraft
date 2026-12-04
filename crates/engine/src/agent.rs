@@ -115,6 +115,10 @@ impl Access {
 }
 
 const SAFE: &[&str] = &[
+    "archive.status",
+    "ui.openArchive",
+    "ui.closeArchive",
+    "ui.archiveView",
     "searchFolders.list",
     "searchFolders.open",
     "quickSteps.list",
@@ -645,6 +649,9 @@ const SETTINGS: &[&str] = &[
 ];
 
 const NEVER: &[&str] = &[
+    "archive.configure",
+    "archive.originalDates",
+    "archive.run",
     // Local tool configuration and PST replacement have no owner-visible agent approval
     // binding yet. Refuse them explicitly rather than advertise a question we cannot show.
     "file.compactPst",

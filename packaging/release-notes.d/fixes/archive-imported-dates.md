@@ -1,0 +1,1 @@
+- Allow confirmed imported mail to use its original date for [PST archiving](../docs/local-pst-storage.md#rolling-nine-month-archive) when its local reception timestamp was reset. Keep timestamps and recent conversations intact.

@@ -1125,6 +1125,9 @@ fn services(
     let report_ctx = ctx.clone();
     let copy_ctx = ctx.clone();
     let compact_ctx = ctx.clone();
+    let archive_copy_ctx = ctx.clone();
+    let archive_open_ctx = ctx.clone();
+    let archive_search_ctx = ctx.clone();
     let tree_ctx = ctx.clone();
     let pst_ctx = ctx.clone();
     let alert_ctx = ctx.clone();
@@ -1268,6 +1271,13 @@ fn services(
             background(&compact_ctx, "PST compaction", move || {
                 mailcraft_engine::store::compact_pst(&path, &mailbox).map(|report| serde_json::json!(report))
             })
+        })),
+        archive_copy: Some(Box::new(move |job| background(&archive_copy_ctx, "mail archive", move || mailcraft_engine::archive::copy(job)))),
+        archive_open: Some(Box::new(move |source, policy| {
+            background(&archive_open_ctx, "open mail archive", move || mailcraft_engine::archive::open(&source, &policy))
+        })),
+        archive_search: Some(std::sync::Arc::new(move |job| {
+            background(&archive_search_ctx, "search mail archive", move || mailcraft_engine::archive::search(job))
         })),
         // A folder of mbox files, walked, read and parsed off the window's thread (#420); the
         // window shows its progress and cancels it.

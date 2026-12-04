@@ -902,6 +902,12 @@ pub(super) fn begin(app: &mut MailApp, ui: &Ui, m: &Message, place: Place, body_
     let select_all = |e: &egui::Event| matches!(e, egui::Event::Key { key: egui::Key::A, pressed: true, modifiers, .. } if modifiers.command && !modifiers.alt && !modifiers.shift);
     let (pressed, copy, all) =
         ui.input(|i| (i.pointer.any_pressed(), i.events.iter().any(|e| matches!(e, egui::Event::Copy)), i.events.iter().any(select_all)));
+    #[cfg(not(target_arch = "wasm32"))]
+    let (copy, all) = if crate::archive::has_keyboard(app, ctx) || (app.read_only && crate::keys::active(ctx) != ui.layer_id()) {
+        (false, false)
+    } else {
+        (copy, all)
+    };
     // Escape when it is for the window the message is in, and nothing there took it (the search
     // box, the window's own close) (#365, #406).
     let escape = crate::keys::escape(ctx, ui.layer_id());

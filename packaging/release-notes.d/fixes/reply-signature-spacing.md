@@ -1,0 +1,1 @@
+- Remove the blank space above signatures in short replies, forwards and new messages. Signatures follow the text as lines are added or deleted.

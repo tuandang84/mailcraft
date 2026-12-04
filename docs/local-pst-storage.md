@@ -86,6 +86,50 @@ for backup, and keep the original `.mailcraft` data until the migration has been
 Search indexes beside the PST can be rebuilt. During an import, temporary content/cache
 directories can also be present; successfully saved PST snapshots contain their mail payloads.
 
+## Rolling nine-month archive
+
+This customized desktop build keeps the working mailbox at `D:\Mailcraft\Data\mailbox.pst`
+and can bind it to a separate archive at `D:\Mailcraft\Archive\archive.pst`.
+The archive starts closed. The archive icon below **Journal** in the left toolbar, or
+**Open Archive** in File › Info, opens a separate read-only reader with the account/folder
+tree, search, selectable text and attachments. When navigation is at the foot of the folder
+pane, its archive icon sits beside the modules. The reader starts in a populated folder,
+preferring the working account, and shows total message counts for every account and folder.
+An empty folder says so; the copied folder tree can include folders with no archived mail.
+**Close Archive** releases that session, its message layouts and its content cache.
+The working mailbox remains available for regular sending, receiving and composing.
+
+Age uses nine calendar months in the mailbox's time zone, with reception time for incoming
+mail and sent time for Sent mail. The same conversation grouping as **Group Related Mail**
+applies across folders: if any message or reply is within that period, the entire conversation,
+including its older messages, stays in the working mailbox. Drafts, Outbox and incomplete
+messages also keep their conversations here. Independent conversations with the same subject
+remain independent when their message identities distinguish them.
+
+For imported mail whose local reception timestamp was reset by an earlier transfer, the owner
+can confirm original dates with `archive.originalDates`. Only those specific local/POP3
+messages use their original sender date for age; the date must still match, reception metadata
+stays intact, and recent replies still keep the whole conversation in working data. New mail
+continues to use reception time. This confirmation is retained in the working PST.
+
+The daily check runs after the window has been idle for fifteen seconds and catches up after
+time away. Copy batches contain at most 64 messages or approximately 128 MiB of message content
+(one larger supported message can be copied by itself). A long conversation can take several
+copy batches; none of its working copies is removed until the whole conversation has been
+reopened and verified, including every saved content part's SHA-256 and length.
+A new reply or an edit during the copy is checked against the current mailbox before removal.
+Interrupted work resumes without adding a second copy of the same message id.
+
+Only local and POP3 accounts are eligible. Accounts, signatures, preferences, contacts,
+calendars, tasks and POP3 UIDL/download receipts remain in the working PST. Saved sign-ins
+remain in the operating system's credential store. Opening the archive does not fetch pictures
+from the web, connect to mail servers or save read marks. Archives remain subject to the same
+PST limits below. Removing messages does not itself shrink an existing PST; **Compact PST**
+reclaims retained space after a transfer.
+Ordinary transfers update the two existing PSTs in bounded transactions without making full
+mailbox backups. Compacting writes one temporary replacement containing only retained data,
+verifies it and replaces the working file; it does not leave a second PST behind.
+
 ## Preview limits
 
 - Working PST files are limited to **32 GiB (34,359,738,368 bytes)**, **100,000 messages**, and **40,000 folders**.

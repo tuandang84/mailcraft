@@ -125,6 +125,15 @@ impl Disk {
         Self::opened(path, manifest, mb, stored)
     }
     pub(crate) fn save(&mut self, path: &Path, mb: &Mailbox) -> Result<crate::store::Saved> {
+        self.save_with(path, mb, None)
+    }
+
+    pub(crate) fn save_with(
+        &mut self,
+        path: &Path,
+        mb: &Mailbox,
+        external: Option<&dyn Fn(&Message) -> Result<Message>>,
+    ) -> Result<crate::store::Saved> {
         #[cfg(test)]
         LAST_IO.set(transaction::IoStats::default());
         let (manifest, mut folders) = projection(mb, Some(&self.manifest))?;
@@ -159,13 +168,14 @@ impl Disk {
         for (id, mid, stored) in &changed {
             let m = mb.messages.get(id).ok_or("PST message missing")?;
             let old = self.messages.get(id);
-            let metadata_only = old.is_some_and(|s| {
-                s.stored.attachments == stored.attachments
-                    && s.stored.message.attachments == stored.message.attachments
-                    && s.stored.message.to == stored.message.to
-                    && s.stored.message.cc == stored.message.cc
-                    && s.stored.message.bcc == stored.message.bcc
-            });
+            let metadata_only = external.is_none()
+                && old.is_some_and(|s| {
+                    s.stored.attachments == stored.attachments
+                        && s.stored.message.attachments == stored.message.attachments
+                        && s.stored.message.to == stored.message.to
+                        && s.stored.message.cc == stored.message.cc
+                        && s.stored.message.bcc == stored.message.bcc
+                });
             let parent = *manifest.folder_ids.get(&m.folder).ok_or("PST message folder missing")?;
             if metadata_only {
                 prepared.push((*id, *mid, parent, Some(metadata_values(m, stored)?)));
@@ -228,7 +238,8 @@ impl Disk {
                 }
                 sizes.insert(mid, update.patch_message_properties(mid, parent, &values, &removed)?);
             } else {
-                let whole = content::hydrate(m, |r| content::fetch_from(update.reader(), path, r))?;
+                let whole =
+                    if let Some(load) = external { load(m)? } else { content::hydrate(m, |r| content::fetch_from(update.reader(), path, r))? };
                 let node = message_node(mid, parent, &whole)?;
                 sizes.insert(mid, i32::try_from(writer::node_size(&node)?).map_err(|_| "PST message size exceeds 2 GiB")?);
                 update.put(node, true)?;

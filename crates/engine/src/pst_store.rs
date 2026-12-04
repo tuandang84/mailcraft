@@ -170,6 +170,12 @@ impl StoredMessage {
 pub fn is_path(path: &Path) -> bool {
     path.extension().is_some_and(|e| e.eq_ignore_ascii_case("pst"))
 }
+
+/// Canonical metadata plus SHA-256 and length of every content part, independent of residency.
+pub fn message_fingerprint(message: &Message) -> Result<[u8; 32]> {
+    let bytes = serde_json::to_vec(&StoredMessage::of(message)?).map_err(|e| e.to_string())?;
+    Ok(crate::store::Digest::of(&bytes).bytes())
+}
 pub fn has_magic(path: &Path) -> bool {
     let mut b = [0; 4];
     crate::io::regular_file(path).is_ok_and(|mut f| f.read_exact(&mut b).is_ok() && &b == b"!BDN")

@@ -102,13 +102,51 @@ pub fn module_bar(app: &mut MailApp, ui: &mut Ui) {
             }
         }
         // What a .pst file's notes and journal entries will be read in: kept, with no view yet.
-        for (icon, name) in [("notes", tl!("Notes")), ("journal", tl!("Journal"))] {
+        for (n, (icon, name)) in [("notes", tl!("Notes")), ("journal", tl!("Journal"))].into_iter().enumerate() {
             let (r, resp) = ui.allocate_exact_size(vec2(RAIL_W, RAIL_PITCH), Sense::hover());
+            app.hit.add("modulePlaceholder", n as u64, r);
             let ink = t.icon.linear_multiply(0.45);
             icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(24.0, 24.0)), icon, ink, ink);
             resp.on_hover_text(format!("{name}: {}", tl!("Pending development")));
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        archive_button(app, ui, vec2(RAIL_W, RAIL_PITCH));
     });
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn archive_button(app: &mut MailApp, ui: &mut Ui, size: egui::Vec2) {
+    if app.read_only || app.session.mailbox.archive_policy.is_none() {
+        return;
+    }
+    let t = Tokens::get(ui.ctx());
+    let active = app.archive.viewer.is_some();
+    let enabled = !crate::archive::busy(app) && app.archive.opening.is_none();
+    let label = if active { tl!("Close Archive") } else { tl!("Open Archive") };
+    let (r, resp) = ui.add_enabled_ui(enabled, |ui| ui.allocate_exact_size(size, Sense::click())).inner;
+    app.hit.add("archiveToggle", 0, r);
+    if active || resp.hovered() {
+        ui.painter().rect_filled(r.shrink(6.0), 4.0, if resp.is_pointer_button_down_on() { t.pressed } else { t.hover });
+    }
+    if resp.has_focus() {
+        ui.painter().rect_stroke(r.shrink(6.0), 4.0, Stroke::new(1.5, t.accent), egui::StrokeKind::Inside);
+    }
+    let ink = if !enabled {
+        t.icon.linear_multiply(0.45)
+    } else if active {
+        t.accent_text
+    } else {
+        t.icon
+    };
+    icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(24.0, 24.0)), "archive", ink, ink);
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
+    ui.ctx().accesskit_node_builder(resp.id, |node| node.set_selected(active));
+    if resp.on_hover_text(label).clicked() {
+        let id = if active { "ui.closeArchive" } else { "ui.openArchive" };
+        if let Err(error) = app.run(id, json!({})) {
+            app.status(error);
+        }
+    }
 }
 
 /// What a message let go over the module `m` becomes (#873): the kind `mail.itemFromMessage`
@@ -232,7 +270,11 @@ pub fn module_foot(app: &mut MailApp, ui: &mut Ui) {
         |ui| {
             ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
             let room = ui.max_rect();
-            let each = (room.width() / 4.0).max(1.0);
+            #[cfg(not(target_arch = "wasm32"))]
+            let archive_room = if !app.read_only && app.session.mailbox.archive_policy.is_some() { FOOT_H } else { 0.0 };
+            #[cfg(target_arch = "wasm32")]
+            let archive_room = 0.0;
+            let each = ((room.width() - archive_room) / 4.0).max(1.0);
             // The names show for all four or for none, so the row doesn't read half named as the
             // pane narrows: the longest of them is what has to fit.
             let widest = module_buttons()
@@ -272,6 +314,11 @@ pub fn module_foot(app: &mut MailApp, ui: &mut Ui) {
                 if resp.on_hover_text(format!("{name} ({sc})")).clicked() {
                     let _ = app.run(id, json!({}));
                 }
+            }
+            #[cfg(not(target_arch = "wasm32"))]
+            if archive_room > 0.0 {
+                let r = Rect::from_min_size(pos2(room.max.x - archive_room, room.min.y), vec2(archive_room, room.height()));
+                ui.scope_builder(egui::UiBuilder::new().max_rect(r), |ui| archive_button(app, ui, r.size()));
             }
         },
     );

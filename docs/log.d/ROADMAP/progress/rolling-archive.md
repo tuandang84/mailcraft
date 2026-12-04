@@ -1,0 +1,1 @@
+| 2026-12-04 | LOCAL-ARCHIVE-1: separate read-only PST archive for inactive local/POP3 conversations; recent replies keep whole groups in working data, with verified resumable copies and explicit open/close |

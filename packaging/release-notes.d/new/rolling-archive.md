@@ -1,0 +1,1 @@
+- Move inactive local and POP3 conversations to a separate PST after nine months. Recent replies keep the entire group in the working mailbox. Open the archive to search, read and access attachments, then close it to release memory.

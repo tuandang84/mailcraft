@@ -16,6 +16,19 @@ Incoming messages without a usable sender date display and sort by reception tim
 1970. The desktop fork uses the owner's replacement logo (red envelope on a yellow tile) for its
 window, tray and packaged platform icons; see [the icon source notes](../assets/app-icon/README.md).
 
+The desktop composer's signatures and quoted originals follow the actual editable lines, in
+the pane and separate windows. A short reply has no fixed eight-row gap above its signature;
+blank lines added with Enter can be removed with Backspace or Delete.
+
+The customized desktop build offers an archive icon below **Journal** in the left toolbar
+(beside the modules with navigation at the foot), and **Open Archive** / **Close Archive**
+in File › Info. A separate read-only PST window provides the account/folder tree with message
+totals, starts in a populated folder of the current account when possible, and offers full
+message-text search, selectable text, View Source and attachment opening/saving/preview through
+the existing local file services. It starts closed and releases its session and cached content
+on close. The rolling nine-month policy keeps conversations with recent replies in the working
+mailbox; see [working PST storage](local-pst-storage.md#rolling-nine-month-archive).
+
 | Part | State | Notes |
 |---|---|---|
 | 2026-11-01 | minor | #286: a message being written in a window of its own (New Email, Pop Out, a double-clicked draft, replies from a message's window or by the Options switch); its ribbon with Format Text; Save / Don't Save / Cancel on closing; quitting saves every message to Drafts |

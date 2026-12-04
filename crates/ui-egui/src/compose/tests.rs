@@ -963,3 +963,47 @@ fn an_html_signature_is_shown_as_it_goes_out_until_edited_as_text() {
     // Edited, it is the copy that goes out: there is no way back to the HTML.
     assert!(h.state().hit.rect("composeSignatureAsHtml", 0).is_none());
 }
+
+/// The HTML signature follows real editable lines, including blank lines the owner can remove.
+/// A fixed eight-line editor used to leave an undeletable gap above short replies' signatures.
+#[test]
+fn an_html_signature_follows_the_text_as_blank_lines_are_added_and_deleted() {
+    for theme in ["light", "dark"] {
+        for command in ["mail.new", "mail.reply", "mail.replyAll", "mail.forward"] {
+            let mut a = app();
+            a.execute("ui.theme", json!({"value": theme})).unwrap();
+            let account = a.session.mailbox.default_account().unwrap().id;
+            let message = a.session.mailbox.messages.values().find(|m| m.account == account && m.body.html.is_some()).unwrap().id;
+            a.execute("signature.html", json!({"name": "Standard", "html": "<div>Best regards,<br><b>Lumen Studio</b></div>"})).unwrap();
+            a.execute("signature.defaults", json!({"account": account, "new": "Standard", "reply": "Standard"})).unwrap();
+            let params = if command == "mail.new" { json!({"account": account, "to": "maya@lumen.example"}) } else { json!({"id": message}) };
+            a.execute(command, params).unwrap();
+            a.execute("compose.formatHtml", json!({})).unwrap();
+            a.execute("compose.select", json!({"from": 0})).unwrap();
+            a.want_body_focus();
+            let mut h = window(a);
+            type_in(&mut h, "Hello,\n\nThanks for checking.");
+            let body = h.state().hit.rect("composeBody", 0).unwrap();
+            let signature = h.state().hit.rect("composeSignature", 0).unwrap();
+            assert!(body.height() < 110.0, "{theme} {command}: artificial space above the signature: {body:?}");
+            assert!((signature.min.y - body.max.y).abs() < 1.0, "{theme} {command}: {body:?} {signature:?}");
+            let before = plain(&h);
+            // Only actual newlines make room: Delete and Backspace both remove that room again.
+            key_with(&mut h, Modifiers::COMMAND, Key::End);
+            key(&mut h, Key::Enter);
+            key(&mut h, Key::Enter);
+            let lower = h.state().hit.rect("composeSignature", 0).unwrap().min.y;
+            assert!(lower > signature.min.y + 10.0, "{theme} {command}: Enter did not move the signature");
+            key(&mut h, Key::Backspace);
+            key_with(&mut h, Modifiers::COMMAND, Key::Home);
+            key_with(&mut h, Modifiers::COMMAND, Key::End);
+            key(&mut h, Key::ArrowUp);
+            key(&mut h, Key::End);
+            key(&mut h, Key::Delete);
+            let restored = h.state().hit.rect("composeSignature", 0).unwrap().min.y;
+            assert!((restored - signature.min.y).abs() < 1.0, "{theme} {command}: deleting blank lines left a gap");
+            assert_eq!(plain(&h), before, "{theme} {command}");
+            assert!(unedited(&h), "{theme} {command}: spacing edits changed the signature");
+        }
+    }
+}

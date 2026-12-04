@@ -31,6 +31,30 @@ MailCraft follows the architecture and conventions of [WordCraft](https://github
 
 </div>
 
+## Highlights in this customized build
+
+- **Nine-month working mailbox and a separate PST archive.** Older local and POP3 mail moves
+  automatically after its content is copied and verified. A conversation with any reply in the
+  last nine months stays together in the working mailbox, including its older messages.
+  Drafts, Outbox, account settings,
+  saved sign-ins, signatures and POP3 download history stay with the working mailbox. Open the
+  archive when needed to search, read and open attachments; close it to release memory. It
+  starts closed, while the working mailbox continues sending and receiving.
+- **PST storage and maintenance.** A self-contained working PST, incremental background saves,
+  verified compaction, and a stable Windows data-folder setting across upgrades.
+- **POP3 for daily use.** TLS receiving, persistent UIDL history, server copies kept for fourteen
+  full days after a durable local download, messages up to 50 MiB, and retained original MIME
+  sources. Incoming mail without a valid sent date uses its reception date.
+- **Writing and clipboard.** Compose in a separate window, paste copied files as attachments,
+  keep supported HTML and pictures, and reply with an editable gap above the signature.
+- **Mail tools.** Group Related Mail on the View ribbon, saved Search Folders, Action Shortcuts,
+  Mail Templates, Contact Groups, and printing selected mail to A4 or Letter PDF with embedded
+  fonts for Vietnamese text.
+- **A familiar workspace.** The supplied MailCraft logo, preserved local settings and sign-ins,
+  with these upgrades listed in **File › About** inside the application.
+
+See [working PST storage](docs/local-pst-storage.md) and [POP3](docs/pop3.md) for behavior and limits.
+
 ## What works today
 
 - **Mail:** accounts, nested folders and favourites, a virtualised message list grouped by date (or sender, importance), sort, filters, conversations, pinning, a reading pane (right, bottom or off) whose text you can select and copy, flags with due dates, colour categories, importance, junk and archive, move and copy (or drag onto a folder), two-step delete with a question before anything is gone for good, Send / Receive › Work Offline, and how far back each account keeps its mail in full on this computer (older mail keeps its headers and preview and comes down again when opened), flag and delete on the row under the pointer, a click on a row's left edge to switch read and unread, a double-click to open a message in a window of its own, drag accounts into the order you want, undo and redo for all of it.

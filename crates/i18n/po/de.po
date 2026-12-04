@@ -182,7 +182,7 @@ msgid "(no recipients)"
 msgstr "(keine Empfänger)"
 
 #. android, interface, what a command says, why a mail server couldn't be used
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MessageHeader.kt crates/engine/src/cmd/compose.rs crates/engine/src/cmd/graph_drafts.rs crates/engine/src/cmd/graph_send.rs crates/engine/src/cmd/snooze.rs crates/mobile/src/sync.rs crates/net/src/sync.rs crates/ui-egui/src/alerts.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/mail_view/server_rows.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/pick_item.rs crates/ui-egui/src/reading.rs crates/ui-egui/src/reminders.rs crates/ui-egui/src/tasks_view.rs crates/ui-egui/src/windows.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MessageHeader.kt crates/engine/src/cmd/compose.rs crates/engine/src/cmd/graph_drafts.rs crates/engine/src/cmd/graph_send.rs crates/engine/src/cmd/snooze.rs crates/mobile/src/sync.rs crates/net/src/sync.rs crates/ui-egui/src/alerts.rs crates/ui-egui/src/archive.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/mail_view/server_rows.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/pick_item.rs crates/ui-egui/src/reading.rs crates/ui-egui/src/reminders.rs crates/ui-egui/src/tasks_view.rs crates/ui-egui/src/windows.rs
 msgid "(no subject)"
 msgstr "(kein Betreff)"
 
@@ -692,6 +692,16 @@ msgstr "Ein Port ist eine Zahl von 1 bis 65535"
 #, fuzzy
 msgid "A preview may omit some content from the original file."
 msgstr "Eine Vorschau zeigt möglicherweise nicht den gesamten Inhalt der Originaldatei."
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "A recent reply keeps the entire conversation in the working mailbox."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "A reply within the last nine months keeps the entire conversation in the working mailbox, including older messages in Inbox and Sent. Long conversations stay here until every archive batch is verified."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/import_pst.rs
@@ -1650,6 +1660,11 @@ msgstr "Eine https://- oder webcal://-Adresse. Es wird nichts gelesen, bevor Sie
 msgid "An import is under way"
 msgstr "Ein Import läuft gerade"
 
+#. what a command says
+#: crates/engine/src/cmd/archive.rs
+msgid "An imported message is no longer in the working mailbox"
+msgstr ""
+
 #. interface
 #: crates/ui-egui/src/calendar_view.rs
 #, fuzzy
@@ -1961,11 +1976,63 @@ msgstr "April"
 msgid "Aqua"
 msgstr "Aquamarin"
 
-#. android, command label, interface, name, ribbon
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt crates/engine/src/cmd/mail.rs crates/model/src/mailbox.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/productivity.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/swipe.rs
+#. android, command label, interface, name, ribbon, ribbon location
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt crates/engine/src/cmd/mail.rs crates/model/src/mailbox.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/productivity.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/swipe.rs
 #, fuzzy
 msgid "Archive"
 msgstr "Archivieren"
+
+#. command label, interface
+#: crates/engine/src/cmd/archive.rs crates/ui-egui/src/archive.rs
+msgid "Archive Older Mail Now"
+msgstr ""
+
+#. command label
+#: crates/engine/src/cmd/archive.rs
+msgid "Archive Settings"
+msgstr ""
+
+#. command label
+#: crates/engine/src/cmd/archive.rs
+msgid "Archive Status"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Archive open for reading. Mail continues in the working mailbox."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Archive search is not available here"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Archive search stopped. Try the search again."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Archive task stopped; working mail was kept"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Archive workers are not available here"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Archived {n} message. Saving the working mailbox…"
+msgid_plural "Archived {n} messages. Saving the working mailbox…"
+msgstr[0] ""
+msgstr[1] ""
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Archiving older mail… The working mailbox remains available."
+msgstr ""
 
 #. name
 #: crates/model/src/rich.rs
@@ -2471,6 +2538,11 @@ msgstr "Automatische Einrichtung (Autodiscover)"
 #: crates/ui-egui/src/account_setup/exchange.rs
 msgid "Automatic setup can't sign in to this server. Type its address in Server settings and MailCraft will sign in with NTLM."
 msgstr "Die automatische Einrichtung kann sich nicht an diesem Server anmelden. Geben Sie seine Adresse in den Servereinstellungen ein. MailCraft meldet sich dann mit NTLM an."
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Automatically move older local and POP3 mail to a separate, verified PST. Open it to search, read and open attachments; close it to release memory. It starts closed while your working mailbox stays available."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/meeting_dialogs/share.rs
@@ -3442,7 +3514,7 @@ msgid "Clean Up"
 msgstr "Aufräumen"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/reading/remote.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/archive.rs crates/ui-egui/src/reading/remote.rs
 #, fuzzy
 msgid "Clear"
 msgstr "Leeren"
@@ -3540,6 +3612,11 @@ msgstr ""
 msgid "Close"
 msgstr "Schließen"
 
+#. command label, interface
+#: crates/ui-egui/src/archive.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/nav.rs
+msgid "Close Archive"
+msgstr ""
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -3587,6 +3664,11 @@ msgstr "Schließen und als Entwurf behalten"
 #, fuzzy
 msgid "Close menu"
 msgstr "Menü schließen"
+
+#. interface
+#: crates/ui-egui/src/archive.rs crates/ui-egui/src/lib.rs
+msgid "Close the archive and wait for its current task to finish first"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -3726,6 +3808,16 @@ msgstr "Erledigt am {date}"
 #, fuzzy
 msgid "Completed."
 msgstr "Erledigt."
+
+#. what a command says
+#: crates/engine/src/cmd/archive.rs
+msgid "Configure a working mailbox archive first"
+msgstr ""
+
+#. interface, what a command says
+#: crates/engine/src/cmd/archive.rs crates/ui-egui/src/archive.rs
+msgid "Configure an archive first"
+msgstr ""
 
 #. command label, interface
 #: crates/ui-egui/src/lib.rs crates/ui-egui/src/unconfirmed.rs
@@ -3997,9 +4089,19 @@ msgid "Copy to folder"
 msgstr "In Ordner kopieren"
 
 #. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Copying an older conversation to the archive. Its messages stay here until the whole conversation is verified."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup/help.rs
 msgid "Could not open Google sign-in"
 msgstr "Google-Anmeldung konnte nicht geöffnet werden"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Couldn't archive mail: {error}"
+msgstr ""
 
 #. why a mail server couldn't be used
 #: crates/net/src/push.rs
@@ -5563,6 +5665,11 @@ msgstr[0] "Alle {n} Jahr"
 msgstr[1] "Alle {n} Jahre"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Everyday mail tools"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/auto_replies.rs
 msgid "Everyone outside my organization"
 msgstr "Alle außerhalb meiner Organisation"
@@ -5769,7 +5876,7 @@ msgid "Fewer than two of these contacts are still here, so there is nothing to m
 msgstr "Weniger als zwei dieser Kontakte sind noch vorhanden. Daher gibt es nichts zusammenzuführen."
 
 #. command label, name, ribbon location
-#: crates/engine/src/cmd/account.rs crates/engine/src/cmd/auto_replies.rs crates/engine/src/cmd/calendar/invitation.rs crates/engine/src/cmd/calendar_extra.rs crates/engine/src/cmd/calendar_opened.rs crates/engine/src/cmd/calendar_settings.rs crates/engine/src/cmd/calendar_subscribed.rs crates/engine/src/cmd/dav_account.rs crates/engine/src/cmd/device_limits.rs crates/engine/src/cmd/file.rs crates/engine/src/cmd/folder.rs crates/engine/src/cmd/graph_switch.rs crates/engine/src/cmd/help.rs crates/engine/src/cmd/keys.rs crates/engine/src/cmd/offline.rs crates/engine/src/cmd/print_mail.rs crates/engine/src/cmd/senders.rs crates/engine/src/cmd/shared.rs crates/engine/src/cmd/signature.rs crates/engine/src/cmd/tasks_remote.rs crates/engine/src/cmd/zones.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/menubar.rs
+#: crates/engine/src/cmd/account.rs crates/engine/src/cmd/archive.rs crates/engine/src/cmd/auto_replies.rs crates/engine/src/cmd/calendar/invitation.rs crates/engine/src/cmd/calendar_extra.rs crates/engine/src/cmd/calendar_opened.rs crates/engine/src/cmd/calendar_settings.rs crates/engine/src/cmd/calendar_subscribed.rs crates/engine/src/cmd/dav_account.rs crates/engine/src/cmd/device_limits.rs crates/engine/src/cmd/file.rs crates/engine/src/cmd/folder.rs crates/engine/src/cmd/graph_switch.rs crates/engine/src/cmd/help.rs crates/engine/src/cmd/keys.rs crates/engine/src/cmd/offline.rs crates/engine/src/cmd/print_mail.rs crates/engine/src/cmd/senders.rs crates/engine/src/cmd/shared.rs crates/engine/src/cmd/signature.rs crates/engine/src/cmd/tasks_remote.rs crates/engine/src/cmd/zones.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/menubar.rs
 #, fuzzy
 msgid "File"
 msgstr "Datei"
@@ -5890,6 +5997,11 @@ msgstr "Schließen Sie zuerst die Anmeldung ab (Ihr Browser wartet)"
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt
 msgid "Finish signing in on Microsoft's page in your browser. MailCraft is waiting."
 msgstr "Schließen Sie die Anmeldung auf der Microsoft-Seite in Ihrem Browser ab. MailCraft wartet."
+
+#. interface
+#: crates/ui-egui/src/lib.rs
+msgid "Finishing the current archive batch before closing MailCraft"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/credits.rs
@@ -6739,6 +6851,11 @@ msgid ""
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Group Related Mail on the View ribbon, saved Search Folders, Action Shortcuts, Mail Templates, Contact Groups, and A4 or Letter PDF printing with fonts for Vietnamese text."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/merge_contacts.rs
 msgid "Group {n} of {total}"
 msgstr "Gruppe {n} von {total}"
@@ -6957,6 +7074,11 @@ msgstr "Wichtigkeit: hoch"
 #, fuzzy
 msgid "High on top"
 msgstr "Hoch oben"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Highlights in this customized build"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/graph_send.rs
@@ -7408,12 +7530,17 @@ msgid "Increase Indent"
 msgstr "Einzug vergrößern"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Incremental background saves, verified PST compaction, and a Windows data-folder setting preserved across upgrades."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/chrome.rs
 msgid "Indexing mail: {percent}%"
 msgstr "E-Mails werden indiziert: {percent} %"
 
 #. command label, interface, name, ribbon location
-#: crates/engine/src/cmd/account.rs crates/engine/src/cmd/auto_replies.rs crates/engine/src/cmd/calendar_subscribed.rs crates/engine/src/cmd/dav_account.rs crates/engine/src/cmd/device_limits.rs crates/engine/src/cmd/file.rs crates/engine/src/cmd/graph_switch.rs crates/engine/src/cmd/offline.rs crates/engine/src/cmd/shared.rs crates/engine/src/cmd/tasks_remote.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/menubar.rs
+#: crates/engine/src/cmd/account.rs crates/engine/src/cmd/archive.rs crates/engine/src/cmd/auto_replies.rs crates/engine/src/cmd/calendar_subscribed.rs crates/engine/src/cmd/dav_account.rs crates/engine/src/cmd/device_limits.rs crates/engine/src/cmd/file.rs crates/engine/src/cmd/graph_switch.rs crates/engine/src/cmd/offline.rs crates/engine/src/cmd/shared.rs crates/engine/src/cmd/tasks_remote.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/menubar.rs
 msgid "Info"
 msgstr "Informationen"
 
@@ -7915,6 +8042,11 @@ msgstr "Halten Sie hier einen Kalender aus dem Web aktuell: Seine Adresse endet 
 msgid "Keep account"
 msgstr "Konto beibehalten"
 
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Keep active conversations together"
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AboutPages.kt
 #, fuzzy
@@ -7999,6 +8131,11 @@ msgstr "Ihre To-Do-Aufgaben auf dem neuesten Stand halten?"
 #: crates/ui-egui/src/account_setup.rs
 msgid "Keep {address}"
 msgstr "{address} beibehalten"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Keep {months} months in the working mailbox. Open the archive only when needed."
+msgstr ""
 
 #. what a command says
 #: crates/model/src/sync/progress.rs
@@ -8342,6 +8479,11 @@ msgstr "Liste {n}"
 msgid "Loading…"
 msgstr "Wird geladen…"
 
+#. what a command says
+#: crates/engine/src/cmd/archive.rs
+msgid "Local PST archives need the desktop app"
+msgstr ""
+
 #. interface
 #: crates/ui-egui/src/backstage.rs crates/ui-egui/src/dialogs.rs
 msgid "Local mailbox"
@@ -8481,6 +8623,16 @@ msgstr "In einem anderen Programm oder im Web erstellt, mit Teilen, die MailCraf
 #, fuzzy
 msgid "Mail"
 msgstr "E-Mail"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Mail Archive"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Mail Archive — Read Only"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/device_limits.rs
@@ -9166,6 +9318,11 @@ msgstr "Nachrichtenvorschau"
 #, fuzzy
 msgid "Message menu"
 msgstr "Nachrichtenmenü"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Message not found in the archive"
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposeHost.kt
@@ -10294,6 +10451,11 @@ msgid "Nickname"
 msgstr "Spitzname"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Nine-month mailbox and PST archive"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/updates.rs
 msgid "No"
 msgstr "Nein"
@@ -10566,6 +10728,11 @@ msgstr "Das Postfach und die vorhandenen Anmeldedaten wurden nicht verändert. V
 #, fuzzy
 msgid "No message is being read there"
 msgstr "Dort wird keine Nachricht gelesen"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "No messages have been archived in this folder. Check the counts beside the other folders."
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListScreen.kt
@@ -11567,6 +11734,11 @@ msgstr ""
 msgid "Open & Export"
 msgstr "Öffnen & Exportieren"
 
+#. command label, interface
+#: crates/ui-egui/src/archive.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/nav.rs
+msgid "Open Archive"
+msgstr ""
+
 #. command label
 #: crates/engine/src/cmd/mail.rs
 msgid "Open Attachment"
@@ -11665,7 +11837,7 @@ msgid "Open a message you sent as a new one"
 msgstr "Eine gesendete Nachricht als neue Nachricht öffnen"
 
 #. interface
-#: crates/ui-egui/src/compact_pst.rs
+#: crates/ui-egui/src/archive.rs crates/ui-egui/src/compact_pst.rs
 msgid "Open a working PST first"
 msgstr ""
 
@@ -11750,6 +11922,11 @@ msgid "Open the Inbox"
 msgstr "Posteingang öffnen"
 
 #. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Open the archive first"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/data_removal.rs
 msgid "Open the mailbox's folder"
 msgstr "Ordner des Postfachs öffnen"
@@ -11811,6 +11988,11 @@ msgstr "Mit der Anmeldung von {owner} geöffnet. Dafür ist Vollzugriff auf das 
 #, fuzzy
 msgid "Opening Mail Attachment"
 msgstr "Öffnen einer E-Mail-Anlage"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Opening archive…"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/opening.rs
@@ -11907,6 +12089,11 @@ msgstr "Organisator: Ihr eigener Kalender"
 #: crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/meeting_dialogs/share.rs
 msgid "Organizer: {name}"
 msgstr "Organisator: {name}"
+
+#. what a command says
+#: crates/engine/src/cmd/archive.rs
+msgid "Original dates must match imported local or POP3 messages"
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt
@@ -12066,6 +12253,11 @@ msgstr "PLAIN braucht einen Benutzernamen und ein Passwort ohne NUL-Zeichen"
 #, fuzzy
 msgid "PM"
 msgstr "PM"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "POP3 and original messages"
+msgstr ""
 
 #. why a mail server couldn't be used
 #: crates/net/src/sync/pop3.rs
@@ -12357,6 +12549,11 @@ msgstr "Bilder nicht angezeigt."
 #: crates/ui-egui/src/reading.rs
 msgid "Pictures on the web aren't downloaded for a message that is not in your mailbox: move it to a folder first."
 msgstr "Bilder aus dem Internet werden für Nachrichten, die sich nicht in Ihrem Postfach befinden, nicht heruntergeladen. Verschieben Sie die Nachricht zuerst in einen Ordner."
+
+#. interface
+#: crates/ui-egui/src/reading.rs
+msgid "Pictures on the web aren't downloaded in the archive."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/dialogs.rs
@@ -12789,6 +12986,11 @@ msgstr "Favoriten jetzt erneut aus Outlook lesen"
 #: crates/ui-egui/src/dialogs.rs
 msgid "Read with {owner}'s sign-in, for as long as you keep it: the person has to have shared their calendar with you. It is kept on this computer only: it won't appear in Outlook or on your other devices. Microsoft asks you once to let MailCraft read other people's calendars."
 msgstr "Mit der Anmeldung von {owner} lesen, solange Sie den Kalender geöffnet lassen: Die betreffende Person muss ihren Kalender für Sie freigegeben haben. Der Kalender wird nur auf diesem Computer gespeichert und erscheint weder in Outlook noch auf Ihren anderen Geräten. Microsoft fragt Sie einmalig, ob MailCraft Kalender anderer Personen lesen darf."
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Read, search and open attachments here. Your working mailbox continues to send and receive."
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Navigation.kt
@@ -14247,6 +14449,11 @@ msgid ""
 "Folders"
 msgstr ""
 
+#. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Search Archive"
+msgstr ""
+
 #. command label, interface, name
 #: crates/engine/src/cmd/calendar/share.rs crates/ui-egui/src/meeting_dialogs.rs
 msgid "Search Calendar"
@@ -14285,6 +14492,11 @@ msgid "Search again"
 msgstr "Erneut suchen"
 
 #. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Search archive:"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/pick_item.rs
 msgid "Search by subject or sender"
 msgstr "Nach Betreff oder Absender suchen"
@@ -14308,6 +14520,11 @@ msgstr "Ordner durchsuchen"
 #: crates/ui-egui/src/advanced_search.rs
 msgid "Search in"
 msgstr "Suchen in"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Search is too long"
+msgstr ""
 
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListBar.kt crates/ui-egui/src/chrome.rs
@@ -14343,6 +14560,11 @@ msgstr "Adressliste durchsuchen"
 #, fuzzy
 msgid "Search time zones"
 msgstr "Zeitzonen suchen"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Searching all archive message text…"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/address_book.rs
@@ -14456,6 +14678,11 @@ msgstr "Kontakt auswählen"
 #, fuzzy
 msgid "Select a task"
 msgstr "Aufgabe auswählen"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Select an archived message to read"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/reading.rs
@@ -14952,6 +15179,11 @@ msgstr "Gesendet:"
 #, fuzzy
 msgid "Sep"
 msgstr "Sept."
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Separate compose windows, copied files pasted as attachments, supported HTML and pictures, and editable spacing above reply signatures."
+msgstr ""
 
 #. date and time
 #: crates/i18n/src/date.rs
@@ -16359,6 +16591,11 @@ msgstr "System"
 msgid "System default"
 msgstr "Systemstandard"
 
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "TLS receiving with persistent download history, fourteen-day server retention after durable saving, a 50 MiB receive ceiling, and retained original MIME sources. Undated incoming mail uses its reception date."
+msgstr ""
+
 #. interface, ribbon
 #: crates/ui-egui/src/credits.rs crates/ui-egui/src/ribbon.rs
 msgid "Table"
@@ -16906,6 +17143,16 @@ msgstr "Die Adresse des Kalenders"
 #, fuzzy
 msgid "The approval didn't go through."
 msgstr "Die Genehmigung ist nicht durchgegangen."
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "The archive could not be opened"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/lib.rs
+msgid "The archive is read-only"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/attachment_preview.rs
@@ -18346,6 +18593,11 @@ msgstr "Beginn und Ende brauchen ein Datum und eine Uhrzeit"
 #, fuzzy
 msgid "The start and the end need a time"
 msgstr "Beginn und Ende brauchen eine Uhrzeit"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "The supplied MailCraft logo, with local settings, signatures and saved sign-ins preserved."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/graph_switch.rs
@@ -20215,6 +20467,11 @@ msgstr "{account} wird aktualisiert"
 msgid "Use Google sign-in instead"
 msgstr "Stattdessen mit Google anmelden"
 
+#. command label
+#: crates/engine/src/cmd/archive.rs
+msgid "Use Original Dates for Imported Mail"
+msgstr ""
+
 #. interface
 #: crates/ui-egui/src/lib.rs crates/ui-egui/src/shared_mailboxes.rs
 #, fuzzy
@@ -20379,7 +20636,7 @@ msgid "View All Proposals…"
 msgstr "Alle Vorschläge anzeigen…"
 
 #. command label, interface, ribbon
-#: crates/engine/src/cmd/mail.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/ribbon.rs
+#: crates/engine/src/cmd/mail.rs crates/ui-egui/src/archive.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/ribbon.rs
 msgid "View Source"
 msgstr "Quelltext anzeigen"
 
@@ -20411,8 +20668,23 @@ msgid "Wait for PST compaction to finish before saving or opening another mailbo
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Wait for PST maintenance or import to finish before archiving"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Wait for the archive batch to finish before opening it"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/compact_pst.rs
 msgid "Wait for the current save to finish before compacting"
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/archive.rs
+msgid "Wait for the import to finish before archiving"
 msgstr ""
 
 #. interface
@@ -20424,6 +20696,11 @@ msgstr ""
 #: crates/ui-egui/src/attachment_preview.rs
 msgid "Wait for the other attachment preview to finish."
 msgstr "Warten Sie, bis die Vorschau der anderen Anlage abgeschlossen ist."
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Wait for the working mailbox to finish saving before archiving"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/sync_panel.rs
@@ -20827,6 +21104,11 @@ msgstr "Offline arbeiten"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
+msgid "Working PST and safe maintenance"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
 #, fuzzy
 msgid "Working hours"
 msgstr "Arbeitszeit"
@@ -20876,6 +21158,11 @@ msgstr "Schreiben Sie Ihre Nachricht"
 #, fuzzy
 msgid "Write your signature"
 msgstr "Schreiben Sie Ihre Signatur"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Writing and clipboard"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/forms.rs
@@ -21280,6 +21567,11 @@ msgstr "Ihren eigenen Schlüssel können nur Sie im Fenster entfernen"
 #, fuzzy
 msgid "Your own name."
 msgstr "Ihr eigener Name."
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Your workspace"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/mail_view.rs
@@ -25930,7 +26222,7 @@ msgstr[0] "{n} Postfachdatei"
 msgstr[1] "{n} Postfachdateien"
 
 #. interface
-#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/mail_view.rs
+#: crates/ui-egui/src/archive.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/mail_view.rs
 #, fuzzy
 msgid "{n} message"
 msgid_plural "{n} messages"
@@ -25959,6 +26251,13 @@ msgid "{n} message copied into the account: Send/Receive puts it on Microsoft's 
 msgid_plural "{n} messages copied into the account: Send/Receive puts them on Microsoft's server, without most of their headers (such as Received)"
 msgstr[0] "{n} Nachricht in das Konto kopiert: Senden/Empfangen legt sie ohne die meisten ihrer Kopfzeilen (etwa Received) auf den Microsoft-Server"
 msgstr[1] "{n} Nachrichten in das Konto kopiert: Senden/Empfangen legt sie ohne die meisten ihrer Kopfzeilen (etwa Received) auf den Microsoft-Server"
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "{n} message could not be searched"
+msgid_plural "{n} messages could not be searched"
+msgstr[0] ""
+msgstr[1] ""
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs

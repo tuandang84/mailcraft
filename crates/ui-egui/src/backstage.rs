@@ -443,6 +443,8 @@ fn info(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
             app.status(error);
         }
     }
+    #[cfg(not(target_arch = "wasm32"))]
+    crate::archive::buttons(app, ui);
     section(ui, tl!("Rules and Categories"), t);
     if tile(ui, "rules", tl!("Manage Rules"), tl!("What happens to mail as it arrives"), t) {
         let _ = app.run("ui.dialog", json!({"name": "rules"}));
@@ -1193,6 +1195,48 @@ fn about(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
         "Mail, calendar, people and tasks, written from scratch in Rust. It runs natively on macOS, Windows, Linux and BSD, and in the browser."
     ));
     ui.label(tl!("Open source under the MIT License or the Apache License 2.0, at your option."));
+    section(ui, tl!("Highlights in this customized build"), t);
+    for (title, detail) in [
+        (
+            tl!("Nine-month mailbox and PST archive"),
+            tl!(
+                "Automatically move older local and POP3 mail to a separate, verified PST. Open it to search, read and open attachments; close it to release memory. It starts closed while your working mailbox stays available."
+            ),
+        ),
+        (
+            tl!("Keep active conversations together"),
+            tl!(
+                "A reply within the last nine months keeps the entire conversation in the working mailbox, including older messages in Inbox and Sent. Long conversations stay here until every archive batch is verified."
+            ),
+        ),
+        (
+            tl!("Working PST and safe maintenance"),
+            tl!("Incremental background saves, verified PST compaction, and a Windows data-folder setting preserved across upgrades."),
+        ),
+        (
+            tl!("POP3 and original messages"),
+            tl!(
+                "TLS receiving with persistent download history, fourteen-day server retention after durable saving, a 50 MiB receive ceiling, and retained original MIME sources. Undated incoming mail uses its reception date."
+            ),
+        ),
+        (
+            tl!("Writing and clipboard"),
+            tl!(
+                "Separate compose windows, copied files pasted as attachments, supported HTML and pictures, and editable spacing above reply signatures."
+            ),
+        ),
+        (
+            tl!("Everyday mail tools"),
+            tl!(
+                "Group Related Mail on the View ribbon, saved Search Folders, Action Shortcuts, Mail Templates, Contact Groups, and A4 or Letter PDF printing with fonts for Vietnamese text."
+            ),
+        ),
+        (tl!("Your workspace"), tl!("The supplied MailCraft logo, with local settings, signatures and saved sign-ins preserved.")),
+    ] {
+        ui.label(egui::RichText::new(title).strong().color(t.text));
+        ui.label(egui::RichText::new(detail).color(t.text_dim));
+        ui.add_space(5.0);
+    }
     if app.services.update_check.is_some() {
         section(ui, tl!("Updates"), t);
         crate::updates::about(app, ui, t);

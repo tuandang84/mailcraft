@@ -1241,6 +1241,11 @@ fn default_categories() -> Vec<Category> {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Mailbox {
+    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "crate::sync::lenient")]
+    pub archive_policy: Option<crate::archive::ArchivePolicy>,
+    /// Only archive files carry this binding. They contain local, disconnected accounts.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub archive_owner: String,
     /// File format version.
     pub version: u32,
     /// An account of a kind this version doesn't know goes back into the file as it came
@@ -1437,6 +1442,8 @@ pub struct Mailbox {
 impl Default for Mailbox {
     fn default() -> Self {
         Mailbox {
+            archive_policy: None,
+            archive_owner: String::new(),
             version: 1,
             accounts: Vec::new(),
             account_order: Vec::new(),

@@ -28,6 +28,10 @@ macro_rules! failed {
 }
 
 pub mod agent;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod archive;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod archive_tests;
 pub mod arrivals;
 pub mod catalog;
 pub mod cmd;

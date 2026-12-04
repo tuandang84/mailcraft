@@ -300,6 +300,12 @@ impl Store {
         Store::of(ctx).lock().unwrap_or_else(|e| e.into_inner()).entries.clear();
     }
 
+    /// A separately owned reader has closed: release only its layouts and message references.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn forget_place(ctx: &egui::Context, place: Place) {
+        Store::of(ctx).lock().unwrap_or_else(|e| e.into_inner()).entries.retain(|entry| entry.place != place);
+    }
+
     /// The entry for `message` shown at `place`, parsing its body when it is not known yet
     /// (`can_download`: for a window that can download pictures, see [`Doc::of_where`]).
     fn entry(&mut self, message: &Arc<Message>, place: Place, frame: u64, can_download: bool, env: Env) -> Option<&mut Entry> {

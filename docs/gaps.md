@@ -29,6 +29,17 @@ in a composer's recipients, subject or body, including a popped-out composer. Te
 pastes retain their existing routes. The [Vietnamese comparison](outlook-comparison.vi.md)
 lists this build's supported features and remaining Outlook gaps.
 
+Local fork note for gap 7: a signature or quoted original follows the composer's actual text
+height. Short replies no longer reserve eight empty rows above the signature; Enter adds real
+blank lines, and Backspace or Delete removes them.
+
+Local fork note for gap 8: the [rolling PST archive](local-pst-storage.md#rolling-nine-month-archive)
+keeps inactive local/POP3 conversations in a separately opened, read-only PST. A recent reply
+keeps the entire conversation in working data. This reduces the working metadata set while the
+archive is closed; it does not change server-account retention or the underlying PST limits.
+Its icon sits below Journal in the left toolbar. The reader opens a populated folder and shows
+each account's and folder's archived message count, including zero for empty copied folders.
+
 ## Ranked
 
 | # | Gap | B | Evidence | Impact | Hours | Doc |

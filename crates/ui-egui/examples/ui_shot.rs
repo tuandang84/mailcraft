@@ -698,6 +698,25 @@ fn main() {
     let host: Arc<Mutex<Host>> = Default::default();
     let stood_in = lines.iter().any(|l| l.get("host").is_some());
     let mut services = if stood_in { stand_in(&host) } else { Services::default() };
+    // Synthetic PST scripts can exercise the same separately owned archive reader as desktop.
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        services.archive_copy = Some(Box::new(|job| {
+            let (tx, rx) = std::sync::mpsc::channel();
+            let _ = tx.send(mailcraft_engine::archive::copy(job));
+            rx
+        }));
+        services.archive_open = Some(Box::new(|source, policy| {
+            let (tx, rx) = std::sync::mpsc::channel();
+            let _ = tx.send(mailcraft_engine::archive::open(&source, &policy));
+            rx
+        }));
+        services.archive_search = Some(Arc::new(|job| {
+            let (tx, rx) = std::sync::mpsc::channel();
+            let _ = tx.send(mailcraft_engine::archive::search(job));
+            rx
+        }));
+    }
     // The system's notifications, always (File › Options shows its switches where there are some).
     services.alert = Some(Box::new(StandInAlerts(host.clone())));
     // Remove MailCraft's data (#177): offered, and removes nothing here.

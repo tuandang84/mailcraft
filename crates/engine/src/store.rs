@@ -3283,6 +3283,49 @@ pub(crate) fn save_pst_from(path: &Path, source: &Path, mailbox: &Mailbox) -> Re
     save_locked(lock(&shared.state), &shared, path, mailbox, next_seq(), source)
 }
 
+/// Append an archive batch, streaming incoming messages from another PST one at a time.
+/// Existing archive messages retain their own content source and normal transaction checks.
+pub(crate) fn save_pst_batch_from(path: &Path, source: &Path, mailbox: &Mailbox, incoming: &HashSet<Id>) -> Result<Saved, String> {
+    let shared = shared(path);
+    let mut st = lock(&shared.state);
+    let file = resolve(path);
+    if st.stamp.as_ref().is_some_and(|stamp| !stamp.still(&file)) {
+        return Err("Archive changed outside MailCraft; no working messages were removed".into());
+    }
+    if let Some(disk) = st.pst.as_mut() {
+        let load = |m: &Message| crate::pst_store::load_message(m, if incoming.contains(&m.id) { source } else { path });
+        let result = disk.save_with(&file, mailbox, Some(&load));
+        if result.is_ok() || disk.matches(&file) {
+            let len = fs::metadata(&file).map_err(|e| e.to_string())?.len();
+            st.stamp = Stamp::of(&file, len, None);
+            if result.is_ok() {
+                st.newest = next_seq();
+            }
+        }
+        result
+    } else {
+        drop(st);
+        save_pst_from(path, source, mailbox)
+    }
+}
+
+/// Release a separately opened, unfollowed archive's metadata and fetched content on close.
+/// Call only after its session and worker have let go of the file.
+pub fn release_archive(path: &Path) {
+    let shared = shared(path);
+    if shared.followed.load(Ordering::Relaxed) {
+        return;
+    }
+    let Ok(mut state) = shared.state.try_lock() else { return };
+    *state = State::default();
+    crate::pst_store::content::forget(path);
+    let dir = blob_dir(&resolve(path));
+    let mut cached = lock(cache());
+    cached.items.retain(|(at, _), _| *at != dir);
+    cached.order.retain(|(at, _)| *at != dir);
+    cached.bytes = cached.items.values().map(|bytes| bytes.len() as u64).sum();
+}
+
 /// [`save`], unless the file is being saved by somebody else (the background saver writing a
 /// large mailbox for the first time) for longer than `wait`: then an error says so, and the file
 /// is as that save leaves it. For whoever must not wait for the disk (the window).

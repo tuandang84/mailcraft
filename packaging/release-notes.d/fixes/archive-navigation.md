@@ -1,0 +1,1 @@
+- Place the [PST archive](../docs/local-pst-storage.md#rolling-nine-month-archive) icon below Journal. Open a folder containing archived mail and show each account's and folder's total, including empty folders.
