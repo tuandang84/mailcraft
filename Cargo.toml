@@ -11,7 +11,7 @@ version = "0.15.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
-repository = "https://github.com/UCS-Care-Group/mailcraft"
+repository = "https://github.com/tuandang84/mailcraft"
 
 [workspace.dependencies]
 # internal

@@ -205,9 +205,9 @@ impl Server {
                 Ok(json!({
                     "protocolVersion": version,
                     "capabilities": {"tools": {}, "resources": {}},
-                    "serverInfo": {"name": "mailcraft", "title": "MailCraft", "version": env!("CARGO_PKG_VERSION"), "websiteUrl": "https://github.com/UCSLabs/mailcraft"},
+                    "serverInfo": {"name": "mailcraft", "title": "MailCraft", "version": env!("CARGO_PKG_VERSION"), "websiteUrl": "https://github.com/tuandang84/mailcraft"},
                     "instructions": format!(
-                        "{INSTRUCTIONS} Backend: {}. Project: https://github.com/UCSLabs/mailcraft",
+                        "{INSTRUCTIONS} Backend: {}. Project: https://github.com/tuandang84/mailcraft",
                         self.backend.describe()
                     ),
                 }))

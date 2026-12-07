@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: MailCraft contributors
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Whether a new version of MailCraft is out: one question to GitHub's API about the newest
-//! release of the repository under its new owner ([`RENAMED`]), and, only when GitHub has no
-//! such repository yet, the same question about the one the build names (`CARGO_PKG_REPOSITORY`).
+//! release of the repository the build names (`CARGO_PKG_REPOSITORY`).
 //!
 //! The request is a GET over HTTPS with the crate's fixed `User-Agent` (`MailCraft`, no version)
 //! and an `Accept` header: no account, address, mailbox detail, identifier or version of this
@@ -35,12 +34,6 @@ pub const RELEASE_KEYS: [&str; 2] = ["Mu5RF5oJpFhDGfa5wpgznC39tDC8vbUbyNkiAMdluP
 
 /// The repository this build came from: `https://github.com/{owner}/{repo}`.
 pub const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
-/// The repository after its organisation is renamed `UCS-Care-Group` → `UCSLabs`, asked first.
-/// Until the rename GitHub has no such repository (404) and [`REPOSITORY`] is asked; after it,
-/// this answers and the old name, which GitHub only redirects, is never asked. Each answer is
-/// checked against the repository asked, so one owner's release never passes as the other's.
-/// lean: two names for one move; the next release after the rename names only `UCSLabs`.
-pub const RENAMED: &str = "https://github.com/UCSLabs/mailcraft";
 /// What [`latest_at`] says when GitHub has no such repository or no release of it.
 const NO_RELEASE: &str = "GitHub has no release of MailCraft";
 /// GitHub's API.
@@ -57,9 +50,9 @@ const MAX_ASSETS: usize = 200;
 
 /// The newest release of this build's repository, when GitHub says there is one that this
 /// build could run. `pre_releases`: the running build is a pre-release itself, so one is not
-/// passed over. Blocks for ten seconds at most, twenty when the new name isn't there yet.
+/// passed over. Blocks for five seconds at most.
 pub fn latest(pre_releases: bool) -> Result<Release, NetError> {
-    latest_of(API, &[RENAMED, REPOSITORY], pre_releases)
+    latest_of(API, &[REPOSITORY], pre_releases)
 }
 
 /// [`latest_at`] for each of `repositories` in turn, moving on to the next only when GitHub
@@ -216,7 +209,7 @@ mod tests {
     use super::*;
     use crate::fake::{FakeHttp, json_answer};
 
-    const REPO: &str = "https://github.com/UCS-Care-Group/mailcraft";
+    const REPO: &str = "https://github.com/tuandang84/mailcraft";
 
     fn answer(release: &Value) -> Vec<u8> {
         json_answer("200 OK", &release.to_string())
@@ -232,7 +225,7 @@ mod tests {
             "name": format!("MailCraft {tag}"),
             "prerelease": false,
             "draft": false,
-            "html_url": format!("https://github.com/UCS-Care-Group/mailcraft/releases/tag/{tag}"),
+            "html_url": format!("https://github.com/tuandang84/mailcraft/releases/tag/{tag}"),
             "body": "What's new: faster search.",
             "assets": [{"name": "mailcraft.dmg", "browser_download_url": "https://github.com/x"}],
         })
@@ -251,7 +244,7 @@ mod tests {
             let server = FakeHttp::answering(answer(&release_of(tag)));
             let got = ask(&server, false).unwrap();
             assert_eq!(got.version, Version::parse(tag).unwrap(), "{tag}");
-            assert_eq!(got.page, format!("https://github.com/UCS-Care-Group/mailcraft/releases/tag/{tag}"));
+            assert_eq!(got.page, format!("https://github.com/tuandang84/mailcraft/releases/tag/{tag}"));
             assert!(!got.security);
         }
     }
@@ -263,7 +256,7 @@ mod tests {
         assert_eq!(server.asked(), 1);
         let sent = server.request(0);
         let mut lines = sent.split("\r\n");
-        assert_eq!(lines.next(), Some("GET /repos/UCS-Care-Group/mailcraft/releases/latest HTTP/1.1"));
+        assert_eq!(lines.next(), Some("GET /repos/tuandang84/mailcraft/releases/latest HTTP/1.1"));
         // Exactly these headers, and no body.
         let headers: Vec<&str> = lines.take_while(|l| !l.is_empty()).collect();
         let host = format!("Host: 127.0.0.1:{}", server.port);
@@ -343,8 +336,6 @@ mod tests {
         (url, served)
     }
 
-    const RENAMED_REPO: &str = "https://github.com/UCSLabs/mailcraft";
-
     fn release_under(owner: &str, tag: &str) -> Vec<u8> {
         let mut release = release_of(tag);
         release["html_url"] = Value::String(format!("https://github.com/{owner}/mailcraft/releases/tag/{tag}"));
@@ -354,45 +345,29 @@ mod tests {
     }
 
     #[test]
-    fn the_new_name_is_asked_first_and_the_old_only_when_github_has_no_such_repository() {
-        // After the rename: the new name answers, and the old is never asked.
-        let (url, served) = answering_in_turn(vec![release_under("UCSLabs", "v0.9.0")]);
-        let got = latest_of(&url, &[RENAMED_REPO, REPO], false).unwrap();
-        assert_eq!(got.page, "https://github.com/UCSLabs/mailcraft/releases/tag/v0.9.0");
+    fn latest_checks_only_the_repository_named_by_this_build() {
+        assert_eq!(REPOSITORY, REPO);
+        assert_eq!(owner_and_repo(REPOSITORY), Some(("tuandang84", "mailcraft")));
+
+        let (url, served) = answering_in_turn(vec![release_under("tuandang84", "v0.16.0")]);
+        let got = latest_of(&url, &[REPOSITORY], false).unwrap();
+        assert_eq!(got.page, "https://github.com/tuandang84/mailcraft/releases/tag/v0.16.0");
         assert_eq!(got.assets.len(), 1);
-        assert_eq!(served.join().unwrap(), ["GET /repos/UCSLabs/mailcraft/releases/latest HTTP/1.1"]);
+        assert_eq!(served.join().unwrap(), ["GET /repos/tuandang84/mailcraft/releases/latest HTTP/1.1"]);
 
-        // Before it: no such repository under the new name, so the old one is asked.
-        let (url, served) = answering_in_turn(vec![json_answer("404 Not Found", "{}"), release_under("UCS-Care-Group", "v0.9.0")]);
-        let got = latest_of(&url, &[RENAMED_REPO, REPO], false).unwrap();
-        assert_eq!(got.page, "https://github.com/UCS-Care-Group/mailcraft/releases/tag/v0.9.0");
-        assert_eq!(got.assets.len(), 1);
-        assert_eq!(
-            served.join().unwrap(),
-            ["GET /repos/UCSLabs/mailcraft/releases/latest HTTP/1.1", "GET /repos/UCS-Care-Group/mailcraft/releases/latest HTTP/1.1",]
-        );
-
-        // Neither has one: GitHub has no release.
-        let (url, served) = answering_in_turn(vec![json_answer("404 Not Found", "{}"), json_answer("404 Not Found", "{}")]);
-        assert_eq!(config(latest_of(&url, &[RENAMED_REPO, REPO], false)), NO_RELEASE);
-        assert_eq!(served.join().unwrap().len(), 2);
-
-        // Any other answer from the new name is the answer: the old is not asked.
-        for status in ["403 Forbidden", "500 Oops"] {
-            let (url, served) = answering_in_turn(vec![json_answer(status, "{}")]);
-            assert!(latest_of(&url, &[RENAMED_REPO, REPO], false).is_err());
-            assert_eq!(served.join().unwrap().len(), 1, "{status}");
-        }
+        let (url, served) = answering_in_turn(vec![json_answer("404 Not Found", "{}")]);
+        assert_eq!(config(latest_of(&url, &[REPOSITORY], false)), NO_RELEASE);
+        assert_eq!(served.join().unwrap(), ["GET /repos/tuandang84/mailcraft/releases/latest HTTP/1.1"]);
     }
 
     #[test]
     fn one_owners_files_never_pass_as_the_others() {
-        // Asked under the old name, a release whose files are under the new one keeps none of them.
-        let (url, served) = answering_in_turn(vec![json_answer("404 Not Found", "{}"), release_under("UCSLabs", "v0.9.0")]);
-        let got = latest_of(&url, &[RENAMED_REPO, REPO], false).unwrap();
+        // A release whose files belong to another repository keeps none of them.
+        let (url, served) = answering_in_turn(vec![release_under("UCSLabs", "v0.9.0")]);
+        let got = latest_of(&url, &[REPO], false).unwrap();
         assert!(got.assets.is_empty());
-        assert_eq!(got.page, "https://github.com/UCS-Care-Group/mailcraft/releases/tag/v0.9.0");
-        served.join().unwrap();
+        assert_eq!(got.page, "https://github.com/tuandang84/mailcraft/releases/tag/v0.9.0");
+        assert_eq!(served.join().unwrap(), ["GET /repos/tuandang84/mailcraft/releases/latest HTTP/1.1"]);
     }
 
     #[test]
@@ -438,15 +413,15 @@ mod tests {
 
     #[test]
     fn a_wrong_link_is_replaced_by_the_one_made_from_the_tag() {
-        let made = "https://github.com/UCS-Care-Group/mailcraft/releases/tag/v0.9.0";
+        let made = "https://github.com/tuandang84/mailcraft/releases/tag/v0.9.0";
         for wrong in [
-            "https://evil.example/UCS-Care-Group/mailcraft/releases/tag/v0.9.0",
-            "http://github.com/UCS-Care-Group/mailcraft/releases/tag/v0.9.0",
+            "https://evil.example/tuandang84/mailcraft/releases/tag/v0.9.0",
+            "http://github.com/tuandang84/mailcraft/releases/tag/v0.9.0",
             "https://github.com/someone-else/mailcraft/releases/tag/v0.9.0",
-            "https://github.com/UCS-Care-Group/mailcraft/releases/tag/v0.9.1",
-            "https://github.com/UCS-Care-Group/mailcraft/releases/tag/V0.9.0",
-            "https://github.com/UCS-Care-Group/mailcraft/releases/tag/v0.9.0?download=1",
-            "https://github.com/UCS-Care-Group/mailcraft/releases/download/v0.9.0/setup.exe",
+            "https://github.com/tuandang84/mailcraft/releases/tag/v0.9.1",
+            "https://github.com/tuandang84/mailcraft/releases/tag/V0.9.0",
+            "https://github.com/tuandang84/mailcraft/releases/tag/v0.9.0?download=1",
+            "https://github.com/tuandang84/mailcraft/releases/download/v0.9.0/setup.exe",
             "javascript:alert(1)",
             "",
         ] {
@@ -461,9 +436,9 @@ mod tests {
         assert_eq!(ask(&server, false).unwrap().page, made);
         // The repository's name in another case is the same page.
         let mut release = release_of("v0.9.0");
-        release["html_url"] = Value::String("https://github.com/ucs-care-group/MailCraft/releases/tag/v0.9.0".into());
+        release["html_url"] = Value::String("https://github.com/tuandang84/MailCraft/releases/tag/v0.9.0".into());
         let server = FakeHttp::answering(answer(&release));
-        assert_eq!(ask(&server, false).unwrap().page, "https://github.com/ucs-care-group/MailCraft/releases/tag/v0.9.0");
+        assert_eq!(ask(&server, false).unwrap().page, "https://github.com/tuandang84/MailCraft/releases/tag/v0.9.0");
     }
 
     #[test]
@@ -498,22 +473,22 @@ mod tests {
 
     #[test]
     fn the_files_of_the_release_are_read_and_checked() {
-        let download = |name: &str| format!("https://github.com/UCS-Care-Group/mailcraft/releases/download/v0.9.0/{name}");
+        let download = |name: &str| format!("https://github.com/tuandang84/mailcraft/releases/download/v0.9.0/{name}");
         let mut release = release_of("v0.9.0");
         release["assets"] = serde_json::json!([
             {"name": "SHA256SUMS.txt", "size": 2000, "browser_download_url": download("SHA256SUMS.txt")},
             {"name": "SHA256SUMS.txt.sig", "size": 89, "browser_download_url": download("SHA256SUMS.txt.sig")},
             {"name": "mailcraft-0.9.0-linux-x86_64.AppImage", "size": 40_000_000u64, "browser_download_url": download("mailcraft-0.9.0-linux-x86_64.AppImage")},
             // Another case of the repository's name is the same repository.
-            {"name": "mailcraft-0.9.0-windows-x64.msi", "size": 9, "browser_download_url": "https://github.com/ucs-care-group/MailCraft/releases/download/v0.9.0/mailcraft-0.9.0-windows-x64.msi"},
+            {"name": "mailcraft-0.9.0-windows-x64.msi", "size": 9, "browser_download_url": "https://github.com/tuandang84/MailCraft/releases/download/v0.9.0/mailcraft-0.9.0-windows-x64.msi"},
             // Left out: another host, another repository, another tag, another name, no size, a bad name.
-            {"name": "evil.msi", "size": 9, "browser_download_url": "https://evil.example/UCS-Care-Group/mailcraft/releases/download/v0.9.0/evil.msi"},
+            {"name": "evil.msi", "size": 9, "browser_download_url": "https://evil.example/tuandang84/mailcraft/releases/download/v0.9.0/evil.msi"},
             {"name": "other.msi", "size": 9, "browser_download_url": "https://github.com/someone/mailcraft/releases/download/v0.9.0/other.msi"},
-            {"name": "old.msi", "size": 9, "browser_download_url": "https://github.com/UCS-Care-Group/mailcraft/releases/download/v0.1.0/old.msi"},
+            {"name": "old.msi", "size": 9, "browser_download_url": "https://github.com/tuandang84/mailcraft/releases/download/v0.1.0/old.msi"},
             {"name": "named.msi", "size": 9, "browser_download_url": download("renamed.msi")},
             {"name": "sizeless.msi", "browser_download_url": download("sizeless.msi")},
             {"name": "../up.msi", "size": 9, "browser_download_url": download("../up.msi")},
-            {"name": "http.msi", "size": 9, "browser_download_url": "http://github.com/UCS-Care-Group/mailcraft/releases/download/v0.9.0/http.msi"},
+            {"name": "http.msi", "size": 9, "browser_download_url": "http://github.com/tuandang84/mailcraft/releases/download/v0.9.0/http.msi"},
             {"name": "query.msi", "size": 9, "browser_download_url": format!("{}?x=1", download("query.msi"))},
             // A name that comes twice is neither.
             {"name": "twice.dmg", "size": 9, "browser_download_url": download("twice.dmg")},
@@ -550,7 +525,7 @@ mod tests {
 
     #[test]
     fn only_a_repository_on_github_is_asked_about() {
-        assert_eq!(owner_and_repo(REPO), Some(("UCS-Care-Group", "mailcraft")));
+        assert_eq!(owner_and_repo(REPO), Some(("tuandang84", "mailcraft")));
         assert_eq!(owner_and_repo("https://github.com/a/b.git"), Some(("a", "b")));
         assert_eq!(owner_and_repo("https://github.com/a/b/"), Some(("a", "b")));
         for bad in [
