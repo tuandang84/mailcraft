@@ -1,0 +1,1 @@
+| 2026-12-07 | patch | Message selections that cross table cells now copy as bounded, escaped HTML tables on desktop and paste as editable grid objects; other selections keep their existing text behavior. |

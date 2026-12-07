@@ -20,7 +20,7 @@ function Read-MsiRows([string] $Query, [int] $Columns) {
 $properties = @{}
 Read-MsiRows 'SELECT `Property`, `Value` FROM `Property`' 2 | ForEach-Object { $properties[$_[0]] = $_[1] }
 if ($properties['MAILCRAFTDATADIR'] -ne 'D:\Mailcraft\Data') { throw 'The MSI default mailbox directory is wrong.' }
-if ($properties['DISABLEAUTOMATICUPDATES'] -ne '1') { throw 'The MSI permits incompatible upstream updates by default.' }
+if ($properties['DISABLEAUTOMATICUPDATES'] -ne '1') { throw 'The MSI must keep automatic updates disabled by default.' }
 
 $environment = @(Read-MsiRows 'SELECT `Name`, `Value` FROM `Environment` WHERE `Environment` = ''MailcraftDataDirectoryEnvironment''' 2)
 if ($environment.Count -ne 1 -or $environment[0][0] -notmatch '^\*?=?\*?MAILCRAFT_DATA_DIR$' -or $environment[0][0] -notmatch '\*' -or $environment[0][1] -ne '[MAILCRAFTDATADIR]') {
@@ -40,4 +40,4 @@ if (-not $sequence.ContainsKey('RemoveExistingProducts') -or $sequence['RemoveEx
   throw 'The old product must be removed before new shared components are installed.'
 }
 
-Write-Output 'Verified MSI: D:\Mailcraft\Data default, persistent machine setting, upstream update policy, safe upgrade sequence.'
+Write-Output 'Verified MSI: D:\Mailcraft\Data default, persistent setting, automatic updates disabled, safe upgrade sequence.'

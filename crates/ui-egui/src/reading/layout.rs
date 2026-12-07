@@ -125,6 +125,10 @@ pub struct Join {
     /// Where there is neither line break nor tab: the white space that was dropped between the
     /// two (at the cut in a long paragraph, or between two pictures in a line).
     pub glue: Option<char>,
+    /// Whether this text starts a new row in a table.
+    pub table_row: bool,
+    /// Whether this text is inside a table cell.
+    pub in_table: bool,
 }
 
 impl Join {
@@ -361,6 +365,7 @@ impl Laid {
             segs: std::mem::take(&mut self.segs),
             pend: self.pend,
             joined: self.joined,
+            in_table_cell: false,
             cuts: &cuts,
             work: 0,
             stats: self.stats,
@@ -405,6 +410,8 @@ struct Cx<'a> {
     pend: Join,
     /// How many texts have taken theirs.
     joined: usize,
+    /// Text laid out inside a table cell, including nested blocks in that cell.
+    in_table_cell: bool,
     /// Per top-level block: `Some` when it goes on in the paragraph of the block before.
     cuts: &'a [Option<Glue>],
     /// Characters of text laid out in this call.
@@ -438,7 +445,7 @@ impl Cx<'_> {
     /// no text yet: the tab that leads into the cell is all there is between.
     fn line(&mut self, blank: u8) {
         if self.pend.tabs == 0 {
-            self.pend = Join { lines: self.pend.lines.max(1 + blank.min(3)), ..Join::default() };
+            self.pend = Join { lines: self.pend.lines.max(1 + blank.min(3)), table_row: self.pend.table_row, ..Join::default() };
         }
     }
 
@@ -456,10 +463,18 @@ impl Cx<'_> {
         self.pend = Join { lines: self.pend.lines.max(1), ..Join::default() };
     }
 
+    /// The next text starts a row of a table.
+    fn table_row(&mut self) {
+        self.row();
+        self.pend.table_row = true;
+    }
+
     /// What stands between the text before and the one that is pushed now.
     fn join(&mut self) -> Join {
         self.joined += 1;
-        std::mem::take(&mut self.pend)
+        let mut join = std::mem::take(&mut self.pend);
+        join.in_table = self.in_table_cell;
+        join
     }
 
     fn fill(&mut self, rect: Rect, color: Color32) {
@@ -894,7 +909,7 @@ fn text_from(cx: &mut Cx<'_>, block: &Block, x: f32, y: f32, width: f32, paper: 
             Align::Center => width / 2.0,
             Align::Right => width,
         };
-        let join = if begun { Join { cont: true, glue: *glue, ..Join::default() } } else { cx.join() };
+        let join = if begun { Join { cont: true, glue: *glue, in_table: cx.in_table_cell, ..Join::default() } } else { cx.join() };
         let lead = match &block.kind {
             BlockKind::ListItem { marker, depth } if !begun => copied_marker(marker, *depth),
             _ => String::new(),
@@ -1937,7 +1952,7 @@ struct Across {
 impl Across {
     fn begin<'a>(cx: &mut Cx<'_>, table: &Table, first_row: bool, mut cells: impl Iterator<Item = &'a Cell>) -> Across {
         if !first_row {
-            cx.row();
+            cx.table_row();
         }
         let one_line = |cell: &Cell| cell.blocks.len() <= 1 && !cell.blocks.iter().any(|b| matches!(b.kind, BlockKind::Table(_)));
         let tabbed = !table.layout || cells.all(one_line);
@@ -1960,7 +1975,12 @@ impl Across {
             true => u8::from(cx.joined != self.began.1),
             false => self.tabs.saturating_add(1).min(MAX_TABS),
         };
-        cx.pend = Join { lines: self.before.lines, tabs: self.before.tabs.saturating_add(self.tabs).min(MAX_TABS), ..Join::default() };
+        cx.pend = Join {
+            lines: self.before.lines,
+            tabs: self.before.tabs.saturating_add(self.tabs).min(MAX_TABS),
+            table_row: self.before.table_row,
+            ..Join::default()
+        };
     }
 
     /// The row is laid out. One without text leaves nothing behind, nor do the cells without
@@ -2031,8 +2051,11 @@ fn table_block(cx: &mut Cx<'_>, table: &Table, align: Align, x: f32, y: f32, roo
             let behind = cx.behind_slot(placed.cell.bg_picture.as_deref());
             let inside = cx.lit(&behind, placed.cell.background, inside);
             let width = (right - left - pad.across()).max(MIN_CELL.min(right - left));
+            let was_in_table_cell = cx.in_table_cell;
+            cx.in_table_cell = true;
             let bottom =
                 flow(cx, &placed.cell.blocks, left + pad.left.min((right - left) / 2.0), top + pad.top, width, inside, depth + 1) + pad.bottom;
+            cx.in_table_cell = was_in_table_cell;
             done.push((next, slot, behind, inside, bottom));
             // ponytail: a cell spanning rows stays at the top; place it once the last row is known if senders need it.
             let single = placed.rows == 1;

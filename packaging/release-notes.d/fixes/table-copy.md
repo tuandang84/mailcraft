@@ -1,0 +1,1 @@
+- Copying a selection across table cells in a message now puts an HTML table on the clipboard, so pasting it into a new email keeps its rows and cells.

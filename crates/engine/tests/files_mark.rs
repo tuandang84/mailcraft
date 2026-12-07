@@ -27,6 +27,7 @@ const SENDER_WRITERS: &[(&str, &str)] = &[
 /// The files that write files that are not a sender's bytes, and what they write.
 const OTHER_WRITERS: &[(&str, &str)] = &[
     ("crates/engine/src/mark.rs", "the mark itself, and the writers of the sender's bytes"),
+    ("crates/engine/src/archive.rs", "the archive mailbox lock"),
     ("crates/engine/src/store.rs", "the mailbox file and its content folder"),
     ("crates/engine/src/store_pst_compact.rs", "the working PST mailbox's validated atomic replacement"),
     ("crates/engine/src/store_stream.rs", "the mailbox file's time"),

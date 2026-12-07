@@ -30,7 +30,7 @@ use crate::http::{self, Request, Url};
 /// that updates itself takes nothing that isn't (`update_download`). An empty one is no key:
 /// with neither, nothing is ever downloaded. `cargo xtask release-key new` prints both
 /// (docs/releasing.md).
-pub const RELEASE_KEYS: [&str; 2] = ["Mu5RF5oJpFhDGfa5wpgznC39tDC8vbUbyNkiAMdluPQ=", "XV6WRgW06/mGhZCHhFVKMIEZDmLevQduZPLSj/UW5zI="];
+pub const RELEASE_KEYS: [&str; 2] = ["4rGRZW7GiboapDbo6wxnUYRKOLPHqzsYzXRYQLcQhCE=", "czMxcFYq6iDtaBMkVTk/ZcD3XYQb22VBaK+2bOCpM58="];
 
 /// The repository this build came from: `https://github.com/{owner}/{repo}`.
 pub const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");

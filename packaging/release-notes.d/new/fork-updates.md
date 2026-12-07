@@ -1,0 +1,1 @@
+- Signed releases from this MailCraft fork can be checked and installed automatically when automatic updates are enabled; Windows keeps the existing PST data location and leaves automatic updates disabled by default.

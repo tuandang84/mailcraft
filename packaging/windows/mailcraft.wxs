@@ -60,10 +60,9 @@
     </UI>
 
     <!-- This Windows build uses working PST storage not understood by the upstream binary.
-         Always install its update policy, including on a new computer: an upstream update
-         must not silently replace this build and open a different, empty mailbox. Install
-         future versions with a compatible MSI. DISABLEAUTOMATICUPDATES=0 is an explicit opt-in
-         to the upstream updater, not a setting inherited from an older installation. -->
+         The updater checks releases from this fork against the public keys in the program before
+         installing anything. Automatic updates stay disabled by default; an administrator may
+         set DISABLEAUTOMATICUPDATES=0 to enable signed fork updates for the computer. -->
     <Property Id="DISABLEAUTOMATICUPDATES" Value="1" Secure="yes" />
 
     <!-- The program has this same built-in Windows default. Persist it machine-wide as well,

@@ -1,5 +1,7 @@
 // SPDX-FileCopyrightText: MailCraft contributors
 // SPDX-License-Identifier: MIT OR Apache-2.0
+#![allow(clippy::unwrap_used)]
+
 use crate::{MailApp, Services, archive};
 use mailcraft_engine::{Session, archive as engine, store};
 use mailcraft_model::{Attachment, FolderKind, Mailbox, Message};

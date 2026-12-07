@@ -1,5 +1,7 @@
 // SPDX-FileCopyrightText: MailCraft contributors
 // SPDX-License-Identifier: MIT OR Apache-2.0
+#![allow(clippy::unwrap_used)]
+
 use crate::{Session, archive, pst_store, store};
 use mailcraft_model::{AccountKind, Attachment, Body, ContentRef, FolderKind, HeaderBlock, Mailbox, Message, Original};
 use mailcraft_time::{Date, DateTime, parse_time};

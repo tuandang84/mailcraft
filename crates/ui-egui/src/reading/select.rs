@@ -14,11 +14,13 @@
 //! The header's fields (subject, sender, address, date, recipients) are selected the same way,
 //! by themselves: as in Outlook, a selection is in the header or in the body, not across both.
 //!
-//! What is copied is plain text, put together from what the layout knows of each text
+//! What is copied is text, put together from what the layout knows of each text
 //! ([`super::layout::Join`]): a line break between blocks and the blank lines the message has between its
 //! paragraphs, a tab between the cells of a table row, list markers in front of their items, a
 //! link's words rather than its address, nothing for a picture that is shown and the description
-//! of one that is not. Nothing of a message is ever run or followed for it.
+//! of one that is not. When the host has a rich clipboard, a selection crossing table cells also
+//! goes there as an escaped HTML table, for programs that take rich text. Nothing of a message is
+//! ever run or followed for it.
 //!
 //! Everything a message decides is checked where it is used: a place past the end of a text is
 //! the end of it, text is cut at character boundaries only, and a selection made in a body that
@@ -47,6 +49,8 @@ use crate::theme::Tokens;
 const MAX_PLACES: usize = 48;
 /// The longest address "Copy Link Address" takes.
 const MAX_LINK: usize = 8192;
+/// The most HTML a selected table writes to the clipboard.
+const MAX_TABLE_COPY_HTML: usize = 4 << 20;
 /// While a drag that selects is this near the top or bottom of the body, the body scrolls.
 const SCROLL_EDGE: f32 = 18.0;
 /// How fast: points a second for each point the pointer is past that, and the limits.
@@ -1167,6 +1171,139 @@ fn selected_text(ctx: &egui::Context, state: &PlaceState) -> Option<String> {
     }
 }
 
+/// A selected part of a table as a small HTML table. The message reader's copy is otherwise plain
+/// text; when a selection crosses cells, the tabs between them are structural and go back as
+/// cells, with the same text beside it for programs that take plain text.
+fn selected_table_html(laid: &Laid, selection: &Selection) -> Option<String> {
+    let (lo, hi) = range(laid, selection)?;
+    let last = laid.count().checked_sub(1)?;
+    let end = hi.seg.min(last);
+    let crosses_cells = (lo.seg.saturating_add(1)..=end).any(|seg| {
+        let Some(part) = part(lo, hi, seg, laid.len(seg)) else { return false };
+        if part.is_empty() {
+            return false;
+        }
+        match laid.segment(seg).map(|item| &item.kind) {
+            Some(ItemKind::Text(text)) => text.join.in_table && (text.join.tabs > 0 || text.join.table_row),
+            Some(ItemKind::Placeholder(placeholder)) => placeholder.join.in_table && (placeholder.join.tabs > 0 || placeholder.join.table_row),
+            _ => false,
+        }
+    });
+    if !crosses_cells {
+        return None;
+    }
+
+    let mut html = String::with_capacity(256);
+    if !push_table_html(&mut html, "<table><tbody><tr><td>") {
+        return None;
+    }
+    let mut first = true;
+    for seg in lo.seg..=end {
+        let Some(part) = part(lo, hi, seg, laid.len(seg)) else { continue };
+        if part.is_empty() {
+            continue;
+        }
+        let Some(item) = laid.segment(seg) else { continue };
+        let (join, piece, lead) = match &item.kind {
+            ItemKind::Text(text) => {
+                if !text.join.in_table {
+                    return None;
+                }
+                let piece = char_slice(&text.job.text, part.start, part.end);
+                if piece.is_empty() {
+                    continue;
+                }
+                (text.join, piece, if part.start == 0 { text.lead.as_str() } else { "" })
+            }
+            ItemKind::Placeholder(placeholder) if placeholder.described && part.start == 0 && part.end >= 1 => {
+                if !placeholder.join.in_table {
+                    return None;
+                }
+                (placeholder.join, placeholder.label.as_str(), "")
+            }
+            ItemKind::Placeholder(placeholder) if !placeholder.join.in_table => return None,
+            _ => continue,
+        };
+
+        if !first {
+            if join.table_row {
+                if !push_table_html(&mut html, "</td></tr><tr><td>") {
+                    return None;
+                }
+                for _ in 0..join.tabs {
+                    if !push_table_html(&mut html, "</td><td>") {
+                        return None;
+                    }
+                }
+            } else {
+                for _ in 0..join.tabs {
+                    if !push_table_html(&mut html, "</td><td>") {
+                        return None;
+                    }
+                }
+                if join.tabs == 0 {
+                    if join.lines > 0 {
+                        for _ in 0..join.lines {
+                            if !push_table_html(&mut html, "<br>") {
+                                return None;
+                            }
+                        }
+                    } else if let Some(glue) = join.glue {
+                        let mut encoded = [0; 4];
+                        if !push_table_text(&mut html, glue.encode_utf8(&mut encoded)) {
+                            return None;
+                        }
+                    }
+                }
+            }
+        }
+        if !push_table_text(&mut html, lead) || !push_table_text(&mut html, piece) {
+            return None;
+        }
+        first = false;
+    }
+    if first || !push_table_html(&mut html, "</td></tr></tbody></table>") {
+        return None;
+    }
+    Some(html)
+}
+
+/// Add a fixed part of the clipboard fragment within its byte cap.
+fn push_table_html(out: &mut String, part: &str) -> bool {
+    if out.len().saturating_add(part.len()) > MAX_TABLE_COPY_HTML {
+        return false;
+    }
+    out.push_str(part);
+    true
+}
+
+/// Add selected message text as escaped HTML, without interpreting anything it contains.
+fn push_table_text(out: &mut String, text: &str) -> bool {
+    for c in text.chars() {
+        let escaped = match c {
+            '&' => "&amp;",
+            '<' => "&lt;",
+            '>' => "&gt;",
+            '\n' => "<br>",
+            '\t' => "&#9;",
+            '\r' => "",
+            c if c.is_control() => "&#xfffd;",
+            _ => {
+                let next = out.len().saturating_add(c.len_utf8());
+                if next > MAX_TABLE_COPY_HTML {
+                    return false;
+                }
+                out.push(c);
+                continue;
+            }
+        };
+        if !push_table_html(out, escaped) {
+            return false;
+        }
+    }
+    true
+}
+
 /// What is selected at `place`, once it has settled (no button is down), goes to the primary
 /// selection of Linux and the BSDs: `TextSelectionSettled`, which egui-winit puts there and the
 /// other systems and the browser leave alone. As egui's own text does it: the text a copy has,
@@ -1219,7 +1356,13 @@ fn copy(app: &mut MailApp, p: &Value) -> Result<Value, String> {
         return Err(nothing());
     }
     let chars = text.chars().count();
-    ctx.copy_text(for_clipboard(&text));
+    let clipboard_text = for_clipboard(&text);
+    let rich = (state.selection.as_ref().filter(|selection| selection.zone == Zone::Body))
+        .and_then(|selection| super::view::with_laid(&ctx, place, state.message, |laid| selected_table_html(laid, selection)).flatten())
+        .is_some_and(|html| app.services.clipboard.as_ref().is_some_and(|board| board.put(&html, &clipboard_text).is_ok()));
+    if !rich {
+        ctx.copy_text(clipboard_text);
+    }
     Ok(json!({"chars": chars}))
 }
 

@@ -3341,6 +3341,62 @@ fn a_selection_copies_tables_lists_quotes_and_links_as_text() {
     assert!(selection(&harness, Place::Pane).is_none());
 }
 
+/// The rich clipboard used by the desktop, retaining both forms of a copied selection.
+#[derive(Clone, Default)]
+struct SelectionClipboard(std::rc::Rc<std::cell::RefCell<(Vec<(String, String)>, Option<String>)>>);
+
+impl crate::RichClipboard for SelectionClipboard {
+    fn put(&self, html: &str, text: &str) -> Result<(), String> {
+        let mut clipboard = self.0.borrow_mut();
+        clipboard.0.push((html.to_string(), text.to_string()));
+        clipboard.1 = Some(html.to_string());
+        Ok(())
+    }
+
+    fn html(&self) -> Option<String> {
+        self.0.borrow().1.clone()
+    }
+}
+
+#[test]
+fn a_selected_table_copies_as_html_and_pastes_as_a_grid_in_a_new_email() {
+    let clipboard = SelectionClipboard::default();
+    let (mut app, ids) = corpus_app(false);
+    app.services.clipboard = Some(Box::new(clipboard.clone()));
+    let outlook = id_of(&ids, "outlook reply");
+    let mut harness = window(app, (1280.0, 2000.0));
+    select(&mut harness, outlook);
+
+    let (from, to) = (gap(&harness, outlook, "Port Sorrel to Halden", 5), gap(&harness, outlook, "960.00", 3));
+    drag(&mut harness, from, to);
+    assert_eq!(copy_key(&mut harness), None, "rich clipboard copies should not overwrite HTML with egui's text clipboard");
+
+    let (html, text) = clipboard.0.borrow().0.last().cloned().expect("the selected table went on the rich clipboard");
+    assert_eq!(text.replace("\r\n", "\n"), "Sorrel to Halden\t1,840.00\t1,915.00\nHalden to Vesterby\t960");
+    assert_eq!(
+        html,
+        "<table><tbody><tr><td>Sorrel to Halden</td><td>1,840.00</td><td>1,915.00</td></tr><tr><td>Halden to Vesterby</td><td>960</td></tr></tbody></table>"
+    );
+    assert!(!harness.output().platform_output.commands.iter().any(|command| matches!(command, egui::OutputCommand::CopyText(_))));
+
+    harness.state_mut().execute("mail.new", json!({"to": "maya@lumen.example"})).unwrap();
+    harness.state_mut().want_body_focus();
+    harness.run_steps(3);
+    harness.event(egui::Event::Paste("plain fallback".to_string()));
+    harness.run_steps(3);
+
+    let compose = harness.state().session.compose.as_ref().expect("the new email is open");
+    let pasted = compose
+        .body
+        .text()
+        .paragraphs()
+        .iter()
+        .flat_map(|paragraph| &paragraph.runs)
+        .find_map(|run| run.table.as_deref())
+        .expect("the pasted selection remains a table object");
+    assert_eq!(pasted.plain(), "Sorrel to Halden\t1,840.00\t1,915.00\nHalden to Vesterby\t960");
+}
+
 #[test]
 fn two_clicks_take_a_word_three_a_paragraph_and_shift_moves_the_end() {
     let (app, ids) = corpus_app(false);
