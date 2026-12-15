@@ -29,9 +29,20 @@ pub(crate) struct State {
 
 struct Search {
     query: String,
+    ready_at: Option<f64>,
     pending: Option<Receiver<Result<engine::Searched, String>>>,
     cancel: Arc<AtomicBool>,
     found: engine::Searched,
+}
+
+impl Search {
+    fn waiting(query: String, ready_at: f64) -> Self {
+        Self { query, ready_at: Some(ready_at), pending: None, cancel: Arc::default(), found: engine::Searched { ids: Vec::new(), unreadable: 0 } }
+    }
+
+    fn running(&self) -> bool {
+        self.ready_at.is_some() || self.pending.is_some()
+    }
 }
 
 impl Drop for Search {
@@ -153,7 +164,12 @@ fn view_command(app: &mut MailApp, params: &Value) -> Result<Value, String> {
         if search.len() > 4096 {
             return Err(tl!("Search is too long").into());
         }
-        s.run("view.search", &json!({"query": search, "scope": "everywhere"})).map_err(|e| e.to_string())?;
+        s.run("view.search", &json!({"query": search, "scope": "everywhere", "defer": true})).map_err(|e| e.to_string())?;
+        if let Some(search) = &mut viewer.app.archive.search
+            && search.ready_at.is_some()
+        {
+            search.ready_at = Some(0.0);
+        }
     }
     if let Some(id) = params.get("message").and_then(Value::as_u64) {
         let m = s.mailbox.message(id).ok_or_else(|| tl!("Message not found in the archive").to_string())?;
@@ -163,7 +179,7 @@ fn view_command(app: &mut MailApp, params: &Value) -> Result<Value, String> {
     }
     let ids = rows(&mut viewer.app, &viewer.lease)?;
     Ok(json!({"messages": viewer.app.session.mailbox.messages.len(), "results": ids.len(), "folder": viewer.app.session.view.folder,
-        "selected": viewer.app.session.sel.focus(), "readOnly": true, "searching": viewer.app.archive.search.as_ref().is_some_and(|s| s.pending.is_some()),
+        "selected": viewer.app.session.sel.focus(), "readOnly": true, "searching": viewer.app.archive.search.as_ref().is_some_and(Search::running),
         "lastBatch": app.archive.last_report}))
 }
 
@@ -174,7 +190,10 @@ fn rows(app: &mut MailApp, lease: &Arc<engine::Lease>) -> Result<Vec<mailcraft_m
         return Ok(app.session.rows().iter().map(|r| r.id).collect());
     }
     if app.archive.search.as_ref().is_none_or(|s| s.query != query) {
-        app.archive.search = None;
+        app.archive.search = Some(Search::waiting(query.clone(), 0.0));
+    }
+    let now = app.ctx.as_ref().map_or(0.0, |ctx| ctx.input(|input| input.time));
+    if app.archive.search.as_ref().is_some_and(|search| search.ready_at.is_some_and(|ready_at| now >= ready_at)) {
         let worker = app.services.archive_search.as_ref().ok_or_else(|| tl!("Archive search is not available here").to_string())?;
         let cancel = Arc::new(AtomicBool::new(false));
         let job = engine::SearchJob {
@@ -187,7 +206,11 @@ fn rows(app: &mut MailApp, lease: &Arc<engine::Lease>) -> Result<Vec<mailcraft_m
             zone: app.session.zone(),
             cancel: cancel.clone(),
         };
-        app.archive.search = Some(Search { query, pending: Some(worker(job)), cancel, found: engine::Searched { ids: Vec::new(), unreadable: 0 } });
+        if let Some(search) = &mut app.archive.search {
+            search.pending = Some(worker(job));
+            search.cancel = cancel;
+            search.ready_at = None;
+        }
     }
     if let Some(search) = &mut app.archive.search {
         let result = search.pending.as_ref().and_then(|rx| match rx.try_recv() {
@@ -413,7 +436,17 @@ fn viewer_ui(app: &mut MailApp, ui: &mut Ui, lease: &Arc<engine::Lease>) {
         let edit = ui.add(egui::TextEdit::singleline(&mut query).char_limit(4096).desired_width(420.0));
         app.hit.add("archiveSearch", 0, edit.rect);
         if edit.changed() {
-            let _ = app.session.run("view.search", &json!({"query": query, "scope": "everywhere"}));
+            let _ = app.session.run("view.search", &json!({"query": query, "scope": "everywhere", "defer": true}));
+            // Give a run of keystrokes one worker. Dropping the previous search cancels its scan,
+            // while its completed word-index entries remain available to the next worker.
+            app.archive.search = Some(Search::waiting(app.session.view.search.clone(), ui.input(|input| input.time) + 0.25));
+        }
+        if (edit.has_focus() || edit.lost_focus())
+            && crate::keys::enter(ui.ctx(), ui.layer_id())
+            && let Some(search) = &mut app.archive.search
+            && search.ready_at.is_some()
+        {
+            search.ready_at = Some(0.0);
         }
         if ui.button(tl!("Clear")).clicked() {
             let _ = app.session.run("view.clearSearch", &json!({}));
@@ -475,7 +508,7 @@ fn viewer_ui(app: &mut MailApp, ui: &mut Ui, lease: &Arc<engine::Lease>) {
                 ui.colored_label(t.text_dim, tl!("No messages have been archived in this folder. Check the counts beside the other folders."));
             }
             if let Some(search) = &app.archive.search {
-                if search.pending.is_some() {
+                if search.running() {
                     ui.label(tl!("Searching all archive message text…"));
                     ui.ctx().request_repaint_after(std::time::Duration::from_millis(100));
                 }

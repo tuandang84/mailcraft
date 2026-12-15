@@ -90,7 +90,7 @@ directories can also be present; successfully saved PST snapshots contain their 
 
 This customized desktop build keeps the working mailbox at `D:\Mailcraft\Data\mailbox.pst`
 and can bind it to a separate archive at `D:\Mailcraft\Archive\archive.pst`.
-The archive starts closed. The archive icon below **Journal** in the left toolbar, or
+The archive starts closed. The archive icon below **Notes** in the left toolbar, or
 **Open Archive** in File › Info, opens a separate read-only reader with the account/folder
 tree, search, selectable text and attachments. When navigation is at the foot of the folder
 pane, its archive icon sits beside the modules. The reader starts in a populated folder,
@@ -126,6 +126,11 @@ remain in the operating system's credential store. Opening the archive does not 
 from the web, connect to mail servers or save read marks. Archives remain subject to the same
 PST limits below. Removing messages does not itself shrink an existing PST; **Compact PST**
 reclaims retained space after a transfer.
+Archive searches run in the background after a brief typing pause; Enter starts them immediately.
+The first body search reads searchable text only. Later word searches reuse an in-memory index
+bounded to 50,000 messages, 250,000 distinct words and eight million word/message entries while
+the reader stays open. Phrases check the original text, and content beyond the index budget is
+still scanned. Searches do not write the PST or a search-index file.
 Ordinary transfers update the two existing PSTs in bounded transactions without making full
 mailbox backups. Compacting writes one temporary replacement containing only retained data,
 verifies it and replaces the working file; it does not leave a second PST behind.

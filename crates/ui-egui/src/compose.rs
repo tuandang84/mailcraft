@@ -21,6 +21,7 @@ mod picture_size;
 mod picture_tests;
 #[cfg(test)]
 mod several_tests;
+pub(crate) mod table_cell;
 #[cfg(test)]
 mod tests;
 

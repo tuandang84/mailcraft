@@ -557,6 +557,85 @@ pub enum CellAlignment {
 pub struct CellText {
     pub text: String,
     pub style: Style,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub picture: Option<u32>,
+}
+
+impl TableCell {
+    /// The cell's editable text, without expanding link destinations.
+    pub fn text(&self) -> String {
+        self.lines
+            .iter()
+            .map(|line| line.iter().filter(|run| run.picture.is_none()).map(|run| run.text.as_str()).collect::<String>())
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
+    /// The cell's text and inline pictures as ordinary editor paragraphs.
+    pub fn body(&self) -> RichText {
+        RichText::from_paragraphs(
+            self.lines
+                .iter()
+                .map(|line| {
+                    Paragraph::new(
+                        line.iter()
+                            .map(|run| run.picture.map_or_else(|| Run::new(&run.text, run.style.clone()), |id| Run::picture(id, run.style.clone())))
+                            .collect(),
+                        ListKind::None,
+                    )
+                })
+                .collect(),
+        )
+    }
+
+    /// Change text while keeping pictures at the unchanged text before or after the edit.
+    fn set_text(&mut self, text: &str) -> Result<(), ModelError> {
+        let mut rich = RichText::from_paragraphs(
+            self.lines
+                .iter()
+                .map(|line| {
+                    Paragraph::new(
+                        line.iter().filter(|run| run.picture.is_none()).map(|run| Run::new(&run.text, run.style.clone())).collect(),
+                        ListKind::None,
+                    )
+                })
+                .collect(),
+        );
+        let old: Vec<char> = rich.text().chars().collect();
+        rich.set_text(text)?;
+        let new: Vec<char> = rich.text().chars().collect();
+        let prefix = old.iter().zip(&new).take_while(|(a, b)| a == b).count();
+        let suffix = old.iter().rev().zip(new.iter().rev()).take(old.len().min(new.len()) - prefix).take_while(|(a, b)| a == b).count();
+        let mut old_at = 0usize;
+        let mut inserted = 0usize;
+        for (i, line) in self.lines.iter().enumerate() {
+            if i > 0 {
+                old_at = old_at.saturating_add(1);
+            }
+            for run in line {
+                if let Some(id) = run.picture {
+                    let at = if old_at <= prefix {
+                        old_at
+                    } else if old_at >= old.len() - suffix {
+                        (new.len() - suffix).saturating_add(old_at - (old.len() - suffix))
+                    } else {
+                        prefix
+                    };
+                    let picture = RichText::from_paragraphs(vec![Paragraph::new(vec![Run::picture(id, run.style.clone())], ListKind::None)]);
+                    rich.insert_rich(at.saturating_add(inserted).min(rich.len()), &picture)?;
+                    inserted = inserted.saturating_add(1);
+                } else {
+                    old_at = old_at.saturating_add(run.text.chars().count());
+                }
+            }
+        }
+        self.lines = rich
+            .paragraphs
+            .into_iter()
+            .map(|p| p.runs.into_iter().map(|run| CellText { text: run.text, style: run.style, picture: run.picture }).collect())
+            .collect();
+        Ok(())
+    }
 }
 
 impl PastedTable {
@@ -601,12 +680,12 @@ impl PastedTable {
                         if spans > MAX_PASTED_SPANS {
                             return None;
                         }
+                        run.text = if run.picture.is_some() { OBJECT.to_string() } else { clean_line(&run.text) };
                         size = size.saturating_add(1 + run.text.len());
                         size = size.saturating_add(run.style.link.as_deref().map_or(0, str::len));
                         if size > MAX_CHARS {
                             return None;
                         }
-                        run.text = clean_line(&run.text);
                         run.style = std::mem::take(&mut run.style).clean();
                     }
                 }
@@ -627,6 +706,10 @@ impl PastedTable {
     }
 
     pub fn plain(&self) -> String {
+        self.plain_with(&|_| None)
+    }
+
+    fn plain_with(&self, describe: &impl Fn(u32) -> Option<String>) -> String {
         self.rows
             .iter()
             .map(|row| {
@@ -637,7 +720,11 @@ impl PastedTable {
                             .map(|line| {
                                 let mut text = String::new();
                                 for run in line {
-                                    append_plain_run(&mut text, &run.text, &run.style);
+                                    if let Some(id) = run.picture {
+                                        append_picture_description(&mut text, id, describe);
+                                    } else {
+                                        append_plain_run(&mut text, &run.text, &run.style);
+                                    }
                                 }
                                 text
                             })
@@ -649,6 +736,12 @@ impl PastedTable {
             })
             .collect::<Vec<_>>()
             .join("\n")
+    }
+}
+
+fn append_picture_description(out: &mut String, id: u32, describe: &impl Fn(u32) -> Option<String>) {
+    if let Some(text) = describe(id).map(|t| clean_line(&t)).filter(|t| !t.trim().is_empty()) {
+        out.push_str(&format!("[{}]", text.trim()));
     }
 }
 
@@ -1025,7 +1118,15 @@ impl RichText {
 
     /// The pictures' ids, in the order they stand.
     pub fn pictures(&self) -> Vec<u32> {
-        self.paragraphs.iter().flat_map(|p| &p.runs).filter_map(|r| r.picture).collect()
+        let mut ids = Vec::new();
+        for run in self.paragraphs.iter().flat_map(|p| &p.runs) {
+            if let Some(table) = &run.table {
+                ids.extend(table.rows.iter().flatten().flat_map(|cell| &cell.lines).flatten().filter_map(|run| run.picture));
+            } else if let Some(id) = run.picture {
+                ids.push(id);
+            }
+        }
+        ids
     }
 
     /// The text as it goes in a plain-text part: bullets as `- `, numbers as `1. `, and a link's
@@ -1053,13 +1154,11 @@ impl RichText {
             }
             for run in &p.runs {
                 if let Some(table) = &run.table {
-                    out.push_str(&table.plain());
+                    out.push_str(&table.plain_with(&describe));
                     continue;
                 }
                 if let Some(id) = run.picture {
-                    if let Some(text) = describe(id).map(|t| clean_line(&t)).filter(|t| !t.trim().is_empty()) {
-                        out.push_str(&format!("[{}]", text.trim()));
-                    }
+                    append_picture_description(&mut out, id, &describe);
                     continue;
                 }
                 append_plain_run(&mut out, &run.text, &run.style);
@@ -1294,6 +1393,47 @@ impl RichText {
     }
 
     // ---- edits ----
+
+    /// The table object exactly at `at`, rather than the preceding character's style.
+    pub fn table_at(&self, at: usize) -> Option<&std::sync::Arc<PastedTable>> {
+        let (paragraph, mut offset) = self.locate(at).ok()?;
+        for run in &self.paragraphs.get(paragraph)?.runs {
+            if offset == 0 {
+                return run.table.as_ref();
+            }
+            offset = offset.checked_sub(run.chars())?;
+        }
+        None
+    }
+
+    /// Change one cell, preserving its unchanged text styles and its grid, as an atomic edit.
+    pub fn set_table_cell(&mut self, at: usize, row: usize, cell: usize, expected: &str, text: &str) -> Result<(), ModelError> {
+        let invalid = || ModelError::Invalid("the table cell has changed or is no longer here".into());
+        if expected.len() > MAX_CHARS || text.len() > MAX_CHARS {
+            return Err(ModelError::Invalid("that is too much text for one table cell".into()));
+        }
+        let table = self.table_at(at).ok_or_else(invalid)?;
+        let source = table.rows.get(row).and_then(|r| r.get(cell)).ok_or_else(invalid)?;
+        if source.text() != expected {
+            return Err(invalid());
+        }
+        let mut rows = table.rows.clone();
+        let target = rows.get_mut(row).and_then(|r| r.get_mut(cell)).ok_or_else(invalid)?;
+        target.set_text(text)?;
+        let next = PastedTable::new(table.columns, rows).ok_or_else(|| ModelError::Invalid("that is too much text for this table".into()))?;
+        if self.storage_len().saturating_sub(table.size).saturating_add(next.size) > MAX_CHARS {
+            return Err(ModelError::Invalid("that is too much text for one message".into()));
+        }
+        let (paragraph, mut offset) = self.locate(at)?;
+        for run in &mut self.paragraphs.get_mut(paragraph).ok_or_else(invalid)?.runs {
+            if offset == 0 {
+                run.table = Some(std::sync::Arc::new(next));
+                return Ok(());
+            }
+            offset = offset.checked_sub(run.chars()).ok_or_else(invalid)?;
+        }
+        Err(invalid())
+    }
 
     /// Put `text` at `at` in `style`; line breaks in it start paragraphs of the kind (and the
     /// alignment) of the one it goes into. The position after it.

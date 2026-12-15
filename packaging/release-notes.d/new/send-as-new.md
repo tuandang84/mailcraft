@@ -1,0 +1,1 @@
+- Send as New Mail in a message's right-click menu opens an editable copy with the same subject, visible content, supported tables, inline pictures and attachments, with empty To/Cc/Bcc. Double-click a table cell to edit its text, with Undo and draft save/reopen.

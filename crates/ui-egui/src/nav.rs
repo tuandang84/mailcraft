@@ -101,14 +101,6 @@ pub fn module_bar(app: &mut MailApp, ui: &mut Ui) {
                 let _ = app.run(id, json!({}));
             }
         }
-        // What a .pst file's notes and journal entries will be read in: kept, with no view yet.
-        for (n, (icon, name)) in [("notes", tl!("Notes")), ("journal", tl!("Journal"))].into_iter().enumerate() {
-            let (r, resp) = ui.allocate_exact_size(vec2(RAIL_W, RAIL_PITCH), Sense::hover());
-            app.hit.add("modulePlaceholder", n as u64, r);
-            let ink = t.icon.linear_multiply(0.45);
-            icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(24.0, 24.0)), icon, ink, ink);
-            resp.on_hover_text(format!("{name}: {}", tl!("Pending development")));
-        }
         #[cfg(not(target_arch = "wasm32"))]
         archive_button(app, ui, vec2(RAIL_W, RAIL_PITCH));
     });
@@ -156,7 +148,7 @@ fn dropped_as(m: Module) -> Option<(&'static str, &'static str)> {
         Module::Calendar => Some(("appointment", "event")),
         Module::Tasks => Some(("task", "task")),
         Module::People => Some(("contact", "contact")),
-        Module::Mail => None,
+        Module::Mail | Module::Notes => None,
     }
 }
 
@@ -173,7 +165,7 @@ pub(crate) fn drop_on_module(app: &mut MailApp, m: Module, dragged: &[Id]) {
         Module::Calendar => "calendar",
         Module::Tasks => "tasks",
         Module::People => "people",
-        Module::Mail => return,
+        Module::Mail | Module::Notes => return,
     };
     let _ = app.run(DROP, json!({"module": name, "ids": dragged}));
 }
@@ -230,25 +222,26 @@ const FOOT_NAME: f32 = 12.0;
 const FOOT_NAME_ROOM: f32 = 22.0;
 
 /// The icon and command id of each module, in the order both the bar and the foot show them.
-fn module_buttons() -> [(Module, &'static str, &'static str); 4] {
+fn module_buttons() -> [(Module, &'static str, &'static str); 5] {
     [
         (Module::Mail, "mail", "view.mail"),
         (Module::Calendar, "calendar", "view.calendar"),
         (Module::People, "people", "view.people"),
         (Module::Tasks, "tasks", "view.tasks"),
+        (Module::Notes, "notes", "view.notes"),
     ]
 }
 
 /// Whether the row of modules sits at the foot of the pane on the left (#1174): the owner asked
 /// for it, and the module in view has a pane for it. Mail's folder pane and the calendar's side
-/// pane can be hidden, and what is left of Mail's is a strip too narrow for four modules; People
-/// and Tasks always have theirs. Without a pane the bar down the window's edge stays, so the
+/// pane can be hidden, leaving too little room for the modules. People, Tasks and Notes
+/// always have a pane. Without a pane the bar down the window's edge stays, so the
 /// switch is never out of reach.
 pub fn foot_in_use(s: &mailcraft_engine::Session) -> bool {
-    s.view.nav_foot && (s.view.folder_pane || matches!(s.view.module, Module::People | Module::Tasks))
+    s.view.nav_foot && (s.view.folder_pane || matches!(s.view.module, Module::People | Module::Tasks | Module::Notes))
 }
 
-/// Whether a module's name is written beside its icon in the row (#1174): all four or none, so
+/// Whether a module's name is written beside its icon in the row (#1174): all or none, so
 /// that the row doesn't read half named, and only where the pane is wide enough for the longest
 /// of them. A narrow pane leaves the icons alone, which is still the whole switch: what the row
 /// is for is the column the bar took down the window, not the names.
@@ -274,8 +267,8 @@ pub fn module_foot(app: &mut MailApp, ui: &mut Ui) {
             let archive_room = if !app.read_only && app.session.mailbox.archive_policy.is_some() { FOOT_H } else { 0.0 };
             #[cfg(target_arch = "wasm32")]
             let archive_room = 0.0;
-            let each = ((room.width() - archive_room) / 4.0).max(1.0);
-            // The names show for all four or for none, so the row doesn't read half named as the
+            let each = ((room.width() - archive_room) / module_buttons().len() as f32).max(1.0);
+            // The names show for all modules or for none, so the row doesn't read half named as the
             // pane narrows: the longest of them is what has to fit.
             let widest = module_buttons()
                 .into_iter()

@@ -99,6 +99,29 @@ fn the_right_click_menu_has_it_after_forward() {
 }
 
 #[test]
+fn send_as_new_mail_is_in_the_right_click_menu_and_opens_a_blank_recipient_copy() {
+    let mut harness = window();
+    let id = mockups(&harness);
+    let row = harness.state().hit.rect("message", id).unwrap_or_else(|| panic!("no row for {id}")).center();
+    press(&mut harness, row, egui::PointerButton::Secondary);
+    // Selecting an unread row marks it read; compare after that ordinary UI behavior so this
+    // assertion isolates the new-mail command itself.
+    let original = harness.state().session.mailbox.message(id).unwrap().clone();
+
+    let forward = item(&harness, "Forward as Attachment");
+    let action = item(&harness, "Send as New Mail");
+    let unread = item(&harness, "Mark as Unread");
+    assert!(forward.rect().top() < action.rect().top() && action.rect().top() < unread.rect().top());
+    action.click();
+    harness.run_steps(4);
+
+    let compose = harness.state().session.compose.as_ref().unwrap();
+    assert_eq!(compose.subject, original.subject);
+    assert!(compose.to.is_empty() && compose.cc.is_empty() && compose.bcc.is_empty());
+    assert_eq!(harness.state().session.mailbox.message(id), Some(&original));
+}
+
+#[test]
 fn forwards_drop_down_and_its_key_have_it() {
     let mut harness = window();
     let id = mockups(&harness);

@@ -1022,7 +1022,7 @@ msgid "Actual Size"
 msgstr "实际尺寸"
 
 #. interface
-#: crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/forms/junk.rs
+#: crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/forms/junk.rs crates/ui-egui/src/notes_view.rs
 #, fuzzy
 msgid "Add"
 msgstr "添加"
@@ -1866,7 +1866,7 @@ msgid "Application (client) ID"
 msgstr "应用程序（客户端）ID"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt crates/ui-egui/src/ribbon.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt crates/ui-egui/src/compose/table_cell.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Apply"
 msgstr "应用"
@@ -2789,7 +2789,7 @@ msgid "Blocked Senders"
 msgstr "已阻止的发件人"
 
 #. interface, name
-#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/theme/accent.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/notes_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/theme/accent.rs
 #, fuzzy
 msgid "Blue"
 msgstr "蓝色"
@@ -2829,6 +2829,11 @@ msgstr "粗体"
 #, fuzzy
 msgid "Bookmark"
 msgstr "书签"
+
+#. interface
+#: crates/ui-egui/src/import_pst.rs
+msgid "Both are kept on this computer. Open Notes to read and edit your notes."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/ribbon.rs
@@ -3135,7 +3140,7 @@ msgid "Cancelled"
 msgstr "已取消"
 
 #. interface, name
-#: crates/engine/src/session.rs crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/tasks_view.rs
+#: crates/engine/src/session.rs crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/notes_view.rs crates/ui-egui/src/tasks_view.rs
 #, fuzzy
 msgid "Categories"
 msgstr "类别"
@@ -3253,6 +3258,11 @@ msgstr "已允许类别更改"
 msgid "Category Changes to Send"
 msgstr "要发送的类别更改"
 
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "Category name"
+msgstr ""
+
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MessageHeader.kt crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/compose.rs
 #, fuzzy
@@ -3282,6 +3292,12 @@ msgstr "抄送：{names}"
 #, fuzzy
 msgid "Celebrate"
 msgstr "庆祝"
+
+#. interface
+#: crates/ui-egui/src/compose/table_cell.rs
+#, fuzzy
+msgid "Cell text"
+msgstr "单元格文本"
 
 #. interface
 #: crates/ui-egui/src/forms.rs crates/ui-egui/src/security.rs
@@ -3753,7 +3769,7 @@ msgid "Clear flag"
 msgstr "清除标记"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListBar.kt crates/ui-egui/src/mail_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListBar.kt crates/ui-egui/src/mail_view.rs crates/ui-egui/src/notes_view.rs
 #, fuzzy
 msgid "Clear search"
 msgstr "清除搜索"
@@ -4807,7 +4823,7 @@ msgid "Delayed until {when}"
 msgstr "延迟至{when}"
 
 #. android, command label, interface, name, ribbon, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/agent_gate.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs crates/ui-egui/src/swipe.rs crates/ui-egui/src/tasks_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/notes.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/agent_gate.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs crates/ui-egui/src/swipe.rs crates/ui-egui/src/tasks_view.rs
 #, fuzzy
 msgid "Delete"
 msgstr "删除"
@@ -4873,6 +4889,11 @@ msgstr "回复后删除会议请求"
 #, fuzzy
 msgid "Delete My Copy"
 msgstr "删除我的副本"
+
+#. command label
+#: crates/engine/src/cmd/notes.rs
+msgid "Delete Note"
+msgstr ""
 
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/mail.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/ribbon.rs
@@ -5315,6 +5336,12 @@ msgstr "完成：已是最新状态"
 msgid "Done: {n} new"
 msgstr "完成：{n} 项新增"
 
+#. interface
+#: crates/ui-egui/src/compose/editor.rs
+#, fuzzy
+msgid "Double-click a cell to edit its text"
+msgstr "双击单元格以编辑其文本"
+
 #. android, ribbon location
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesBanner.kt crates/engine/src/cmd/send_receive.rs
 #, fuzzy
@@ -5631,6 +5658,11 @@ msgid "Edit Message"
 msgstr "编辑邮件"
 
 #. command label
+#: crates/engine/src/cmd/notes.rs
+msgid "Edit Note"
+msgstr ""
+
+#. command label
 #: crates/engine/src/cmd/signature.rs
 #, fuzzy
 msgid "Edit Signature"
@@ -5641,6 +5673,12 @@ msgstr "编辑签名"
 #, fuzzy
 msgid "Edit Signature as Text"
 msgstr "将签名编辑为文本"
+
+#. command label, interface
+#: crates/engine/src/cmd/format.rs crates/ui-egui/src/compose/table_cell.rs
+#, fuzzy
+msgid "Edit Table Cell"
+msgstr "编辑表格单元格"
 
 #. command label
 #: crates/engine/src/cmd/tasks.rs
@@ -7210,7 +7248,7 @@ msgid "Gravatar is asked for the sender's picture and told a hash of their addre
 msgstr "程序会向 Gravatar 请求发件人的头像，并向其提供发件人地址的哈希值；否则会依次向 favicon.im 和 Google 请求其网站图标，并向这些服务提供发件人的域名。这会让这些服务知道您正在查看哪些人的图片。仅对您认识的人（联系人和您曾写信给的人）以及您允许下载图片的邮件执行此操作，垃圾邮件除外；只有邮件服务器确认邮件确实来自该发件人时，才请求其头像。"
 
 #. interface
-#: crates/ui-egui/src/ribbon.rs
+#: crates/ui-egui/src/notes_view.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Green"
 msgstr "绿色"
@@ -7491,7 +7529,7 @@ msgid "Hold Unsent Mail"
 msgstr "保留未发送的邮件"
 
 #. interface, ribbon location
-#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/calendar_extra.rs crates/engine/src/cmd/calendar_settings.rs crates/engine/src/cmd/calendar_subscribed.rs crates/engine/src/cmd/category.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/contacts_move.rs crates/engine/src/cmd/followup.rs crates/engine/src/cmd/gmail_move.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/people_merge.rs crates/engine/src/cmd/productivity.rs crates/engine/src/cmd/react.rs crates/engine/src/cmd/rules.rs crates/engine/src/cmd/snooze.rs crates/engine/src/cmd/tasks.rs crates/engine/src/cmd/view.rs crates/ui-egui/src/forms.rs
+#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/calendar_extra.rs crates/engine/src/cmd/calendar_settings.rs crates/engine/src/cmd/calendar_subscribed.rs crates/engine/src/cmd/category.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/contacts_move.rs crates/engine/src/cmd/followup.rs crates/engine/src/cmd/gmail_move.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/notes.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/people_merge.rs crates/engine/src/cmd/productivity.rs crates/engine/src/cmd/react.rs crates/engine/src/cmd/rules.rs crates/engine/src/cmd/snooze.rs crates/engine/src/cmd/tasks.rs crates/engine/src/cmd/view.rs crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "Home"
 msgstr "首页"
@@ -8411,8 +8449,8 @@ msgstr "加入在线会议"
 msgid "Join {service} Meeting"
 msgstr "加入 {service} 会议"
 
-#. interface, ribbon location
-#: crates/engine/src/cmd/notes.rs crates/ui-egui/src/nav.rs
+#. ribbon location
+#: crates/engine/src/cmd/notes.rs
 #, fuzzy
 msgid "Journal"
 msgstr "日记"
@@ -10746,7 +10784,7 @@ msgid "Never play"
 msgstr "从不播放"
 
 #. interface, ribbon, ribbon location
-#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/folder.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/productivity.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/productivity.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs
+#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/folder.rs crates/engine/src/cmd/notes.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/productivity.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/productivity.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs
 #, fuzzy
 msgid "New"
 msgstr "新建"
@@ -10810,6 +10848,13 @@ msgid ""
 msgstr ""
 "新建\n"
 "会议"
+
+#. ribbon
+#: crates/ui-egui/src/ribbon.rs
+msgid ""
+"New\n"
+"Note"
+msgstr ""
 
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
@@ -10895,6 +10940,11 @@ msgstr "新建邮箱"
 #, fuzzy
 msgid "New Meeting"
 msgstr "新建会议"
+
+#. command label, interface
+#: crates/engine/src/cmd/notes.rs crates/ui-egui/src/notes_view.rs
+msgid "New Note"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/productivity.rs
@@ -11362,6 +11412,11 @@ msgid "No mailbox or existing credentials were changed. Try again, or return to 
 msgstr "没有更改邮箱或现有凭据。请重试，或返回账户设置并选择其他登录方法。"
 
 #. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "No matching notes"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/reading/select.rs
 #, fuzzy
 msgid "No message is being read there"
@@ -11389,6 +11444,11 @@ msgstr "没有邮件。"
 #, fuzzy
 msgid "No new version is ready to install."
 msgstr "没有新版本可供安装。"
+
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "No notes to display"
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PeopleScreen.kt
@@ -11821,8 +11881,13 @@ msgstr "未退订。"
 msgid "Not verified"
 msgstr "未验证"
 
-#. android, interface, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/notes.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/nav.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/tasks_view.rs
+#. interface
+#: crates/ui-egui/src/ribbon.rs
+msgid "Note"
+msgstr ""
+
+#. android, command label, interface, name, ribbon location
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/notes.rs crates/engine/src/cmd/view.rs crates/engine/src/session.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/notes_view.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/tasks_view.rs
 #, fuzzy
 msgid "Notes"
 msgstr "注释"
@@ -12168,12 +12233,6 @@ msgstr "仅在此电脑上"
 #, fuzzy
 msgid "On this computer, for the mail of every account"
 msgstr "保存在此计算机上，适用于所有账户的邮件"
-
-#. interface
-#: crates/ui-egui/src/import_pst.rs
-#, fuzzy
-msgid "On this computer. They have no views of their own yet."
-msgstr "保存在这台计算机上。它们尚无各自的视图。"
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs crates/ui-egui/src/backstage.rs
@@ -13162,7 +13221,7 @@ msgid "Peach"
 msgstr "桃色"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Shell.kt crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/nav.rs crates/ui-egui/src/ribbon.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Shell.kt crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Pending development"
 msgstr "待开发"
@@ -13341,7 +13400,7 @@ msgid "Pin to the top of the list"
 msgstr "固定到列表顶部"
 
 #. interface
-#: crates/ui-egui/src/ribbon.rs
+#: crates/ui-egui/src/notes_view.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Pink"
 msgstr "粉色"
@@ -15338,6 +15397,11 @@ msgid "Search Folders show matching mail as it changes. Removing a search never 
 msgstr ""
 
 #. command label
+#: crates/engine/src/cmd/notes.rs
+msgid "Search Notes"
+msgstr ""
+
+#. command label
 #: crates/engine/src/cmd/people.rs
 #, fuzzy
 msgid "Search People"
@@ -15406,6 +15470,11 @@ msgstr "搜索邮件"
 #, fuzzy
 msgid "Search mail (try from:, has:attachment, is:unread)"
 msgstr "搜索邮件（可尝试 from:、has:attachment、is:unread）"
+
+#. interface
+#: crates/ui-egui/src/chrome.rs
+msgid "Search notes"
+msgstr ""
 
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PeopleScreen.kt crates/ui-egui/src/chrome.rs
@@ -15502,6 +15571,11 @@ msgid "Select Message"
 msgstr "选择邮件"
 
 #. command label
+#: crates/engine/src/cmd/notes.rs
+msgid "Select Note"
+msgstr ""
+
+#. command label
 #: crates/engine/src/cmd/tasks.rs
 #, fuzzy
 msgid "Select Task"
@@ -15536,6 +15610,11 @@ msgstr "请先选择一封邮件"
 #, fuzzy
 msgid "Select a message to read it."
 msgstr "选择一封邮件即可阅读。"
+
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "Select a note"
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PeopleScreen.kt
@@ -15700,6 +15779,12 @@ msgstr "发送回复？"
 #, fuzzy
 msgid "Send and receive automatically"
 msgstr "自动发送和接收"
+
+#. command label, interface
+#: crates/engine/src/cmd/compose.rs crates/ui-egui/src/mail_view.rs
+#, fuzzy
+msgid "Send as New Mail"
+msgstr "作为新邮件发送"
 
 #. interface
 #: crates/ui-egui/src/auto_replies.rs
@@ -20780,6 +20865,11 @@ msgid_plural "This moves {n} appointments, the earliest with a time of day to {w
 msgstr[0] "此操作将移动 {n} 项约会：有具体时间的最早一项移到 {when}，其余的移动相同的时长，位于 {to}。"
 
 #. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "This note is too long to edit. Showing a preview."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/calendar_view.rs
 #, fuzzy
 msgid "This paste needs an answer from the owner first, and this command never asks: nothing was pasted"
@@ -21549,6 +21639,11 @@ msgid "Untitled"
 msgstr "无标题"
 
 #. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "Untitled note"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/backstage.rs
 #, fuzzy
 msgid "Up to 10 MB"
@@ -22176,6 +22271,11 @@ msgstr "是否在线举行由组织者决定。"
 msgid "Which keys your GnuPG trusts fully, last read: {when}. It is read again when MailCraft comes back to the front, and by Refresh."
 msgstr "GnuPG 完全信任的密钥，上次读取时间：{when}。MailCraft 重新回到前台时以及点击“刷新”时会重新读取。"
 
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "White"
+msgstr ""
+
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -22355,6 +22455,11 @@ msgstr "写信"
 msgid "Write a Note with the Response…"
 msgstr "随回复写一条备注…"
 
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "Write a note…"
+msgstr ""
+
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -22403,7 +22508,7 @@ msgid "Yahoo Mail"
 msgstr "Yahoo Mail"
 
 #. interface
-#: crates/ui-egui/src/ribbon.rs
+#: crates/ui-egui/src/notes_view.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Yellow"
 msgstr "黄色"
@@ -24647,6 +24752,11 @@ msgstr "首先在对话视图中选择一个对话"
 msgid "select a message first"
 msgstr "请先选择一封邮件"
 
+#. what a command says
+#: crates/engine/src/cmd/notes.rs
+msgid "select a note first"
+msgstr ""
+
 #. what a command says, why a command can't run
 #: crates/engine/src/cmd/tasks.rs crates/engine/src/cmd/tasks/status.rs
 #, fuzzy
@@ -24811,6 +24921,24 @@ msgstr "这不是可以显示的图片"
 #, fuzzy
 msgid "that is the account's own address: name the shared mailbox's"
 msgstr "这是该账户自己的地址：请输入共享邮箱地址"
+
+#. what a command says
+#: crates/model/src/rich.rs
+#, fuzzy
+msgid "that is too much text for one message"
+msgstr "单封邮件的文本过多"
+
+#. what a command says
+#: crates/model/src/rich.rs
+#, fuzzy
+msgid "that is too much text for one table cell"
+msgstr "单个表格单元格的文本过多"
+
+#. what a command says
+#: crates/model/src/rich.rs
+#, fuzzy
+msgid "that is too much text for this table"
+msgstr "此表格的文本过多"
 
 #. what a command says
 #: crates/engine/src/cmd/format.rs
@@ -25217,6 +25345,12 @@ msgstr "文件为空"
 #, fuzzy
 msgid "the file is larger than a file of Public keys can be (1 MB)"
 msgstr "此文件超过公钥文件的大小上限（1 MB）"
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "the files in this message are larger than 64 MB together, so they can't be copied into a new message"
+msgstr "此邮件中的文件总大小超过 64 MB，无法复制到新邮件中"
 
 #. why a command can't run
 #: crates/engine/src/cmd/folder.rs
@@ -25909,6 +26043,12 @@ msgid "the signature was edited as text: its copy is what goes out"
 msgstr "签名已作为文本编辑：发送的是这份文本副本"
 
 #. what a command says
+#: crates/model/src/rich.rs
+#, fuzzy
+msgid "the table cell has changed or is no longer here"
+msgstr "表格单元格已更改或已不存在"
+
+#. what a command says
 #: crates/engine/src/cmd/tasks.rs
 #, fuzzy
 msgid "the task is gone"
@@ -26292,6 +26432,12 @@ msgid "this message has no subject to look for"
 msgstr "此邮件没有可查找的主题"
 
 #. what a command says
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "this message has too many attachments to copy into a new message"
+msgstr "此邮件的附件过多，无法复制到新邮件中"
+
+#. what a command says
 #: crates/model/src/mailbox_snooze.rs
 #, fuzzy
 msgid "this message is in the Snoozed folder already"
@@ -26300,8 +26446,20 @@ msgstr "此邮件已在“已暂缓”文件夹中"
 #. what a command says
 #: crates/engine/src/cmd/compose.rs
 #, fuzzy
+msgid "this message isn't downloaded yet: open it once you're online, then send it as new mail"
+msgstr "此邮件尚未下载：请联网后打开，再作为新邮件发送"
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
 msgid "this message isn't downloaded: open it once you're online, then send it again"
 msgstr "此邮件尚未下载：请联网后打开，再重新发送"
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "this message isn't fully downloaded, so it can't be copied as new mail"
+msgstr "此邮件尚未完整下载，无法复制为新邮件"
 
 #. what a command says
 #: crates/engine/src/cmd/dav_sync.rs
@@ -27908,7 +28066,7 @@ msgid_plural "{n} not answered"
 msgstr[0] "{n} 人未回复"
 
 #. interface
-#: crates/ui-egui/src/import_pst.rs
+#: crates/ui-egui/src/chrome.rs crates/ui-egui/src/import_pst.rs
 #, fuzzy
 msgid "{n} note"
 msgid_plural "{n} notes"
@@ -28465,6 +28623,10 @@ msgstr "−二进制"
 #, fuzzy
 msgid "−Lines"
 msgstr "−行"
+
+#, fuzzy
+#~ msgid "On this computer. They have no views of their own yet."
+#~ msgstr "保存在这台计算机上。它们尚无各自的视图。"
 
 #, fuzzy
 #~ msgid ""

@@ -855,7 +855,7 @@ msgid "Actual Size"
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/forms/junk.rs
+#: crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/forms/junk.rs crates/ui-egui/src/notes_view.rs
 msgid "Add"
 msgstr ""
 
@@ -1560,7 +1560,7 @@ msgid "Application (client) ID"
 msgstr ""
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt crates/ui-egui/src/ribbon.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt crates/ui-egui/src/compose/table_cell.rs crates/ui-egui/src/ribbon.rs
 msgid "Apply"
 msgstr ""
 
@@ -2338,7 +2338,7 @@ msgid "Blocked Senders"
 msgstr ""
 
 #. interface, name
-#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/theme/accent.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/notes_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/theme/accent.rs
 msgid "Blue"
 msgstr ""
 
@@ -2370,6 +2370,11 @@ msgstr ""
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
 msgid "Bookmark"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/import_pst.rs
+msgid "Both are kept on this computer. Open Notes to read and edit your notes."
 msgstr ""
 
 #. interface
@@ -2625,7 +2630,7 @@ msgid "Cancelled"
 msgstr ""
 
 #. interface, name
-#: crates/engine/src/session.rs crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/tasks_view.rs
+#: crates/engine/src/session.rs crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/notes_view.rs crates/ui-egui/src/tasks_view.rs
 msgid "Categories"
 msgstr ""
 
@@ -2724,6 +2729,11 @@ msgstr ""
 msgid "Category Changes to Send"
 msgstr ""
 
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "Category name"
+msgstr ""
+
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MessageHeader.kt crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/compose.rs
 msgid "Cc"
@@ -2747,6 +2757,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/reading/react.rs
 msgid "Celebrate"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/compose/table_cell.rs
+msgid "Cell text"
 msgstr ""
 
 #. interface
@@ -3139,7 +3154,7 @@ msgid "Clear flag"
 msgstr ""
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListBar.kt crates/ui-egui/src/mail_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListBar.kt crates/ui-egui/src/mail_view.rs crates/ui-egui/src/notes_view.rs
 msgid "Clear search"
 msgstr ""
 
@@ -4029,7 +4044,7 @@ msgid "Delayed until {when}"
 msgstr ""
 
 #. android, command label, interface, name, ribbon, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/agent_gate.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs crates/ui-egui/src/swipe.rs crates/ui-egui/src/tasks_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/notes.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/agent_gate.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs crates/ui-egui/src/swipe.rs crates/ui-egui/src/tasks_view.rs
 msgid "Delete"
 msgstr ""
 
@@ -4083,6 +4098,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/dialogs.rs
 msgid "Delete My Copy"
+msgstr ""
+
+#. command label
+#: crates/engine/src/cmd/notes.rs
+msgid "Delete Note"
 msgstr ""
 
 #. command label, interface, ribbon
@@ -4455,6 +4475,11 @@ msgstr ""
 msgid "Done: {n} new"
 msgstr ""
 
+#. interface
+#: crates/ui-egui/src/compose/editor.rs
+msgid "Double-click a cell to edit its text"
+msgstr ""
+
 #. android, ribbon location
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesBanner.kt crates/engine/src/cmd/send_receive.rs
 msgid "Download"
@@ -4717,6 +4742,11 @@ msgid "Edit Message"
 msgstr ""
 
 #. command label
+#: crates/engine/src/cmd/notes.rs
+msgid "Edit Note"
+msgstr ""
+
+#. command label
 #: crates/engine/src/cmd/signature.rs
 msgid "Edit Signature"
 msgstr ""
@@ -4724,6 +4754,11 @@ msgstr ""
 #. command label
 #: crates/engine/src/cmd/compose.rs
 msgid "Edit Signature as Text"
+msgstr ""
+
+#. command label, interface
+#: crates/engine/src/cmd/format.rs crates/ui-egui/src/compose/table_cell.rs
+msgid "Edit Table Cell"
 msgstr ""
 
 #. command label
@@ -6036,7 +6071,7 @@ msgid "Gravatar is asked for the sender's picture and told a hash of their addre
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/ribbon.rs
+#: crates/ui-egui/src/notes_view.rs crates/ui-egui/src/ribbon.rs
 msgid "Green"
 msgstr ""
 
@@ -6261,7 +6296,7 @@ msgid "Hold Unsent Mail"
 msgstr ""
 
 #. interface, ribbon location
-#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/calendar_extra.rs crates/engine/src/cmd/calendar_settings.rs crates/engine/src/cmd/calendar_subscribed.rs crates/engine/src/cmd/category.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/contacts_move.rs crates/engine/src/cmd/followup.rs crates/engine/src/cmd/gmail_move.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/people_merge.rs crates/engine/src/cmd/productivity.rs crates/engine/src/cmd/react.rs crates/engine/src/cmd/rules.rs crates/engine/src/cmd/snooze.rs crates/engine/src/cmd/tasks.rs crates/engine/src/cmd/view.rs crates/ui-egui/src/forms.rs
+#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/calendar_extra.rs crates/engine/src/cmd/calendar_settings.rs crates/engine/src/cmd/calendar_subscribed.rs crates/engine/src/cmd/category.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/contacts_move.rs crates/engine/src/cmd/followup.rs crates/engine/src/cmd/gmail_move.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/notes.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/people_merge.rs crates/engine/src/cmd/productivity.rs crates/engine/src/cmd/react.rs crates/engine/src/cmd/rules.rs crates/engine/src/cmd/snooze.rs crates/engine/src/cmd/tasks.rs crates/engine/src/cmd/view.rs crates/ui-egui/src/forms.rs
 msgid "Home"
 msgstr ""
 
@@ -7034,8 +7069,8 @@ msgstr ""
 msgid "Join {service} Meeting"
 msgstr ""
 
-#. interface, ribbon location
-#: crates/engine/src/cmd/notes.rs crates/ui-egui/src/nav.rs
+#. ribbon location
+#: crates/engine/src/cmd/notes.rs
 msgid "Journal"
 msgstr ""
 
@@ -8988,7 +9023,7 @@ msgid "Never play"
 msgstr ""
 
 #. interface, ribbon, ribbon location
-#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/folder.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/productivity.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/productivity.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs
+#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/folder.rs crates/engine/src/cmd/notes.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/productivity.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/productivity.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs
 msgid "New"
 msgstr ""
 
@@ -9032,6 +9067,13 @@ msgstr ""
 msgid ""
 "New\n"
 "Meeting"
+msgstr ""
+
+#. ribbon
+#: crates/ui-egui/src/ribbon.rs
+msgid ""
+"New\n"
+"Note"
 msgstr ""
 
 #. ribbon
@@ -9104,6 +9146,11 @@ msgstr ""
 #. command label, interface
 #: crates/engine/src/cmd/calendar.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/forms.rs
 msgid "New Meeting"
+msgstr ""
+
+#. command label, interface
+#: crates/engine/src/cmd/notes.rs crates/ui-egui/src/notes_view.rs
+msgid "New Note"
 msgstr ""
 
 #. command label
@@ -9499,6 +9546,11 @@ msgid "No mailbox or existing credentials were changed. Try again, or return to 
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "No matching notes"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/reading/select.rs
 msgid "No message is being read there"
 msgstr ""
@@ -9521,6 +9573,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/updates.rs
 msgid "No new version is ready to install."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "No notes to display"
 msgstr ""
 
 #. android
@@ -9883,8 +9940,13 @@ msgstr ""
 msgid "Not verified"
 msgstr ""
 
-#. android, interface, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/notes.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/nav.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/tasks_view.rs
+#. interface
+#: crates/ui-egui/src/ribbon.rs
+msgid "Note"
+msgstr ""
+
+#. android, command label, interface, name, ribbon location
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/notes.rs crates/engine/src/cmd/view.rs crates/engine/src/session.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/notes_view.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/tasks_view.rs
 msgid "Notes"
 msgstr ""
 
@@ -10171,11 +10233,6 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/forms.rs
 msgid "On this computer, for the mail of every account"
-msgstr ""
-
-#. interface
-#: crates/ui-egui/src/import_pst.rs
-msgid "On this computer. They have no views of their own yet."
 msgstr ""
 
 #. interface
@@ -11016,7 +11073,7 @@ msgid "Peach"
 msgstr ""
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Shell.kt crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/nav.rs crates/ui-egui/src/ribbon.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Shell.kt crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/ribbon.rs
 msgid "Pending development"
 msgstr ""
 
@@ -11166,7 +11223,7 @@ msgid "Pin to the top of the list"
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/ribbon.rs
+#: crates/ui-egui/src/notes_view.rs crates/ui-egui/src/ribbon.rs
 msgid "Pink"
 msgstr ""
 
@@ -12827,6 +12884,11 @@ msgid "Search Folders show matching mail as it changes. Removing a search never 
 msgstr ""
 
 #. command label
+#: crates/engine/src/cmd/notes.rs
+msgid "Search Notes"
+msgstr ""
+
+#. command label
 #: crates/engine/src/cmd/people.rs
 msgid "Search People"
 msgstr ""
@@ -12884,6 +12946,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/chrome.rs
 msgid "Search mail (try from:, has:attachment, is:unread)"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/chrome.rs
+msgid "Search notes"
 msgstr ""
 
 #. android, interface
@@ -12967,6 +13034,11 @@ msgid "Select Message"
 msgstr ""
 
 #. command label
+#: crates/engine/src/cmd/notes.rs
+msgid "Select Note"
+msgstr ""
+
+#. command label
 #: crates/engine/src/cmd/tasks.rs
 msgid "Select Task"
 msgstr ""
@@ -12994,6 +13066,11 @@ msgstr ""
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Shell.kt
 msgid "Select a message to read it."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "Select a note"
 msgstr ""
 
 #. android
@@ -13131,6 +13208,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/backstage.rs
 msgid "Send and receive automatically"
+msgstr ""
+
+#. command label, interface
+#: crates/engine/src/cmd/compose.rs crates/ui-egui/src/mail_view.rs
+msgid "Send as New Mail"
 msgstr ""
 
 #. interface
@@ -17396,6 +17478,11 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "This note is too long to edit. Showing a preview."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/calendar_view.rs
 msgid "This paste needs an answer from the owner first, and this command never asks: nothing was pasted"
 msgstr ""
@@ -18022,6 +18109,11 @@ msgid "Untitled"
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "Untitled note"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/backstage.rs
 msgid "Up to 10 MB"
 msgstr ""
@@ -18554,6 +18646,11 @@ msgstr ""
 msgid "Which keys your GnuPG trusts fully, last read: {when}. It is read again when MailCraft comes back to the front, and by Refresh."
 msgstr ""
 
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "White"
+msgstr ""
+
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
 msgid "Who has answered, and how"
@@ -18700,6 +18797,11 @@ msgstr ""
 msgid "Write a Note with the Response…"
 msgstr ""
 
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "Write a note…"
+msgstr ""
+
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
 msgid "Write to the organizer without answering"
@@ -18741,7 +18843,7 @@ msgid "Yahoo Mail"
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/ribbon.rs
+#: crates/ui-egui/src/notes_view.rs crates/ui-egui/src/ribbon.rs
 msgid "Yellow"
 msgstr ""
 
@@ -20620,6 +20722,11 @@ msgstr ""
 msgid "select a message first"
 msgstr ""
 
+#. what a command says
+#: crates/engine/src/cmd/notes.rs
+msgid "select a note first"
+msgstr ""
+
 #. what a command says, why a command can't run
 #: crates/engine/src/cmd/tasks.rs crates/engine/src/cmd/tasks/status.rs
 msgid "select a task first"
@@ -20757,6 +20864,21 @@ msgstr ""
 #. what a command says
 #: crates/model/src/mailbox.rs
 msgid "that is the account's own address: name the shared mailbox's"
+msgstr ""
+
+#. what a command says
+#: crates/model/src/rich.rs
+msgid "that is too much text for one message"
+msgstr ""
+
+#. what a command says
+#: crates/model/src/rich.rs
+msgid "that is too much text for one table cell"
+msgstr ""
+
+#. what a command says
+#: crates/model/src/rich.rs
+msgid "that is too much text for this table"
 msgstr ""
 
 #. what a command says
@@ -21102,6 +21224,11 @@ msgstr ""
 #. what a command says
 #: crates/engine/src/cmd/keys.rs
 msgid "the file is larger than a file of Public keys can be (1 MB)"
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+msgid "the files in this message are larger than 64 MB together, so they can't be copied into a new message"
 msgstr ""
 
 #. why a command can't run
@@ -21680,6 +21807,11 @@ msgid "the signature was edited as text: its copy is what goes out"
 msgstr ""
 
 #. what a command says
+#: crates/model/src/rich.rs
+msgid "the table cell has changed or is no longer here"
+msgstr ""
+
+#. what a command says
 #: crates/engine/src/cmd/tasks.rs
 msgid "the task is gone"
 msgstr ""
@@ -22000,13 +22132,28 @@ msgid "this message has no subject to look for"
 msgstr ""
 
 #. what a command says
+#: crates/engine/src/cmd/compose.rs
+msgid "this message has too many attachments to copy into a new message"
+msgstr ""
+
+#. what a command says
 #: crates/model/src/mailbox_snooze.rs
 msgid "this message is in the Snoozed folder already"
 msgstr ""
 
 #. what a command says
 #: crates/engine/src/cmd/compose.rs
+msgid "this message isn't downloaded yet: open it once you're online, then send it as new mail"
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
 msgid "this message isn't downloaded: open it once you're online, then send it again"
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+msgid "this message isn't fully downloaded, so it can't be copied as new mail"
 msgstr ""
 
 #. what a command says
@@ -23460,7 +23607,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. interface
-#: crates/ui-egui/src/import_pst.rs
+#: crates/ui-egui/src/chrome.rs crates/ui-egui/src/import_pst.rs
 msgid "{n} note"
 msgid_plural "{n} notes"
 msgstr[0] ""

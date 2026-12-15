@@ -113,6 +113,7 @@ Home|Actions|View Source|mail.viewSource
 Home|Actions|Translate|mail.translate
 Home|Actions|Read Aloud|mail.readAloud
 Home|Actions|Resend Message|mail.resend
+Home|Actions|Send as New Mail|mail.sendAsNew
 Home|Actions|Recall Message|mail.recall
 Home|Actions|Edit Message|mail.edit
 Send / Receive|Send & Receive|Send/Receive All Folders|sync.request

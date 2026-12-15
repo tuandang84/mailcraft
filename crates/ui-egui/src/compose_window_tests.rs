@@ -645,7 +645,7 @@ fn the_options_switch_opens_replies_and_forwards_in_a_window() {
     click(&mut h, rect.center());
     assert!(h.state().ui.replies_in_window);
     script(&mut h, "ui.backstage", json!({"value": false}));
-    for command in ["mail.reply", "mail.replyAll", "mail.forward"] {
+    for command in ["mail.reply", "mail.replyAll", "mail.forward", "mail.sendAsNew"] {
         let compose = owner(&mut h, command, json!({"id": message}))["compose"].as_u64().unwrap();
         assert!(h.state().windows.of_compose(compose).is_some() && pane(&h).is_none(), "{command}");
         script(&mut h, "ui.closeWindow", json!({"compose": compose, "discard": true}));

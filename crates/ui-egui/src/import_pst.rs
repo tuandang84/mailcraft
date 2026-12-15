@@ -369,7 +369,7 @@ impl ImportPst {
         ui.label(tl!("Into your to-do list on this computer. Nothing is sent to anybody."));
         ui.add_space(6.0);
         ui.label(RichText::new(tl!("Keep the notes and journal entries")).strong());
-        ui.label(tl!("On this computer. They have no views of their own yet."));
+        ui.label(tl!("Both are kept on this computer. Open Notes to read and edit your notes."));
         ui.add_space(6.0);
         ui.label(RichText::new(tl!("A report is written beside your mailbox.")).color(t.text_dim));
         let can = ready && !(matches!(self.look, Ok((true, _))) && self.password.is_empty());

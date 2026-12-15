@@ -105,15 +105,23 @@ fn search_box(app: &mut MailApp, ui: &mut Ui, rect: Rect) {
     icons::paint(ui.painter(), Rect::from_center_size(pos2(rect.min.x + 15.0, rect.center().y), vec2(16.0, 16.0)), "search", t.text_dim, t.accent);
     // People has a search of its own, which the box shows and types into there; everywhere else
     // the box is the mail's (#366).
-    let mail_search = app.session.view.module != Module::People;
+    let notes = app.session.view.module == Module::Notes;
+    let mail_search = !notes && app.session.view.module != Module::People;
     // When the other search came in front since the box was last drawn (Ctrl+1, Ctrl+3, a click),
     // with the keyboard in the box or not.
     let slot = id.with("mail_search");
-    let swapped = ui.data(|d| d.get_temp::<bool>(slot)).is_some_and(|was| was != mail_search);
-    ui.data_mut(|d| d.insert_temp(slot, mail_search));
+    let mode = (mail_search, notes);
+    let swapped = ui.data(|d| d.get_temp::<(bool, bool)>(slot)).is_some_and(|was| was != mode);
+    ui.data_mut(|d| d.insert_temp(slot, mode));
     // The engine's search is the truth; the box follows it when it changes elsewhere (a command),
     // and at once when the other one comes in front.
-    let truth = if mail_search { &app.session.view.search } else { &app.session.view.people_search };
+    let truth = if notes {
+        &app.session.view.note_search
+    } else if mail_search {
+        &app.session.view.search
+    } else {
+        &app.session.view.people_search
+    };
     let refill = (!focused || swapped) && app.search_text != *truth;
     if refill {
         app.search_text = truth.clone();
@@ -157,6 +165,7 @@ fn search_box(app: &mut MailApp, ui: &mut Ui, rect: Rect) {
     let hint = match app.session.view.module {
         Module::People if app.address_book_shown().is_some() => tl!("Search the address list"),
         Module::People => tl!("Search people"),
+        Module::Notes => tl!("Search notes"),
         // Calendar and Tasks have no search of their own yet: what is typed looks in the mail.
         Module::Calendar | Module::Tasks => tl!("Search mail"),
         Module::Mail => tl!("Search mail (try from:, has:attachment, is:unread)"),
@@ -183,6 +192,7 @@ fn search_box(app: &mut MailApp, ui: &mut Ui, rect: Rect) {
         ui.fonts_mut(|f| f.layout_job(crate::search_pills::layout(text.as_str(), &drawn, font.clone(), &t)))
     };
     let edit = egui::TextEdit::singleline(&mut app.search_text)
+        .char_limit(if notes { 256 } else { usize::MAX })
         .id(id)
         .frame(egui::Frame::NONE)
         .hint_text(hint)
@@ -215,7 +225,9 @@ fn search_box(app: &mut MailApp, ui: &mut Ui, rect: Rect) {
     }
     if resp.changed() {
         let text = app.search_text.clone();
-        if mail_search {
+        if notes {
+            let _ = app.execute("notes.search", json!({"query": text}));
+        } else if mail_search {
             let _ = app.execute("view.search", json!({"query": text}));
         } else {
             app.type_people_search(&text);
@@ -228,8 +240,12 @@ fn search_box(app: &mut MailApp, ui: &mut Ui, rect: Rect) {
     let pressed = focused && free && crate::keys::take_escape_in(ui.ctx(), ui.layer_id(), id);
     if pressed {
         app.search_text.clear();
-        let _ = app.execute("view.clearSearch", json!({}));
-        let _ = app.execute("people.search", json!({"query": ""}));
+        if notes {
+            let _ = app.execute("notes.search", json!({"query": ""}));
+        } else {
+            let _ = app.execute("view.clearSearch", json!({}));
+            let _ = app.execute("people.search", json!({"query": ""}));
+        }
         resp.surrender_focus();
     }
     // Not while Advanced Search is open under the box.
@@ -507,6 +523,10 @@ pub fn status_bar(app: &mut MailApp, ui: &mut Ui) {
                         Module::People => {
                             let shown = crate::people_view::shown_total(app, ui.ctx());
                             st(ui, &tln!(shown, "{n} contact", "{n} contacts"), t.text_dim);
+                        }
+                        Module::Notes => {
+                            let count = app.session.mailbox.notes.len();
+                            st(ui, &tln!(count, "{n} note", "{n} notes"), t.text_dim);
                         }
                         Module::Tasks => {
                             let shown = mailcraft_engine::cmd::tasks::shown_account(&app.session);

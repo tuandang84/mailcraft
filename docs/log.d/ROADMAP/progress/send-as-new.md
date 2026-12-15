@@ -1,0 +1,1 @@
+| 2026-12-09 | Send as New Mail opens an editable copy of one message with empty recipients, supported tables, inline pictures and attachments; table-cell text edits support Undo and draft save/reopen |

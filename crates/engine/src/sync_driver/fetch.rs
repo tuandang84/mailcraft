@@ -160,6 +160,7 @@ pub fn needs_whole(s: &Session, id: &str, params: &Value) -> Option<Id> {
             | "mail.replyAndDelete"
             | "mail.editDraft"
             | "mail.resend"
+            | "mail.sendAsNew"
             | "file.exportMessage"
             | "mail.saveAttachment"
             | "mail.saveAllAttachments"
@@ -182,7 +183,9 @@ pub fn needs_whole(s: &Session, id: &str, params: &Value) -> Option<Id> {
     // refused by the command, so nothing is fetched for it.
     use crate::p;
     let named = match id {
-        "mail.reply" | "mail.replyAll" | "mail.replyAndDelete" | "mail.editDraft" | "mail.resend" => p::message_strict(params).ok()?,
+        "mail.reply" | "mail.replyAll" | "mail.replyAndDelete" | "mail.editDraft" | "mail.resend" | "mail.sendAsNew" => {
+            p::message_strict(params).ok()?
+        }
         "mail.viewSource" | "mail.saveAllAttachments" | "compose.attachItem" => p::id_strict(params, "id").ok()?,
         _ => p::message_strict(params).ok()?,
     };

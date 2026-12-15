@@ -76,6 +76,7 @@ fn starting(s: &Session) -> Vec<(&'static str, Value)> {
         ("mail.replyAll", json!({"id": other})),
         ("mail.forward", json!({"id": other})),
         ("mail.forwardAsAttachment", json!({"id": other})),
+        ("mail.sendAsNew", json!({"id": other})),
         ("mail.editDraft", json!({"id": a_draft(s)})),
         ("people.email", json!({"id": a_contact(s)})),
     ]

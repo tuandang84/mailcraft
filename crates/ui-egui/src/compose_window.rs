@@ -39,7 +39,8 @@ pub(crate) const TABS: [&str; 4] = ["Message", "Insert", "Format Text", "Review"
 
 /// The commands that answer a message: the reading pane is theirs, and a window only from a
 /// message's own window or when File › Options says so; at the bound they stay in the pane.
-pub(crate) const ANSWERS: [&str; 5] = ["mail.reply", "mail.replyAll", "mail.replyAndDelete", "mail.forward", "mail.forwardAsAttachment"];
+pub(crate) const ANSWERS: [&str; 6] =
+    ["mail.reply", "mail.replyAll", "mail.replyAndDelete", "mail.forward", "mail.forwardAsAttachment", "mail.sendAsNew"];
 
 /// The commands the owner's File › Options switch sends to a window ("Open new messages, replies
 /// and forwards in a new window"): New Email and the answers. Each starts in the reading pane

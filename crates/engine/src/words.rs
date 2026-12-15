@@ -199,6 +199,8 @@ pub struct Doc {
     id: Id,
     fp: u64,
     words: Vec<(String, u8)>,
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    complete: bool,
 }
 
 impl Doc {
@@ -216,6 +218,7 @@ impl Doc {
     /// they are kept there.
     pub fn with_hidden(m: &Message, body: &str, hidden: &str, fp: u64) -> Doc {
         let mut seen: HashMap<String, u8> = HashMap::new();
+        let mut complete = true;
         words::texts_with(m, body, hidden, |field, text| {
             words::each(text, |w| {
                 let full = seen.len() >= MAX_DOC_WORDS;
@@ -224,7 +227,7 @@ impl Doc {
                     None if !full => {
                         seen.insert(w.to_string(), field);
                     }
-                    None => {}
+                    None => complete = false,
                 }
                 false
             });
@@ -232,7 +235,18 @@ impl Doc {
         });
         let mut words: Vec<(String, u8)> = seen.into_iter().collect();
         words.sort_unstable();
-        Doc { id: m.id, fp, words }
+        Doc { id: m.id, fp, words, complete }
+    }
+
+    /// Whether every different word fitted, for caches that must fall back to reading otherwise.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn complete(&self) -> bool {
+        self.complete
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn word_count(&self) -> usize {
+        self.words.len()
     }
 }
 

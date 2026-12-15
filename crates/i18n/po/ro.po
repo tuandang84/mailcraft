@@ -1022,7 +1022,7 @@ msgid "Actual Size"
 msgstr "Dimensiune reală"
 
 #. interface
-#: crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/forms/junk.rs
+#: crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/forms/junk.rs crates/ui-egui/src/notes_view.rs
 #, fuzzy
 msgid "Add"
 msgstr "Adăugare"
@@ -1870,7 +1870,7 @@ msgid "Application (client) ID"
 msgstr "ID aplicație (client)"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt crates/ui-egui/src/ribbon.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt crates/ui-egui/src/compose/table_cell.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Apply"
 msgstr "Aplicare"
@@ -2797,7 +2797,7 @@ msgid "Blocked Senders"
 msgstr "Expeditori blocați"
 
 #. interface, name
-#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/theme/accent.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/notes_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/theme/accent.rs
 #, fuzzy
 msgid "Blue"
 msgstr "Albastru"
@@ -2837,6 +2837,11 @@ msgstr "Aldin"
 #, fuzzy
 msgid "Bookmark"
 msgstr "Marcaj"
+
+#. interface
+#: crates/ui-egui/src/import_pst.rs
+msgid "Both are kept on this computer. Open Notes to read and edit your notes."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/ribbon.rs
@@ -3143,7 +3148,7 @@ msgid "Cancelled"
 msgstr "Anulat"
 
 #. interface, name
-#: crates/engine/src/session.rs crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/tasks_view.rs
+#: crates/engine/src/session.rs crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/notes_view.rs crates/ui-egui/src/tasks_view.rs
 #, fuzzy
 msgid "Categories"
 msgstr "Categorii"
@@ -3261,6 +3266,11 @@ msgstr "Modificări de categorii permise"
 msgid "Category Changes to Send"
 msgstr "Modificări de categorii de trimis"
 
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "Category name"
+msgstr ""
+
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MessageHeader.kt crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/compose.rs
 #, fuzzy
@@ -3290,6 +3300,12 @@ msgstr "Cc: {names}"
 #, fuzzy
 msgid "Celebrate"
 msgstr "Sărbătorește"
+
+#. interface
+#: crates/ui-egui/src/compose/table_cell.rs
+#, fuzzy
+msgid "Cell text"
+msgstr "Textul celulei"
 
 #. interface
 #: crates/ui-egui/src/forms.rs crates/ui-egui/src/security.rs
@@ -3761,7 +3777,7 @@ msgid "Clear flag"
 msgstr "Ștergere marcaj"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListBar.kt crates/ui-egui/src/mail_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListBar.kt crates/ui-egui/src/mail_view.rs crates/ui-egui/src/notes_view.rs
 #, fuzzy
 msgid "Clear search"
 msgstr "Ștergere căutare"
@@ -4816,7 +4832,7 @@ msgid "Delayed until {when}"
 msgstr "Întârziat până {when}"
 
 #. android, command label, interface, name, ribbon, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/agent_gate.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs crates/ui-egui/src/swipe.rs crates/ui-egui/src/tasks_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/notes.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/agent_gate.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs crates/ui-egui/src/swipe.rs crates/ui-egui/src/tasks_view.rs
 #, fuzzy
 msgid "Delete"
 msgstr "Ștergere"
@@ -4882,6 +4898,11 @@ msgstr "Ștergere invitații la întâlnire după răspuns"
 #, fuzzy
 msgid "Delete My Copy"
 msgstr "Ștergere copia mea"
+
+#. command label
+#: crates/engine/src/cmd/notes.rs
+msgid "Delete Note"
+msgstr ""
 
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/mail.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/ribbon.rs
@@ -5324,6 +5345,12 @@ msgstr "Gata: la zi"
 msgid "Done: {n} new"
 msgstr "Gata: {n} noi"
 
+#. interface
+#: crates/ui-egui/src/compose/editor.rs
+#, fuzzy
+msgid "Double-click a cell to edit its text"
+msgstr "Faceți dublu clic pe o celulă pentru a-i edita textul"
+
 #. android, ribbon location
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesBanner.kt crates/engine/src/cmd/send_receive.rs
 #, fuzzy
@@ -5642,6 +5669,11 @@ msgid "Edit Message"
 msgstr "Editare mesaj"
 
 #. command label
+#: crates/engine/src/cmd/notes.rs
+msgid "Edit Note"
+msgstr ""
+
+#. command label
 #: crates/engine/src/cmd/signature.rs
 #, fuzzy
 msgid "Edit Signature"
@@ -5652,6 +5684,12 @@ msgstr "Editare semnătură"
 #, fuzzy
 msgid "Edit Signature as Text"
 msgstr "Editare semnătură ca text"
+
+#. command label, interface
+#: crates/engine/src/cmd/format.rs crates/ui-egui/src/compose/table_cell.rs
+#, fuzzy
+msgid "Edit Table Cell"
+msgstr "Editați celula tabelului"
 
 #. command label
 #: crates/engine/src/cmd/tasks.rs
@@ -7243,7 +7281,7 @@ msgid "Gravatar is asked for the sender's picture and told a hash of their addre
 msgstr "Gravatar este întrebat de imaginea expeditorului și primește un hash al adresei lui; altfel, favicon.im și apoi Google sunt întrebate de pictograma site-ului său și primesc domeniul expeditorului. Astfel aceste servicii află ale cui imagini vă uitați. Doar pentru persoanele pe care le cunoașteți (contactele dvs. și cei cărora le-ați scris) și pentru e-mailurile ale căror imagini le descărcați, niciodată pentru E-mail nedorit, iar imaginea unui expeditor doar când serverul de e-mail confirmă că mesajul e de la el."
 
 #. interface
-#: crates/ui-egui/src/ribbon.rs
+#: crates/ui-egui/src/notes_view.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Green"
 msgstr "Verde"
@@ -7524,7 +7562,7 @@ msgid "Hold Unsent Mail"
 msgstr "Reținere e-mail netrimis"
 
 #. interface, ribbon location
-#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/calendar_extra.rs crates/engine/src/cmd/calendar_settings.rs crates/engine/src/cmd/calendar_subscribed.rs crates/engine/src/cmd/category.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/contacts_move.rs crates/engine/src/cmd/followup.rs crates/engine/src/cmd/gmail_move.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/people_merge.rs crates/engine/src/cmd/productivity.rs crates/engine/src/cmd/react.rs crates/engine/src/cmd/rules.rs crates/engine/src/cmd/snooze.rs crates/engine/src/cmd/tasks.rs crates/engine/src/cmd/view.rs crates/ui-egui/src/forms.rs
+#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/calendar_extra.rs crates/engine/src/cmd/calendar_settings.rs crates/engine/src/cmd/calendar_subscribed.rs crates/engine/src/cmd/category.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/contacts_move.rs crates/engine/src/cmd/followup.rs crates/engine/src/cmd/gmail_move.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/notes.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/people_merge.rs crates/engine/src/cmd/productivity.rs crates/engine/src/cmd/react.rs crates/engine/src/cmd/rules.rs crates/engine/src/cmd/snooze.rs crates/engine/src/cmd/tasks.rs crates/engine/src/cmd/view.rs crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "Home"
 msgstr "Pornire"
@@ -8448,8 +8486,8 @@ msgstr "Participare la întâlnirea online"
 msgid "Join {service} Meeting"
 msgstr "Participare la întâlnirea {service}"
 
-#. interface, ribbon location
-#: crates/engine/src/cmd/notes.rs crates/ui-egui/src/nav.rs
+#. ribbon location
+#: crates/engine/src/cmd/notes.rs
 #, fuzzy
 msgid "Journal"
 msgstr "Jurnal"
@@ -10789,7 +10827,7 @@ msgid "Never play"
 msgstr "Nu redați niciodată"
 
 #. interface, ribbon, ribbon location
-#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/folder.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/productivity.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/productivity.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs
+#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/folder.rs crates/engine/src/cmd/notes.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/productivity.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/productivity.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs
 #, fuzzy
 msgid "New"
 msgstr "Nou"
@@ -10853,6 +10891,13 @@ msgid ""
 msgstr ""
 "Întâlnire\n"
 "nouă"
+
+#. ribbon
+#: crates/ui-egui/src/ribbon.rs
+msgid ""
+"New\n"
+"Note"
+msgstr ""
 
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
@@ -10938,6 +10983,11 @@ msgstr "Cutie poștală nouă"
 #, fuzzy
 msgid "New Meeting"
 msgstr "Întâlnire nouă"
+
+#. command label, interface
+#: crates/engine/src/cmd/notes.rs crates/ui-egui/src/notes_view.rs
+msgid "New Note"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/productivity.rs
@@ -11407,6 +11457,11 @@ msgid "No mailbox or existing credentials were changed. Try again, or return to 
 msgstr "Nu s-a modificat nicio cutie poștală și nicio acreditare existentă. Încercați din nou sau reveniți la setările contului și alegeți altă metodă de conectare."
 
 #. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "No matching notes"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/reading/select.rs
 #, fuzzy
 msgid "No message is being read there"
@@ -11434,6 +11489,11 @@ msgstr "Niciun mesaj."
 #, fuzzy
 msgid "No new version is ready to install."
 msgstr "Nicio versiune nouă nu este gata de instalare."
+
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "No notes to display"
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PeopleScreen.kt
@@ -11866,8 +11926,13 @@ msgstr "Dezabonare nereușită."
 msgid "Not verified"
 msgstr "Neverificat"
 
-#. android, interface, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/notes.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/nav.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/tasks_view.rs
+#. interface
+#: crates/ui-egui/src/ribbon.rs
+msgid "Note"
+msgstr ""
+
+#. android, command label, interface, name, ribbon location
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/notes.rs crates/engine/src/cmd/view.rs crates/engine/src/session.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/notes_view.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/tasks_view.rs
 #, fuzzy
 msgid "Notes"
 msgstr "Note"
@@ -12213,12 +12278,6 @@ msgstr "Doar pe acest computer"
 #, fuzzy
 msgid "On this computer, for the mail of every account"
 msgstr "Pe acest computer, pentru e-mailurile tuturor conturilor"
-
-#. interface
-#: crates/ui-egui/src/import_pst.rs
-#, fuzzy
-msgid "On this computer. They have no views of their own yet."
-msgstr "Pe acest computer. Încă nu au vizualizări proprii."
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs crates/ui-egui/src/backstage.rs
@@ -13207,7 +13266,7 @@ msgid "Peach"
 msgstr "Piersică"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Shell.kt crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/nav.rs crates/ui-egui/src/ribbon.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Shell.kt crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Pending development"
 msgstr "În dezvoltare"
@@ -13386,7 +13445,7 @@ msgid "Pin to the top of the list"
 msgstr "Fixare în partea de sus a listei"
 
 #. interface
-#: crates/ui-egui/src/ribbon.rs
+#: crates/ui-egui/src/notes_view.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Pink"
 msgstr "Roz"
@@ -15389,6 +15448,11 @@ msgid "Search Folders show matching mail as it changes. Removing a search never 
 msgstr ""
 
 #. command label
+#: crates/engine/src/cmd/notes.rs
+msgid "Search Notes"
+msgstr ""
+
+#. command label
 #: crates/engine/src/cmd/people.rs
 #, fuzzy
 msgid "Search People"
@@ -15457,6 +15521,11 @@ msgstr "Căutare e-mail"
 #, fuzzy
 msgid "Search mail (try from:, has:attachment, is:unread)"
 msgstr "Căutare e-mail (încercați from:, has:attachment, is:unread)"
+
+#. interface
+#: crates/ui-egui/src/chrome.rs
+msgid "Search notes"
+msgstr ""
 
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PeopleScreen.kt crates/ui-egui/src/chrome.rs
@@ -15553,6 +15622,11 @@ msgid "Select Message"
 msgstr "Selectare mesaj"
 
 #. command label
+#: crates/engine/src/cmd/notes.rs
+msgid "Select Note"
+msgstr ""
+
+#. command label
 #: crates/engine/src/cmd/tasks.rs
 #, fuzzy
 msgid "Select Task"
@@ -15587,6 +15661,11 @@ msgstr "Selectați întâi un mesaj"
 #, fuzzy
 msgid "Select a message to read it."
 msgstr "Selectați un mesaj pentru a-l citi."
+
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "Select a note"
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PeopleScreen.kt
@@ -15751,6 +15830,12 @@ msgstr "Trimiteți un răspuns?"
 #, fuzzy
 msgid "Send and receive automatically"
 msgstr "Trimitere și primire automate"
+
+#. command label, interface
+#: crates/engine/src/cmd/compose.rs crates/ui-egui/src/mail_view.rs
+#, fuzzy
+msgid "Send as New Mail"
+msgstr "Trimiteți ca mesaj nou"
 
 #. interface
 #: crates/ui-egui/src/auto_replies.rs
@@ -20879,6 +20964,11 @@ msgstr[1] "Aceasta mută {n} programări, cea mai devreme cu oră la {when} și 
 msgstr[2] "Aceasta mută {n} de programări, cea mai devreme cu oră la {when} și celelalte la fel de mult, în {to}."
 
 #. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "This note is too long to edit. Showing a preview."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/calendar_view.rs
 #, fuzzy
 msgid "This paste needs an answer from the owner first, and this command never asks: nothing was pasted"
@@ -21650,6 +21740,11 @@ msgid "Untitled"
 msgstr "Fără titlu"
 
 #. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "Untitled note"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/backstage.rs
 #, fuzzy
 msgid "Up to 10 MB"
@@ -22281,6 +22376,11 @@ msgstr "Dacă are loc online decide organizatorul."
 msgid "Which keys your GnuPG trusts fully, last read: {when}. It is read again when MailCraft comes back to the front, and by Refresh."
 msgstr "Cheile în care GnuPG are încredere deplină, citite ultima dată: {when}. Se citesc din nou când MailCraft revine în față și la Reîmprospătare."
 
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "White"
+msgstr ""
+
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -22460,6 +22560,11 @@ msgstr "Scrie"
 msgid "Write a Note with the Response…"
 msgstr "Scrie o notă împreună cu răspunsul…"
 
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "Write a note…"
+msgstr ""
+
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -22508,7 +22613,7 @@ msgid "Yahoo Mail"
 msgstr "Yahoo Mail"
 
 #. interface
-#: crates/ui-egui/src/ribbon.rs
+#: crates/ui-egui/src/notes_view.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Yellow"
 msgstr "Galben"
@@ -24757,6 +24862,11 @@ msgstr "selectați întâi o conversație în vizualizarea pe conversații"
 msgid "select a message first"
 msgstr "selectați întâi un mesaj"
 
+#. what a command says
+#: crates/engine/src/cmd/notes.rs
+msgid "select a note first"
+msgstr ""
+
 #. what a command says, why a command can't run
 #: crates/engine/src/cmd/tasks.rs crates/engine/src/cmd/tasks/status.rs
 #, fuzzy
@@ -24921,6 +25031,24 @@ msgstr "aceasta nu este o imagine care poate fi afișată"
 #, fuzzy
 msgid "that is the account's own address: name the shared mailbox's"
 msgstr "aceasta este adresa proprie a contului: numiți-o pe cea a cutiei poștale partajate"
+
+#. what a command says
+#: crates/model/src/rich.rs
+#, fuzzy
+msgid "that is too much text for one message"
+msgstr "este prea mult text pentru un singur mesaj"
+
+#. what a command says
+#: crates/model/src/rich.rs
+#, fuzzy
+msgid "that is too much text for one table cell"
+msgstr "este prea mult text pentru o singură celulă de tabel"
+
+#. what a command says
+#: crates/model/src/rich.rs
+#, fuzzy
+msgid "that is too much text for this table"
+msgstr "este prea mult text pentru acest tabel"
 
 #. what a command says
 #: crates/engine/src/cmd/format.rs
@@ -25327,6 +25455,12 @@ msgstr "fișierul este gol"
 #, fuzzy
 msgid "the file is larger than a file of Public keys can be (1 MB)"
 msgstr "fișierul este mai mare decât poate fi un fișier de chei publice (1 MB)"
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "the files in this message are larger than 64 MB together, so they can't be copied into a new message"
+msgstr "fișierele din acest mesaj depășesc împreună 64 MB, deci nu pot fi copiate într-un mesaj nou"
 
 #. why a command can't run
 #: crates/engine/src/cmd/folder.rs
@@ -26019,6 +26153,12 @@ msgid "the signature was edited as text: its copy is what goes out"
 msgstr "semnătura a fost editată ca text: copia ei este cea care pleacă"
 
 #. what a command says
+#: crates/model/src/rich.rs
+#, fuzzy
+msgid "the table cell has changed or is no longer here"
+msgstr "celula tabelului s-a schimbat sau nu mai este aici"
+
+#. what a command says
 #: crates/engine/src/cmd/tasks.rs
 #, fuzzy
 msgid "the task is gone"
@@ -26402,6 +26542,12 @@ msgid "this message has no subject to look for"
 msgstr "acest mesaj nu are un subiect de căutat"
 
 #. what a command says
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "this message has too many attachments to copy into a new message"
+msgstr "acest mesaj are prea multe atașamente pentru a fi copiat într-un mesaj nou"
+
+#. what a command says
 #: crates/model/src/mailbox_snooze.rs
 #, fuzzy
 msgid "this message is in the Snoozed folder already"
@@ -26410,8 +26556,20 @@ msgstr "acest mesaj este deja în folderul Amânate"
 #. what a command says
 #: crates/engine/src/cmd/compose.rs
 #, fuzzy
+msgid "this message isn't downloaded yet: open it once you're online, then send it as new mail"
+msgstr "acest mesaj nu a fost încă descărcat: deschideți-l când sunteți online, apoi trimiteți-l ca mesaj nou"
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
 msgid "this message isn't downloaded: open it once you're online, then send it again"
 msgstr "acest mesaj nu este descărcat: deschideți-l când sunteți online, apoi trimiteți-l din nou"
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "this message isn't fully downloaded, so it can't be copied as new mail"
+msgstr "acest mesaj nu a fost descărcat complet, deci nu poate fi copiat ca mesaj nou"
 
 #. what a command says
 #: crates/engine/src/cmd/dav_sync.rs
@@ -28208,7 +28366,7 @@ msgstr[1] "{n} fără răspuns"
 msgstr[2] "{n} fără răspuns"
 
 #. interface
-#: crates/ui-egui/src/import_pst.rs
+#: crates/ui-egui/src/chrome.rs crates/ui-egui/src/import_pst.rs
 #, fuzzy
 msgid "{n} note"
 msgid_plural "{n} notes"
@@ -28843,6 +29001,10 @@ msgstr "−Bin"
 #, fuzzy
 msgid "−Lines"
 msgstr "−Linii"
+
+#, fuzzy
+#~ msgid "On this computer. They have no views of their own yet."
+#~ msgstr "Pe acest computer. Încă nu au vizualizări proprii."
 
 #, fuzzy
 #~ msgid ""

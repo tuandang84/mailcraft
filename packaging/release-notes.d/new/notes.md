@@ -1,0 +1,1 @@
+- Open Notes with Ctrl+5 to write, search, color and delete local or imported notes. The Journal placeholder is gone. Imported journal entries are preserved.

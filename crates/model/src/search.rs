@@ -888,6 +888,12 @@ impl Query {
         (0..self.terms.len()).any(|i| self.term_reads_body(i))
     }
 
+    /// Whether the metadata permits a match, before reading a deferred body. Body terms,
+    /// including excluded words, remain undecided; a false result needs no content read.
+    pub fn may_match_without_body(&self, m: &Message, offset: impl Fn(Timestamp) -> i32) -> bool {
+        self.matches_with(m, offset, |i| self.terms.get(i).filter(|_| self.term_reads_body(i)).map(|term| !term.negate))
+    }
+
     /// How many terms it has.
     pub fn len(&self) -> usize {
         self.terms.len()

@@ -1454,6 +1454,7 @@ fn clicks(app: &mut MailApp, ui: &Ui, resp: &egui::Response, row: &Row, m: &Mess
         mi(ui, app, "Reply and Delete", "mail.replyAndDelete", json!({}));
         mi(ui, app, "Forward", "mail.forward", json!({}));
         mi(ui, app, "Forward as Attachment", "mail.forwardAsAttachment", json!({}));
+        mi(ui, app, "Send as New Mail", "mail.sendAsNew", json!({}));
         ui.separator();
         mi(
             ui,

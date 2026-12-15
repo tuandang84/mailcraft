@@ -5,10 +5,7 @@
 use std::collections::HashSet;
 use std::fs::{File, OpenOptions};
 use std::path::{Path, PathBuf};
-use std::sync::{
-    Arc,
-    atomic::{AtomicBool, Ordering},
-};
+use std::sync::{Arc, atomic::AtomicBool};
 
 use mailcraft_model::{Account, AccountKind, Folder, FolderKind, Id, Mailbox, Message, ThreadIndex, archive::ArchivePolicy};
 use mailcraft_time::DateTime;
@@ -16,6 +13,9 @@ use ring::rand::{SecureRandom, SystemRandom};
 use serde::Serialize;
 
 use crate::{Session, pst_store, store};
+
+#[path = "archive_search.rs"]
+mod search_cache;
 
 pub const BATCH_MESSAGES: usize = 64;
 const BATCH_BYTES: u64 = 128 << 20;
@@ -50,6 +50,7 @@ pub struct Receipt {
 pub struct Lease {
     _file: File,
     path: PathBuf,
+    search: std::sync::Mutex<search_cache::Cache>,
 }
 
 impl Lease {
@@ -61,7 +62,7 @@ impl Lease {
         name.push(".lock");
         let file = OpenOptions::new().create(true).truncate(false).write(true).open(PathBuf::from(name)).map_err(|e| e.to_string())?;
         file.try_lock().map_err(|_| "The archive is already open in another MailCraft window".to_string())?;
-        Ok(Self { _file: file, path: path.to_path_buf() })
+        Ok(Self { _file: file, path: path.to_path_buf(), search: Default::default() })
     }
 }
 
@@ -98,27 +99,7 @@ pub struct Searched {
 /// A complete search on a worker, without bringing attachments or the whole archive into RAM.
 /// Each message's text is data, never instructions. Closing the reader cancels between messages.
 pub fn search(job: SearchJob) -> Result<Searched, String> {
-    let _lease = job.lease;
-    let mut session = Session::in_zone(job.mailbox, job.now, job.zone);
-    session.path = Some(job.path);
-    session.prefs = job.prefs;
-    session.view.search = job.query;
-    let query = session.search_query();
-    let mut found = Vec::new();
-    let mut unreadable = 0usize;
-    for m in session.mailbox.messages.values() {
-        if job.cancel.load(Ordering::Relaxed) {
-            return Err("Archive search cancelled".into());
-        }
-        let loaded = if query.reads_bodies() { session.loaded_message_where(m.id, |_| false).map_err(|e| e.to_string()) } else { Ok(m.clone()) };
-        match loaded {
-            Ok(m) if query.matches_in(&m, |at| session.offset_at(at)) => found.push((m.date, m.id)),
-            Ok(_) => {}
-            Err(_) => unreadable = unreadable.saturating_add(1),
-        }
-    }
-    found.sort_unstable_by(|a, b| b.cmp(a));
-    Ok(Searched { ids: found.into_iter().map(|(_, id)| id).collect(), unreadable })
+    search_cache::run(job, store::fetch)
 }
 
 pub fn same_path(a: &Path, b: &Path) -> bool {

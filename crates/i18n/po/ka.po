@@ -1018,7 +1018,7 @@ msgid "Actual Size"
 msgstr "რეალური ზომა"
 
 #. interface
-#: crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/forms/junk.rs
+#: crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/forms/junk.rs crates/ui-egui/src/notes_view.rs
 #, fuzzy
 msgid "Add"
 msgstr "დამატება"
@@ -1866,7 +1866,7 @@ msgid "Application (client) ID"
 msgstr "აპლიკაციის (კლიენტის) ID"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt crates/ui-egui/src/ribbon.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt crates/ui-egui/src/compose/table_cell.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Apply"
 msgstr "გამოყენება"
@@ -2783,7 +2783,7 @@ msgid "Blocked Senders"
 msgstr ""
 
 #. interface, name
-#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/theme/accent.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/notes_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/theme/accent.rs
 #, fuzzy
 msgid "Blue"
 msgstr "ლურჯი"
@@ -2823,6 +2823,11 @@ msgstr "მუქი"
 #, fuzzy
 msgid "Bookmark"
 msgstr "სანიშნე"
+
+#. interface
+#: crates/ui-egui/src/import_pst.rs
+msgid "Both are kept on this computer. Open Notes to read and edit your notes."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/ribbon.rs
@@ -3129,7 +3134,7 @@ msgid "Cancelled"
 msgstr "გაუქმებულია"
 
 #. interface, name
-#: crates/engine/src/session.rs crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/tasks_view.rs
+#: crates/engine/src/session.rs crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/notes_view.rs crates/ui-egui/src/tasks_view.rs
 #, fuzzy
 msgid "Categories"
 msgstr "კატეგორიები"
@@ -3247,6 +3252,11 @@ msgstr "კატეგორიების ცვლილებების �
 msgid "Category Changes to Send"
 msgstr "გასაგზავნი კატეგორიების ცვლილებები"
 
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "Category name"
+msgstr ""
+
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MessageHeader.kt crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/compose.rs
 #, fuzzy
@@ -3275,6 +3285,12 @@ msgstr "ასლი: {names}"
 #: crates/ui-egui/src/reading/react.rs
 msgid "Celebrate"
 msgstr ""
+
+#. interface
+#: crates/ui-egui/src/compose/table_cell.rs
+#, fuzzy
+msgid "Cell text"
+msgstr "უჯრის ტექსტი"
 
 #. interface
 #: crates/ui-egui/src/forms.rs crates/ui-egui/src/security.rs
@@ -3746,7 +3762,7 @@ msgid "Clear flag"
 msgstr "დროშის მოხსნა"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListBar.kt crates/ui-egui/src/mail_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListBar.kt crates/ui-egui/src/mail_view.rs crates/ui-egui/src/notes_view.rs
 #, fuzzy
 msgid "Clear search"
 msgstr "ძიების გასუფთავება"
@@ -4796,7 +4812,7 @@ msgid "Delayed until {when}"
 msgstr "დაყოვნებულია, გაიგზავნება {when}"
 
 #. android, command label, interface, name, ribbon, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/agent_gate.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs crates/ui-egui/src/swipe.rs crates/ui-egui/src/tasks_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/notes.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/agent_gate.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs crates/ui-egui/src/swipe.rs crates/ui-egui/src/tasks_view.rs
 #, fuzzy
 msgid "Delete"
 msgstr "წაშლა"
@@ -4862,6 +4878,11 @@ msgstr "შეხვედრის მოთხოვნების წაშ�
 #, fuzzy
 msgid "Delete My Copy"
 msgstr "ჩემი ასლის წაშლა"
+
+#. command label
+#: crates/engine/src/cmd/notes.rs
+msgid "Delete Note"
+msgstr ""
 
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/mail.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/ribbon.rs
@@ -5304,6 +5325,12 @@ msgstr "მზადაა: განახლებულია"
 msgid "Done: {n} new"
 msgstr "მზადაა: ახალი {n}"
 
+#. interface
+#: crates/ui-egui/src/compose/editor.rs
+#, fuzzy
+msgid "Double-click a cell to edit its text"
+msgstr "ტექსტის შესაცვლელად ორჯერ დააწკაპუნეთ უჯრაზე"
+
 #. android, ribbon location
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesBanner.kt crates/engine/src/cmd/send_receive.rs
 #, fuzzy
@@ -5621,6 +5648,11 @@ msgid "Edit Message"
 msgstr "წერილის რედაქტირება"
 
 #. command label
+#: crates/engine/src/cmd/notes.rs
+msgid "Edit Note"
+msgstr ""
+
+#. command label
 #: crates/engine/src/cmd/signature.rs
 #, fuzzy
 msgid "Edit Signature"
@@ -5631,6 +5663,12 @@ msgstr "ხელმოწერის რედაქტირება"
 #, fuzzy
 msgid "Edit Signature as Text"
 msgstr "ხელმოწერის რედაქტირება ტექსტად"
+
+#. command label, interface
+#: crates/engine/src/cmd/format.rs crates/ui-egui/src/compose/table_cell.rs
+#, fuzzy
+msgid "Edit Table Cell"
+msgstr "ცხრილის უჯრის რედაქტირება"
 
 #. command label
 #: crates/engine/src/cmd/tasks.rs
@@ -7207,7 +7245,7 @@ msgid "Gravatar is asked for the sender's picture and told a hash of their addre
 msgstr "Gravatar-ს ეკითხება გამგზავნის სურათს და ეუწყება მისი მისამართის ჰეში; თუ არა, favicon.im-ს, შემდეგ კი Google-ს ეკითხება მისი ვებსაიტის ხატულას და ეუწყება გამგზავნის დომენი. ეს იმ სერვისებს ატყობინებს, ვისი სურათების ნახვაც გსურთ. მხოლოდ თქვენთვის ნაცნობ ადამიანებზე (თქვენი კონტაქტები და ისინი, ვისაც მიგიწერიათ) და იმ ფოსტაზე, რომლის სურათებსაც ჩამოტვირთავთ, არასოდეს არასასურველ ფოსტაზე; გამგზავნის სურათი კი მხოლოდ მაშინ, როცა თქვენი საფოსტო სერვერი ადასტურებს, რომ წერილი მართლაც მისგანაა."
 
 #. interface
-#: crates/ui-egui/src/ribbon.rs
+#: crates/ui-egui/src/notes_view.rs crates/ui-egui/src/ribbon.rs
 msgid "Green"
 msgstr ""
 
@@ -7486,7 +7524,7 @@ msgid "Hold Unsent Mail"
 msgstr "გაუგზავნელი ფოსტის შეჩერება"
 
 #. interface, ribbon location
-#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/calendar_extra.rs crates/engine/src/cmd/calendar_settings.rs crates/engine/src/cmd/calendar_subscribed.rs crates/engine/src/cmd/category.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/contacts_move.rs crates/engine/src/cmd/followup.rs crates/engine/src/cmd/gmail_move.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/people_merge.rs crates/engine/src/cmd/productivity.rs crates/engine/src/cmd/react.rs crates/engine/src/cmd/rules.rs crates/engine/src/cmd/snooze.rs crates/engine/src/cmd/tasks.rs crates/engine/src/cmd/view.rs crates/ui-egui/src/forms.rs
+#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/calendar_extra.rs crates/engine/src/cmd/calendar_settings.rs crates/engine/src/cmd/calendar_subscribed.rs crates/engine/src/cmd/category.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/contacts_move.rs crates/engine/src/cmd/followup.rs crates/engine/src/cmd/gmail_move.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/notes.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/people_merge.rs crates/engine/src/cmd/productivity.rs crates/engine/src/cmd/react.rs crates/engine/src/cmd/rules.rs crates/engine/src/cmd/snooze.rs crates/engine/src/cmd/tasks.rs crates/engine/src/cmd/view.rs crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "Home"
 msgstr "მთავარი"
@@ -8407,8 +8445,8 @@ msgstr "ონლაინ შეხვედრაზე შეერთებ�
 msgid "Join {service} Meeting"
 msgstr "{service} შეხვედრაზე შეერთება"
 
-#. interface, ribbon location
-#: crates/engine/src/cmd/notes.rs crates/ui-egui/src/nav.rs
+#. ribbon location
+#: crates/engine/src/cmd/notes.rs
 #, fuzzy
 msgid "Journal"
 msgstr "ჟურნალი"
@@ -10727,7 +10765,7 @@ msgid "Never play"
 msgstr "არასოდეს გაშვება"
 
 #. interface, ribbon, ribbon location
-#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/folder.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/productivity.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/productivity.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs
+#: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/compose.rs crates/engine/src/cmd/folder.rs crates/engine/src/cmd/notes.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/productivity.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/productivity.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs
 #, fuzzy
 msgid "New"
 msgstr "ახალი"
@@ -10791,6 +10829,13 @@ msgid ""
 msgstr ""
 "ახალი\n"
 "შეხვედრა"
+
+#. ribbon
+#: crates/ui-egui/src/ribbon.rs
+msgid ""
+"New\n"
+"Note"
+msgstr ""
 
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
@@ -10875,6 +10920,11 @@ msgstr "ახალი საფოსტო ყუთი"
 #, fuzzy
 msgid "New Meeting"
 msgstr "ახალი შეხვედრა"
+
+#. command label, interface
+#: crates/engine/src/cmd/notes.rs crates/ui-egui/src/notes_view.rs
+msgid "New Note"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/productivity.rs
@@ -11342,6 +11392,11 @@ msgid "No mailbox or existing credentials were changed. Try again, or return to 
 msgstr "საფოსტო ყუთი და არსებული ავტორიზაციის მონაცემები არ შეცვლილა. კიდევ სცადეთ ან დაბრუნდით ანგარიშის პარამეტრებში და შესვლის სხვა ხერხი აირჩიეთ."
 
 #. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "No matching notes"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/reading/select.rs
 #, fuzzy
 msgid "No message is being read there"
@@ -11369,6 +11424,11 @@ msgstr "წერილები არ არის."
 #, fuzzy
 msgid "No new version is ready to install."
 msgstr "ინსტალაციისთვის მზად ახალი ვერსია არ არის."
+
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "No notes to display"
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PeopleScreen.kt
@@ -11798,8 +11858,13 @@ msgstr "გამოწერა არ გაუქმდა."
 msgid "Not verified"
 msgstr "არ არის დადასტურებული"
 
-#. android, interface, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/notes.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/nav.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/tasks_view.rs
+#. interface
+#: crates/ui-egui/src/ribbon.rs
+msgid "Note"
+msgstr ""
+
+#. android, command label, interface, name, ribbon location
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/notes.rs crates/engine/src/cmd/view.rs crates/engine/src/session.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/notes_view.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/tasks_view.rs
 #, fuzzy
 msgid "Notes"
 msgstr "შენიშვნები"
@@ -12145,12 +12210,6 @@ msgstr "მხოლოდ ამ კომპიუტერზე"
 #, fuzzy
 msgid "On this computer, for the mail of every account"
 msgstr "ამ კომპიუტერზე, ყველა ანგარიშის ფოსტისთვის"
-
-#. interface
-#: crates/ui-egui/src/import_pst.rs
-#, fuzzy
-msgid "On this computer. They have no views of their own yet."
-msgstr "ამ კომპიუტერზე. მათ საკუთარი ხედები ჯერ არ აქვთ."
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs crates/ui-egui/src/backstage.rs
@@ -13134,7 +13193,7 @@ msgid "Peach"
 msgstr ""
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Shell.kt crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/nav.rs crates/ui-egui/src/ribbon.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Shell.kt crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Pending development"
 msgstr "დამუშავების მოლოდინში"
@@ -13313,7 +13372,7 @@ msgid "Pin to the top of the list"
 msgstr "სიის თავში ჩამაგრება"
 
 #. interface
-#: crates/ui-egui/src/ribbon.rs
+#: crates/ui-egui/src/notes_view.rs crates/ui-egui/src/ribbon.rs
 msgid "Pink"
 msgstr ""
 
@@ -15291,6 +15350,11 @@ msgid "Search Folders show matching mail as it changes. Removing a search never 
 msgstr ""
 
 #. command label
+#: crates/engine/src/cmd/notes.rs
+msgid "Search Notes"
+msgstr ""
+
+#. command label
 #: crates/engine/src/cmd/people.rs
 #, fuzzy
 msgid "Search People"
@@ -15359,6 +15423,11 @@ msgstr "ფოსტაში ძიება"
 #, fuzzy
 msgid "Search mail (try from:, has:attachment, is:unread)"
 msgstr "ფოსტაში ძიება (სცადეთ from:, has:attachment, is:unread)"
+
+#. interface
+#: crates/ui-egui/src/chrome.rs
+msgid "Search notes"
+msgstr ""
 
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PeopleScreen.kt crates/ui-egui/src/chrome.rs
@@ -15455,6 +15524,11 @@ msgid "Select Message"
 msgstr "წერილის მონიშვნა"
 
 #. command label
+#: crates/engine/src/cmd/notes.rs
+msgid "Select Note"
+msgstr ""
+
+#. command label
 #: crates/engine/src/cmd/tasks.rs
 #, fuzzy
 msgid "Select Task"
@@ -15489,6 +15563,11 @@ msgstr "ჯერ მონიშნეთ წერილი"
 #, fuzzy
 msgid "Select a message to read it."
 msgstr "მონიშნეთ წერილი მის წასაკითხად."
+
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "Select a note"
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PeopleScreen.kt
@@ -15653,6 +15732,12 @@ msgstr "გაიგზავნოს პასუხი?"
 #, fuzzy
 msgid "Send and receive automatically"
 msgstr "ავტომატური გაგზავნა და მიღება"
+
+#. command label, interface
+#: crates/engine/src/cmd/compose.rs crates/ui-egui/src/mail_view.rs
+#, fuzzy
+msgid "Send as New Mail"
+msgstr "ახალ წერილად გაგზავნა"
 
 #. interface
 #: crates/ui-egui/src/auto_replies.rs
@@ -20734,6 +20819,11 @@ msgstr[0] "ეს ჩანაწერებს ({n}) გადაიტან�
 msgstr[1] "ეს ჩანაწერებს ({n}) გადაიტანს, ყველაზე ადრეულს დროით: {when}, დანარჩენებს იმდენივეთი, {to}."
 
 #. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "This note is too long to edit. Showing a preview."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/calendar_view.rs
 #, fuzzy
 msgid "This paste needs an answer from the owner first, and this command never asks: nothing was pasted"
@@ -21499,6 +21589,11 @@ msgid "Untitled"
 msgstr "უსათაურო"
 
 #. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "Untitled note"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/backstage.rs
 #, fuzzy
 msgid "Up to 10 MB"
@@ -22129,6 +22224,11 @@ msgstr "ონლაინ ჩატარდება თუ არა, ამ�
 msgid "Which keys your GnuPG trusts fully, last read: {when}. It is read again when MailCraft comes back to the front, and by Refresh."
 msgstr "რომელ გასაღებებს ენდობა თქვენი GnuPG სრულად; ბოლოს წაკითხულია: {when}. ხელახლა იკითხება, როცა MailCraft წინა პლანზე დაბრუნდება, და „განახლებით“."
 
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "White"
+msgstr ""
+
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -22307,6 +22407,11 @@ msgstr "მიწერა"
 msgid "Write a Note with the Response…"
 msgstr ""
 
+#. interface
+#: crates/ui-egui/src/notes_view.rs
+msgid "Write a note…"
+msgstr ""
+
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -22355,7 +22460,7 @@ msgid "Yahoo Mail"
 msgstr "Yahoo Mail"
 
 #. interface
-#: crates/ui-egui/src/ribbon.rs
+#: crates/ui-egui/src/notes_view.rs crates/ui-egui/src/ribbon.rs
 msgid "Yellow"
 msgstr ""
 
@@ -24594,6 +24699,11 @@ msgstr "ჯერ მონიშნეთ მიმოწერა მიმო
 msgid "select a message first"
 msgstr "ჯერ მონიშნეთ წერილი"
 
+#. what a command says
+#: crates/engine/src/cmd/notes.rs
+msgid "select a note first"
+msgstr ""
+
 #. what a command says, why a command can't run
 #: crates/engine/src/cmd/tasks.rs crates/engine/src/cmd/tasks/status.rs
 #, fuzzy
@@ -24758,6 +24868,24 @@ msgstr "ეს არ არის სურათი, რომლის ჩვ
 #, fuzzy
 msgid "that is the account's own address: name the shared mailbox's"
 msgstr "ეს ანგარიშის საკუთარი მისამართია: მიუთითეთ საერთო საფოსტო ყუთისა"
+
+#. what a command says
+#: crates/model/src/rich.rs
+#, fuzzy
+msgid "that is too much text for one message"
+msgstr "ერთი წერილისთვის ტექსტი მეტისმეტად დიდია"
+
+#. what a command says
+#: crates/model/src/rich.rs
+#, fuzzy
+msgid "that is too much text for one table cell"
+msgstr "ცხრილის ერთი უჯრისთვის ტექსტი მეტისმეტად დიდია"
+
+#. what a command says
+#: crates/model/src/rich.rs
+#, fuzzy
+msgid "that is too much text for this table"
+msgstr "ამ ცხრილისთვის ტექსტი მეტისმეტად დიდია"
 
 #. what a command says
 #: crates/engine/src/cmd/format.rs
@@ -25163,6 +25291,12 @@ msgstr "ფაილი ცარიელია"
 #, fuzzy
 msgid "the file is larger than a file of Public keys can be (1 MB)"
 msgstr "ფაილი იმაზე დიდია, რისი ზომაც საჯარო გასაღებების ფაილს შეიძლება ჰქონდეს (1 მბ)"
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "the files in this message are larger than 64 MB together, so they can't be copied into a new message"
+msgstr "ამ წერილის ფაილების საერთო ზომა 64 მბ-ს აღემატება, ამიტომ ახალ წერილში მათი კოპირება შეუძლებელია"
 
 #. why a command can't run
 #: crates/engine/src/cmd/folder.rs
@@ -25854,6 +25988,12 @@ msgid "the signature was edited as text: its copy is what goes out"
 msgstr "ხელმოწერა ტექსტად დარედაქტირდა: იგზავნება მისი ასლი"
 
 #. what a command says
+#: crates/model/src/rich.rs
+#, fuzzy
+msgid "the table cell has changed or is no longer here"
+msgstr "ცხრილის უჯრა შეიცვალა ან აქ აღარ არის"
+
+#. what a command says
 #: crates/engine/src/cmd/tasks.rs
 #, fuzzy
 msgid "the task is gone"
@@ -26234,6 +26374,12 @@ msgid "this message has no subject to look for"
 msgstr "ამ წერილს საძიებელი თემა არ აქვს"
 
 #. what a command says
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "this message has too many attachments to copy into a new message"
+msgstr "ამ წერილს ახალ წერილში კოპირებისთვის მეტისმეტად ბევრი დანართი აქვს"
+
+#. what a command says
 #: crates/model/src/mailbox_snooze.rs
 #, fuzzy
 msgid "this message is in the Snoozed folder already"
@@ -26242,8 +26388,20 @@ msgstr "ეს წერილი უკვე გადადებულებ
 #. what a command says
 #: crates/engine/src/cmd/compose.rs
 #, fuzzy
+msgid "this message isn't downloaded yet: open it once you're online, then send it as new mail"
+msgstr "ეს წერილი ჯერ არ ჩამოტვირთულა: გახსენით ინტერნეტთან დაკავშირების შემდეგ და შემდეგ ახალ წერილად გაგზავნეთ"
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
 msgid "this message isn't downloaded: open it once you're online, then send it again"
 msgstr "ეს წერილი არ ჩამოტვირთულა: გახსენით, როცა ონლაინ იქნებით, შემდეგ ხელახლა გაგზავნეთ"
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "this message isn't fully downloaded, so it can't be copied as new mail"
+msgstr "ეს წერილი სრულად არ ჩამოტვირთულა, ამიტომ ახალ წერილად მისი კოპირება შეუძლებელია"
 
 #. what a command says
 #: crates/engine/src/cmd/dav_sync.rs
@@ -27941,7 +28099,7 @@ msgstr[0] "არ უპასუხა: {n}"
 msgstr[1] "არ უპასუხა: {n}"
 
 #. interface
-#: crates/ui-egui/src/import_pst.rs
+#: crates/ui-egui/src/chrome.rs crates/ui-egui/src/import_pst.rs
 #, fuzzy
 msgid "{n} note"
 msgid_plural "{n} notes"
@@ -28534,6 +28692,10 @@ msgstr ""
 #: crates/ui-egui/src/credits.rs
 msgid "−Lines"
 msgstr ""
+
+#, fuzzy
+#~ msgid "On this computer. They have no views of their own yet."
+#~ msgstr "ამ კომპიუტერზე. მათ საკუთარი ხედები ჯერ არ აქვთ."
 
 #, fuzzy
 #~ msgid ""

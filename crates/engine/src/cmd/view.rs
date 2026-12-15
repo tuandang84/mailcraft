@@ -26,6 +26,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("view.calendar", "Calendar", "Navigation", calendar).reads().key("Mod+2"),
         CommandSpec::new("view.people", "People", "Navigation", people).reads().key("Mod+3"),
         CommandSpec::new("view.tasks", "Tasks", "Navigation", tasks).reads().key("Mod+4"),
+        CommandSpec::new("view.notes", "Notes", "Navigation", |s, _| module(s, Module::Notes)).reads().key("Mod+5"),
         CommandSpec::new("view.readingPane", "Reading Pane", "View › Layout", reading_pane).reads().params(r#"{"value": "right"|"bottom"|"off"}"#),
         CommandSpec::new("view.gmailCategories", "Gmail Categories", "View › Layout", gmail_categories)
             .reads()
@@ -50,7 +51,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("view.search", "Search", "Search", search)
             .reads()
             .key("Mod+E / F3")
-            .params(r#"{"query": string, "scope"?: "folder"|"subfolders"|"mailbox"|"everywhere"}"#),
+            .params(r#"{"query": string, "scope"?: "folder"|"subfolders"|"mailbox"|"everywhere", "defer"?: bool} — `defer`: update the query without scanning or counting results; a host's background search answers them"#),
         CommandSpec::new("view.clearSearch", "Close Search", "Search", clear_search).reads(),
         CommandSpec::new("view.searchSuggestions", "Search Suggestions", "Search", search_suggestions_command).reads().params(
             r#"{"query": string, "cursor"?: number (characters; default: the end)} — answers what the search box offers for the word the cursor is at the end of: keywords, categories, what is: and has: take, and after from:, to: and cc: people from the contacts and the mail on this computer. Each with "name" (what the list shows), "text" (what goes in place of characters "start" to "end"), and "email" (a person's address) or "color" (a category)"#,
@@ -202,6 +203,11 @@ fn filter(s: &mut Session, v: &Value) -> CmdResult {
 }
 
 fn search(s: &mut Session, v: &Value) -> CmdResult {
+    let defer = match v.get("defer") {
+        None => false,
+        Some(Value::Bool(value)) => *value,
+        Some(_) => return Err(bad("`defer` is true or false")),
+    };
     let query: String = p::req_str(v, "query")?.chars().filter(|c| !c.is_control()).take(2000).collect();
     if let Some(scope) = p::str(v, "scope") {
         s.view.scope = parse_enum::<Scope>(scope).ok_or_else(|| bad("`scope` is folder, subfolders, mailbox or everywhere"))?;
@@ -212,6 +218,9 @@ fn search(s: &mut Session, v: &Value) -> CmdResult {
     }
     s.view.search = query;
     s.view.module = Module::Mail;
+    if defer {
+        return Ok(json!({"query": s.view.search, "scope": s.view.scope, "pending": "search"}));
+    }
     Ok(json!({"query": s.view.search, "scope": s.view.scope, "found": crate::list::listed(&s.rows())}))
 }
 

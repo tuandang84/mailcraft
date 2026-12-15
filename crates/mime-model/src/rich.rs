@@ -165,7 +165,7 @@ fn paragraph(out: &mut String, p: &Paragraph, pictures: &dyn Fn(u32) -> Option<I
 }
 
 /// Write the table using fixed markup and the same escaped text runs as the rest of the body.
-fn write_table(out: &mut String, table: &PastedTable) {
+fn write_table(out: &mut String, table: &PastedTable, pictures: &dyn Fn(u32) -> Option<Img>) {
     // The fixed grid makes cell boundaries visible in the editor and in the mail it sends.
     out.push_str("<table data-mailcraft-grid=\"1\" border=\"1\" cellpadding=\"4\" cellspacing=\"0\" style=\"border-collapse:collapse\">");
     for row in table.rows() {
@@ -194,8 +194,13 @@ fn write_table(out: &mut String, table: &PastedTable) {
                 if i > 0 {
                     out.push_str("<br>");
                 }
-                let text = Paragraph::new(line.iter().map(|run| Run::new(&run.text, run.style.clone())).collect(), ListKind::None);
-                runs(out, &text, &|_| None);
+                let text = Paragraph::new(
+                    line.iter()
+                        .map(|run| run.picture.map_or_else(|| Run::new(&run.text, run.style.clone()), |id| Run::picture(id, run.style.clone())))
+                        .collect(),
+                    ListKind::None,
+                );
+                runs(out, &text, pictures);
             }
             out.push_str(&format!("</{tag}>"));
         }
@@ -290,7 +295,7 @@ fn runs(out: &mut String, p: &Paragraph, pictures: &dyn Fn(u32) -> Option<Img>) 
     for run in &p.runs {
         let style = run.style.clone().clean();
         if let Some(table) = &run.table {
-            write_table(out, table);
+            write_table(out, table, pictures);
             index += 1;
             after_space = true;
             continue;
@@ -360,12 +365,12 @@ fn runs(out: &mut String, p: &Paragraph, pictures: &dyn Fn(u32) -> Option<Img>) 
 /// [`to_html`] writes them (`<div><br></div>`): a reader shows nothing there, but the owner put
 /// them there.
 pub fn from_html(html: &str) -> RichText {
-    read(html, false, false)
+    read(html, false, false, None)
 }
 
 /// Paste into a message body, keeping the cells of a table as an editor object.
 pub fn from_html_for_compose(html: &str) -> RichText {
-    read(html, false, true)
+    read(html, false, true, None)
 }
 
 /// An `<img src="cid:…">` of an HTML draft this program wrote.
@@ -387,7 +392,13 @@ pub struct ImgRef {
 /// `ms-settings:` they wrote comes back); [`from_html`] holds to what a reader follows. Never for
 /// received mail.
 pub fn from_html_with_pictures(html: &str, claim: &mut dyn FnMut(&ImgRef) -> Option<u32>) -> RichText {
-    read(&mark_pictures(html, claim), true, true)
+    read(&mark_pictures(html, claim), true, true, Some(safe_link))
+}
+
+/// [`from_html_with_pictures`] for received content copied into a new message. Tables are kept as
+/// editable grids just as a pasted table is; links still use the reader's safe-link rules.
+pub fn from_html_with_pictures_for_compose(html: &str, claim: &mut dyn FnMut(&ImgRef) -> Option<u32>) -> RichText {
+    read(&mark_pictures(html, claim), true, true, None)
 }
 
 /// `html` with each picture `claim` takes written as `OBJECT id OBJECT` in its place, and no
@@ -502,9 +513,9 @@ fn img_ref(attrs: &str) -> Option<ImgRef> {
     Some(img)
 }
 
-fn read(html: &str, pictures: bool, tables: bool) -> RichText {
+fn read(html: &str, pictures: bool, tables: bool, own_link: Option<fn(&str) -> Option<String>>) -> RichText {
     // The look and the text only: pictures written into the HTML are not decoded for this.
-    let blocks = if tables { mailcraft_html::parse_text_with_tables(html, pictures.then_some(safe_link)) } else { mailcraft_html::parse_text(html) };
+    let blocks = if tables { mailcraft_html::parse_text_with_tables(html, own_link) } else { mailcraft_html::parse_text(html) };
     let read = html.len().min(mailcraft_html::MAX_INPUT_WITH_PICTURES);
     let copies = read.saturating_mul(COPY_ALLOWANCE).saturating_add(COPY_FLOOR);
     let mut reader = Reader { out: Vec::new(), pictures, copies, tables };
@@ -624,11 +635,14 @@ impl Reader {
                 reader.blocks(&cell.blocks);
                 copies = reader.copies;
                 spans += reader.out.iter().map(|p| p.runs.len()).sum::<usize>();
-                if spans > MAX_PASTED_SPANS || reader.out.iter().flat_map(|p| &p.runs).any(|run| run.picture.is_some()) {
+                if spans > MAX_PASTED_SPANS {
                     return None;
                 }
-                let lines =
-                    reader.out.into_iter().map(|p| p.runs.into_iter().map(|run| CellText { text: run.text, style: run.style }).collect()).collect();
+                let lines = reader
+                    .out
+                    .into_iter()
+                    .map(|p| p.runs.into_iter().map(|run| CellText { text: run.text, style: run.style, picture: run.picture }).collect())
+                    .collect();
                 let alignment = match cell.blocks.first().map(|block| block.align) {
                     Some(mailcraft_html::Align::Center) => CellAlignment::Center,
                     Some(mailcraft_html::Align::Right) => CellAlignment::Right,

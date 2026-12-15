@@ -265,6 +265,9 @@ pub(crate) struct Layout {
     /// except when it is made anew (the theme's text settings changed, or it was full): then the
     /// glyphs the galleys point at are gone, and everything is laid out again.
     atlas: f32,
+    /// egui applies a theme's font settings at the beginning of the next frame, after the
+    /// layout's colour key changed. The replacement atlas may already be fuller than the old one.
+    text_options: Option<egui::epaint::text::TextOptions>,
     /// How many paragraphs were laid out so far, for tests.
     laid: usize,
     /// How many times egui laid out a paragraph's text so far, for tests.
@@ -275,12 +278,13 @@ impl Layout {
     /// Bring the layout up to `doc`: the paragraphs that changed (and only those) are laid out
     /// again. Whether anything did.
     fn sync(&mut self, ctx: &egui::Context, paragraphs: &[Paragraph], pictures: &[Picture], key: LayoutKey, t: &Tokens, width: f32) -> bool {
-        let atlas = ctx.fonts(|f| f.font_atlas_fill_ratio());
-        if self.key != Some(key) || atlas < self.atlas {
+        let (atlas, text_options) = ctx.fonts(|f| (f.font_atlas_fill_ratio(), *f.options()));
+        if self.key != Some(key) || atlas < self.atlas || self.text_options != Some(text_options) {
             self.paras.clear();
             self.key = Some(key);
         }
         self.atlas = atlas;
+        self.text_options = Some(text_options);
         let numbers = numbers(paragraphs);
         let same = |new: usize, old: usize| matches!((paragraphs.get(new), numbers.get(new), self.paras.get(old)), (Some(p), Some(n), Some(o)) if o.number == *n && o.source == *p);
         let (n_new, n_old) = (paragraphs.len(), self.paras.len());
@@ -338,7 +342,8 @@ impl Layout {
                 let glued = last.is_some_and(|c| !c.is_whitespace() || c == '\u{A0}');
                 sized.push((r, local, Some(id), size, glued));
             } else if let Some(source) = &run.table {
-                let grid = if plain { table::TableLayout::plain(ctx, source, t, room) } else { table::TableLayout::new(ctx, source, t, room) };
+                let grid =
+                    if plain { table::TableLayout::plain(ctx, source, t, room) } else { table::TableLayout::new(ctx, source, t, room, pictures) };
                 sized.push((r, local, None, grid.size, true));
                 tables.insert(r, grid);
             }
@@ -492,6 +497,14 @@ impl Layout {
         p.tables.iter().find(|b| b.rect.contains(local)).map(|b| p.start + b.local)
     }
 
+    fn table_cell_hit(&self, at: Vec2) -> Option<(usize, usize, usize)> {
+        let p = self.para_at_y(at.y)?;
+        let local = pos2(at.x - p.indent(), at.y - p.top);
+        let table = p.tables.iter().find(|b| b.rect.contains(local))?;
+        let (row, cell) = table.grid.cell_at((local - table.rect.min).to_pos2())?;
+        Some((p.start + table.local, row, cell))
+    }
+
     /// The picture that is the selection, alone: its id and where it is in the body.
     fn selected_picture(&self, sel: Selection) -> Option<(u32, Rect)> {
         if sel.end() != sel.start() + 1 {
@@ -619,6 +632,27 @@ fn size_of(ctx: &egui::Context, p: &Picture, room: f32) -> Vec2 {
     let [w, h] = own_size(ctx, p);
     let width = p.width.map_or(w, f32::from).min(room).max(8.0);
     vec2(width, (width * h / w).clamp(4.0, 2000.0))
+}
+
+fn paint_picture(painter: &egui::Painter, pictures: &[Picture], id: u32, rect: Rect, t: &Tokens) {
+    let ctx = painter.ctx();
+    let picture = pictures.iter().find(|x| x.id == id);
+    let cache = crate::reading::images::Pictures::of(ctx);
+    let texture = picture.and_then(|x| cache.lock().ok().map(|mut c| c.texture(ctx, &x.data, rect.size())));
+    match texture {
+        Some(crate::reading::images::Picture::Ready(tex)) => {
+            painter.image(tex.id(), rect, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), egui::Color32::WHITE);
+        }
+        Some(crate::reading::images::Picture::Pending) => {
+            painter.rect_filled(rect, 2.0, t.panel);
+            ctx.request_repaint();
+        }
+        _ => {
+            painter.rect_stroke(rect, 2.0, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
+            let alt = picture.map(|x| x.alt.as_str()).unwrap_or_default();
+            painter.with_clip_rect(rect).text(rect.left_top() + vec2(4.0, 4.0), Align2::LEFT_TOP, alt, regular(11.0), t.text_dim);
+        }
+    }
 }
 
 /// A picture's own size in pixels, or a stand-in when it can't be read; never zero.
@@ -895,6 +929,18 @@ pub(crate) fn show_doc(app: &mut MailApp, ui: &mut Ui, which: Which, min_height:
             st.column = None;
             own(app, which, &mut st, Some(command));
         }
+        if pressed
+            && unit == Unit::Word
+            && which == Which::Message
+            && !plain
+            && app.dialog.is_none()
+            && let Some((at, row, cell)) = layout.table_cell_hit(pointer - origin)
+            && let Some(edit) = super::table_cell::Edit::open(app, at, row, cell)
+        {
+            let compose = edit.compose;
+            app.dialog = Some(crate::dialogs::Dialog::TableCell(Box::new(edit)));
+            app.windows.claim_dialog(compose);
+        }
         // Format Painter: the look it copied goes on what the pointer has just selected.
         if (resp.drag_stopped() || resp.clicked()) && body(app, which).is_some_and(|(b, _)| b.painter().is_some() && !b.selection().is_empty()) {
             let _ = app.run("edit.formatPainter", json!({"apply": true}));
@@ -926,6 +972,8 @@ pub(crate) fn show_doc(app: &mut MailApp, ui: &mut Ui, which: Which, min_height:
         ctx.set_cursor_icon(egui::CursorIcon::Text);
         if let Some(url) = ui.input(|i| i.pointer.hover_pos()).and_then(|p| layout.link_at(p - origin)) {
             resp.clone().on_hover_text(url);
+        } else if !plain && ui.input(|i| i.pointer.hover_pos()).and_then(|p| layout.table_cell_hit(p - origin)).is_some() {
+            resp.clone().on_hover_text(tl!("Double-click a cell to edit its text"));
         }
     }
     // A right click: the caret goes where it is, unless that is on the selection; then the text's
@@ -1145,31 +1193,19 @@ pub(crate) fn show_doc(app: &mut MailApp, ui: &mut Ui, which: Which, min_height:
         }
         for table in &p.tables {
             let rect = table.rect.translate(at.to_vec2());
-            table.grid.paint(painter, rect.min, &t);
+            table.grid.paint(painter, rect.min, &t, &shown);
             let index = p.start + table.local;
+            for (row, cell, cell_rect) in table.grid.cell_rects() {
+                let hit = ((index as u64) << 16) | ((row as u64) << 8) | cell as u64;
+                app.hit.add("composeTableCell", hit, cell_rect.translate(rect.min.to_vec2()));
+            }
             if sel.start() <= index && sel.end() > index {
                 painter.rect_stroke(rect, 0.0, Stroke::new(2.0, fill), egui::StrokeKind::Inside);
             }
         }
         for b in &p.pictures {
             let r = b.rect.translate(at.to_vec2());
-            let picture = shown.iter().find(|x| x.id == b.id);
-            let cache = crate::reading::images::Pictures::of(&ctx);
-            let texture = picture.and_then(|x| cache.lock().ok().map(|mut c| c.texture(&ctx, &x.data, r.size())));
-            match texture {
-                Some(crate::reading::images::Picture::Ready(tex)) => {
-                    painter.image(tex.id(), r, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), egui::Color32::WHITE);
-                }
-                Some(crate::reading::images::Picture::Pending) => {
-                    painter.rect_filled(r, 2.0, t.panel);
-                    ctx.request_repaint();
-                }
-                _ => {
-                    painter.rect_stroke(r, 2.0, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
-                    let alt = picture.map(|x| x.alt.clone()).unwrap_or_default();
-                    painter.with_clip_rect(r).text(r.left_top() + vec2(4.0, 4.0), Align2::LEFT_TOP, alt, regular(11.0), t.text_dim);
-                }
-            }
+            paint_picture(painter, &shown, b.id, r, &t);
         }
         let row = p.galley.rows.first().map_or(Rect::from_min_size(at, vec2(0.0, p.height())), |r| r.rect().translate(at.to_vec2()));
         let ink = if plain { t.text } else { p.source.runs.first().map_or(t.text, |r| if r.style.link.is_some() { t.accent_text } else { t.text }) };

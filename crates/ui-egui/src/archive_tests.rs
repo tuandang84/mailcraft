@@ -233,6 +233,57 @@ fn archive_closing_during_search_cancels_worker_and_holds_lease_until_it_stops()
 }
 
 #[test]
+fn archive_typing_waits_for_a_pause_and_enter_searches_immediately() {
+    use crate::people_view::testing::click;
+    use std::sync::Arc;
+
+    let (_dir, mut app) = fixture();
+    app.autosave = false;
+    open_viewer(&mut app);
+    let jobs = Arc::new(Mutex::new(Vec::new()));
+    let capture = jobs.clone();
+    app.archive.viewer.as_mut().unwrap().app.services.archive_search = Some(Arc::new(move |job| {
+        let (tx, rx) = mpsc::channel();
+        capture.lock().unwrap().push((job, tx));
+        rx
+    }));
+    let mut h = egui_kittest::Harness::builder()
+        .with_accessibility_check(false)
+        .allow_missing_glyphs()
+        .with_size(egui::vec2(1440.0, 900.0))
+        .with_step_dt(1.0 / 60.0)
+        .build_ui_state(
+            |ui, app: &mut MailApp| {
+                let ctx = ui.ctx().clone();
+                app.logic(&ctx);
+                app.ui(ui);
+            },
+            app,
+        );
+    h.run_steps(5);
+    let at = h.state().archive.viewer.as_ref().unwrap().app.hit.rect("archiveSearch", 0).unwrap().center();
+    click(&mut h, at, egui::PointerButton::Primary, 1);
+    for typed in ["s", "t", "e", "e", "l"] {
+        h.event(egui::Event::Text(typed.into()));
+        h.run_steps(2);
+    }
+    assert!(jobs.lock().unwrap().is_empty(), "rapid typing must not start five scans");
+    h.run_steps(20);
+    assert_eq!(jobs.lock().unwrap().len(), 1);
+    assert_eq!(jobs.lock().unwrap()[0].0.query, "steel");
+    h.event(egui::Event::Text(" bracket".into()));
+    h.run_steps(2);
+    assert!(jobs.lock().unwrap()[0].0.cancel.load(std::sync::atomic::Ordering::Relaxed));
+    assert_eq!(jobs.lock().unwrap().len(), 1);
+    h.key_press(egui::Key::Enter);
+    h.run_steps(1);
+    assert_eq!(jobs.lock().unwrap().len(), 2, "Enter bypasses the pause");
+    assert_eq!(jobs.lock().unwrap()[1].0.query, "steel bracket");
+    h.state_mut().execute("ui.closeArchive", json!({})).unwrap();
+    assert!(jobs.lock().unwrap()[1].0.cancel.load(std::sync::atomic::Ordering::Relaxed));
+}
+
+#[test]
 fn archive_source_dialog_and_attachment_open_save_preview_use_the_archive_session() {
     use crate::people_view::testing::click;
     use egui_kittest::kittest::Queryable;
@@ -334,7 +385,7 @@ fn archive_source_dialog_and_attachment_open_save_preview_use_the_archive_sessio
 }
 
 #[test]
-fn archive_navigation_opens_populated_folders_and_shows_counts_below_journal() {
+fn archive_navigation_opens_populated_folders_and_shows_counts_below_notes() {
     use crate::people_view::testing::click;
     use egui_kittest::kittest::Queryable;
 
@@ -368,9 +419,10 @@ fn archive_navigation_opens_populated_folders_and_shows_counts_below_journal() {
             app,
         );
     h.run_steps(8);
-    let journal = h.state().hit.rect("modulePlaceholder", 1).unwrap();
+    let notes = h.state().hit.rect("module", 4).unwrap();
+    assert!(h.state().hit.rect("modulePlaceholder", 1).is_none());
     let toggle = h.state().hit.rect("archiveToggle", 0).unwrap();
-    assert!(toggle.min.y >= journal.max.y - 0.5 && (toggle.center().x - journal.center().x).abs() < 0.5);
+    assert!((toggle.min.y - notes.max.y).abs() < 0.5 && (toggle.center().x - notes.center().x).abs() < 0.5);
     assert!(h.query_by_label("Sent Items (1)").is_some());
     assert!(h.query_by_label("Saved projects (1)").is_some());
     h.state_mut().execute("ui.archiveView", json!({"folder": inbox})).unwrap();

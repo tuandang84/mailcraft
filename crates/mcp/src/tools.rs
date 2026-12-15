@@ -248,6 +248,7 @@ pub(crate) const NAMING_PARAMS: &[&str] = &[
     "folder",
     "target",
     "category",
+    "toggleCategory",
     "categories",
     "account",
     "calendar",

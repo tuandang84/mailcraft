@@ -692,6 +692,23 @@ fn undo_takes_the_notes_and_journal_out() {
 }
 
 #[test]
+fn notes_local_and_imported_edits_survive_save() {
+    let dir = Temp::new("notes-local-save");
+    let mut s = kept_session(&dir);
+    run(&mut s, &dir, &notes_file(), json!({}));
+    let imported = s.mailbox.notes.values().next().unwrap().clone();
+    s.run("notes.edit", &json!({"id": imported.id, "body": "Revised", "color": "pink"})).unwrap();
+    let id = s.run("notes.new", &json!({"body": "Local\nGhi chú"})).unwrap()["id"].as_u64().unwrap();
+    crate::store::save(&dir.mailbox(), &s.mailbox).unwrap();
+    let back = crate::store::open(&dir.mailbox()).unwrap().mailbox;
+    assert_eq!(back.notes[&id].text, "Local\nGhi chú");
+    assert_eq!(back.notes[&imported.id].imported, imported.imported);
+    assert_eq!(back.notes[&imported.id].text, "Revised");
+    assert_eq!(back.notes[&imported.id].color, "pink");
+    assert_eq!(back.journal, s.mailbox.journal);
+}
+
+#[test]
 fn notes_and_journal_outlast_a_save() {
     let dir = Temp::new("notes-save");
     let mut s = kept_session(&dir);

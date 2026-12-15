@@ -91,6 +91,8 @@ pub enum Dialog {
         /// The selection is a link already, which can be removed.
         linked: bool,
     },
+    /// Text of one table cell in a message; changes it through `compose.tableCell`.
+    TableCell(Box<crate::compose::table_cell::Edit>),
     /// Insert › Date & Time (#507): now in each format `insert.dateTime` offers, one to pick.
     DateTime {
         /// The format and what it puts in.
@@ -301,6 +303,7 @@ impl Dialog {
     pub(crate) fn compose(&self) -> Option<u64> {
         match self {
             Dialog::NameChoice(choice) => Some(choice.compose()),
+            Dialog::TableCell(edit) => Some(edit.compose),
             _ => None,
         }
     }
@@ -319,6 +322,7 @@ impl Dialog {
             Dialog::OpenCalendar { .. } => "openCalendar",
             Dialog::Subscribe { .. } => "subscribe",
             Dialog::Link { .. } => "link",
+            Dialog::TableCell(_) => "tableCell",
             Dialog::DateTime { .. } => "dateTime",
             Dialog::WordCount { .. } => "wordCount",
             Dialog::Password { .. } => "password",
@@ -2519,6 +2523,7 @@ pub fn show(app: &mut MailApp, ctx: &egui::Context) {
                 close = true;
             }
         }
+        Dialog::TableCell(edit) => close |= edit.show(app, ctx),
         Dialog::ReplyTo { text, error } => {
             let mut submit = false;
             let open = window(ctx, tl!("Direct Replies To"), 420.0, |ui| {

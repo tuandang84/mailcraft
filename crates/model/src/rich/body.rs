@@ -332,6 +332,13 @@ impl RichBody {
         Ok(())
     }
 
+    /// Change one table cell as one Undo step, leaving the body's selection in place.
+    pub fn set_table_cell(&mut self, at: usize, row: usize, cell: usize, expected: &str, text: &str) -> Result<(), ModelError> {
+        self.edit(false, |body, _| body.set_table_cell(at, row, cell, expected, text))?;
+        self.typing = None;
+        Ok(())
+    }
+
     /// Remove `[from, to)`; the caret goes where it was.
     pub fn delete(&mut self, from: usize, to: usize) -> Result<(), ModelError> {
         self.edit(false, |t, s| {

@@ -30,6 +30,10 @@ pub fn specs() -> Vec<CommandSpec> {
             .pure()
             .params(r#"{"from": number, "to": number, "expected": string, "text": string} — replace the expected text at [from, to) as one undo step, preserving the first character's style. Each string is on one line and at most 255 characters. The caret moves to the end of the replacement, and a stale range or different text leaves the body alone"#)
             .when_writing(needs_doc),
+        CommandSpec::new("compose.tableCell", "Edit Table Cell", "Message", table_cell)
+            .pure()
+            .params(r#"{"at": number, "row": number, "cell": number, "expected": string, "text": string} — change a table cell at the body's character position, with zero-based row and cell indices; preserves grid, alignment, colours and unchanged text styles, as one Undo step. A stale cell is refused"#)
+            .when_writing(needs_html),
         CommandSpec::new("compose.delete", "Delete Text", "Message", delete)
             .pure()
             .params(r#"{"from"?: number, "to"?: number, "forward"?: bool} (default: the selection, else the character before the caret, or after it with forward)"#)
@@ -223,6 +227,17 @@ fn delete(s: &mut Session, v: &Value) -> CmdResult {
             b.backspace()
         }
     })?;
+    Ok(state(s))
+}
+
+fn table_cell(s: &mut Session, v: &Value) -> CmdResult {
+    p::only(v, &["at", "row", "cell", "expected", "text"])?;
+    let at = position(v, "at")?.ok_or_else(|| bad("`at` (number) is required"))?;
+    let row = position(v, "row")?.ok_or_else(|| bad("`row` (number) is required"))?;
+    let cell = position(v, "cell")?.ok_or_else(|| bad("`cell` (number) is required"))?;
+    let expected = p::req_str(v, "expected")?;
+    let text = p::req_str(v, "text")?;
+    edit(s, &json!({}), |body| body.set_table_cell(at, row, cell, expected, text))?;
     Ok(state(s))
 }
 

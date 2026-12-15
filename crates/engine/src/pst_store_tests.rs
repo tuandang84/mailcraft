@@ -59,6 +59,25 @@ fn pst_is_self_contained_and_roundtrips_every_mailcraft_field() {
 }
 
 #[test]
+fn notes_pst_incremental_update_and_delete() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("notes.pst");
+    let mut s = Session::new(sample());
+    s.run("file.save", &json!({"path":path})).unwrap();
+    let id = s.run("notes.new", &json!({"body":"First"})).unwrap()["id"].as_u64().unwrap();
+    s.run("file.save", &json!({})).unwrap();
+    s.run("notes.edit", &json!({"id":id,"body":"Ghi chú mới","color":"blue"})).unwrap();
+    s.run("file.save", &json!({})).unwrap();
+    let back = io::open_path(&path).unwrap();
+    assert_eq!(back.notes[&id].text, "Ghi chú mới");
+    assert_eq!(back.notes[&id].color, "blue");
+    drop(back);
+    s.run("notes.delete", &json!({"id":id})).unwrap();
+    s.run("file.save", &json!({})).unwrap();
+    assert!(!io::open_path(&path).unwrap().notes.contains_key(&id));
+}
+
+#[test]
 fn pst_save_open_edit_resave_and_backup_commands() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mailbox.pst");

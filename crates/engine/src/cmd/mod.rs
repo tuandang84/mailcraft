@@ -186,6 +186,8 @@ mod search_scope_tests;
 pub mod search_server;
 #[cfg(test)]
 mod search_suggest_tests;
+#[cfg(test)]
+mod send_as_new_tests;
 pub mod send_later;
 pub mod send_receive;
 pub mod senders;

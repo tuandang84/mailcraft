@@ -82,11 +82,13 @@ fn a_command_waits_only_for_the_message_it_names_and_only_when_it_is_not_whole()
     s.sel.messages = vec![ids[0]];
     assert_eq!(needs_whole(&s, "mail.reply", &json!({})), Some(ids[0]));
     assert_eq!(needs_whole(&s, "mail.reply", &json!({"id": ids[1]})), Some(ids[1]));
+    assert_eq!(needs_whole(&s, "mail.sendAsNew", &json!({"id": ids[1]})), Some(ids[1]));
     assert_eq!(needs_whole(&s, "mail.flag", &json!({"id": ids[1]})), None, "another command");
     assert_eq!(needs_whole(&s, "mail.reply", &json!({"id": "x"})), None, "named wrongly: refused by the command");
     assert_eq!(needs_whole(&s, "mail.reply", &json!({"id": 99_999})), None);
     s.mailbox.message_mut(ids[1]).unwrap().unfetched = false;
     assert_eq!(needs_whole(&s, "mail.reply", &json!({"id": ids[1]})), None, "whole already");
+    assert_eq!(needs_whole(&s, "mail.sendAsNew", &json!({"id": ids[1]})), None, "whole already");
     s.mailbox.message_mut(ids[0]).unwrap().incomplete = true;
     assert_eq!(to_fetch(&s, "mail.forwardAsAttachment", ids[0]), None, "gone from the server for good");
     assert_eq!(to_fetch(&s, "mail.forward", ids[0]), Some(ids[0]));

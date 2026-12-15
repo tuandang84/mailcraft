@@ -511,6 +511,14 @@ pub(crate) fn describe_tab(app: &MailApp, name: &str) -> Tab {
             Module::Calendar => (home_calendar(app), "Home calendar"),
             Module::People => (home_people(app), "Home people"),
             Module::Tasks => (home_tasks(app), "Home tasks"),
+            Module::Notes => (
+                Tab::of(vec![
+                    g("New", vec![Item::big("notes", "New\nNote", "notes.new", no()).at(0, 1)]),
+                    g("Delete", vec![Item::big("delete", "Delete", "notes.delete", no()).at(1, 2).plain()]),
+                    g("Find", vec![Item::big("search", "Search", "ui.focusSearch", no()).at(2, 3)]),
+                ]),
+                "Home notes",
+            ),
         },
     };
     if app.services.recent_attachments.is_some() {
@@ -1656,6 +1664,7 @@ fn new_items(ui: &mut Ui, app: &mut MailApp) {
     mi(ui, app, "Meeting", "calendar.newMeeting", json!({}));
     mi(ui, app, "Contact", "people.new", json!({}));
     mi(ui, app, "Task", "tasks.new", json!({}));
+    mi(ui, app, "Note", "notes.new", json!({}));
     ui.separator();
     mi(ui, app, "Folder…", "folder.new", json!({}));
 }

@@ -54,6 +54,13 @@ hơn. Luồng Windows nhận danh sách tệp Unicode chuẩn CF_HDROP của Exp
 
 ## Soạn thư và đính kèm
 
+**Send as New Mail:** nhấp chuột phải vào một thư trong danh sách rồi chọn mục này để mở
+bản sao có thể sửa. Giữ tiêu đề, nội dung đang hiển thị, bảng trong giới hạn hỗ trợ, ảnh
+trong nội dung và tệp đính kèm; To, Cc, Bcc để trống. Không thêm RE/FW, chữ ký mới hoặc
+thông tin nối hội thoại. Thư gốc được giữ nguyên. Điền người nhận mới rồi bấm Send khi đã
+sẵn sàng. Nhấp đúp vào ô bảng để sửa chữ, bấm Apply để áp dụng; Ctrl+Z hoàn tác được.
+Bố cục HTML phức tạp được chuyển về định dạng bộ soạn hỗ trợ; chưa sửa hàng/cột hoặc bảng lồng.
+
 | STT | Tính năng | Outlook | MailCraft này | Giới hạn đáng lưu ý |
 |---|---|---|---|---|
 | 21 | Ctrl+C tệp trong Explorer → Ctrl+V vào thư | Có | Có, bổ sung trong lần này | Một/nhiều tệp; xem hướng dẫn ở trên |
@@ -64,7 +71,7 @@ hơn. Luồng Windows nhận danh sách tệp Unicode chuẩn CF_HDROP của Exp
 | 26 | Đậm/nghiêng/gạch chân, font, màu, danh sách, liên kết | Có | Có | Bộ soạn nhỏ hơn Outlook; chưa hỗ trợ mọi tính năng Word |
 | 27 | Chữ ký HTML, ảnh logo, chữ ký theo tài khoản | Có | Có | Ảnh theo giới hạn của chữ ký và bộ HTML an toàn |
 | 28 | Ctrl+V ảnh chụp màn hình; đổi kích thước ảnh trong thư | Có | Có | Hình ảnh dán vào nội dung; khác tệp ảnh sao chép từ Explorer |
-| 29 | Bảng trong nội dung thư | Có | Một phần | Giữ bảng spreadsheet dán vào trong giới hạn; chưa có bộ chỉnh sửa ô/bảng đầy đủ |
+| 29 | Bảng trong nội dung thư | Có | Một phần | Giữ bảng dán vào hoặc mở bằng Send as New Mail, kể cả ảnh trong ô; nhấp đúp để sửa chữ, có Undo; chưa sửa hàng/cột hoặc bảng lồng |
 | 30 | Kiểm tra chính tả và ngữ pháp | Có | Một phần | Chính tả dùng từ điển hệ thống Windows/macOS; chưa có kiểm tra ngữ pháp tương đương Editor |
 | 31 | Mẫu thư và Quick Parts/mẫu câu dùng lại | Có | Một phần | Home → Mail Templates lưu cả thư định dạng và đính kèm; mở bản mới để sửa; chưa có thư viện khối văn bản hoặc nhập OFT |
 | 32 | Mail Merge gửi cá nhân hóa theo danh sách | Có, qua luồng Word/Outlook | Chưa | Không chỉ là gửi nhiều người trong To/Cc/Bcc |

@@ -159,6 +159,7 @@ const ROWS: &[(&str, &str, Setup)] = &[
     ("people.merge", r#"{"keep": $contact, "others": [$contact2]}"#, Setup::None),
     ("people.moveToFolder", r#"{"ids": [$contact], "folder": 0}"#, Setup::None),
     ("tasks.delete", "{}", Setup::None),
+    ("notes.delete", "{}", Setup::None),
     ("category.remove", r#"{"name": "Purple category"}"#, Setup::None),
     ("compose.discard", "{}", Setup::Writing),
     ("ui.closeWindow", "{}", Setup::Window),
@@ -423,6 +424,9 @@ fn a_yes_reaches_nothing_but_what_the_question_showed_for_every_command() {
             ("calendar.select", json!({"id": i.event})),
         ] {
             a.execute(command, p).unwrap();
+        }
+        if id == "notes.delete" {
+            a.execute("notes.new", json!({"body":"First note"})).unwrap();
         }
         set_up(&mut a, setup, &i);
         let (now, rx) = agent(&mut a, &id, params(&text, &i));

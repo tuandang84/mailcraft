@@ -1,0 +1,1 @@
+- Archive searches avoid blocking the window as you type, skip HTML and attachment reads, and reuse searchable words while the archive stays open. Press Enter to search immediately.

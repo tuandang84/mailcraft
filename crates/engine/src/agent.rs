@@ -214,6 +214,7 @@ const SAFE: &[&str] = &[
     "mail.replyAndDelete",
     "mail.forward",
     "mail.forwardAsAttachment",
+    "mail.sendAsNew",
     "mail.editDraft",
     // A sent message opened again to send (nothing goes until Send, which is asked about).
     "mail.resend",
@@ -246,6 +247,7 @@ const SAFE: &[&str] = &[
     "compose.select",
     "compose.type",
     "compose.replaceText",
+    "compose.tableCell",
     "compose.delete",
     "compose.undo",
     "compose.redo",
@@ -299,6 +301,7 @@ const SAFE: &[&str] = &[
     "view.calendar",
     "view.people",
     "view.tasks",
+    "view.notes",
     "view.readingPane",
     "view.gmailCategories",
     // Every account's folder of a kind in one list (#625): only what the window shows.
@@ -418,6 +421,10 @@ const SAFE: &[&str] = &[
     "tasks.get",
     "tasks.list",
     "notes.list",
+    "notes.new",
+    "notes.edit",
+    "notes.select",
+    "notes.search",
     "notes.get",
     "journal.list",
     "journal.get",
@@ -530,6 +537,7 @@ const DELETE: &[&str] = &[
     // account's server too, once the new folder has them.
     "people.moveToFolder",
     "tasks.delete",
+    "notes.delete",
     "category.remove",
     "compose.discard",
     "ui.closeWindow",
@@ -2060,6 +2068,7 @@ pub const NEEDS_IDS: &[&str] = &[
     "mail.replyAndDelete",
     "mail.forward",
     "mail.forwardAsAttachment",
+    "mail.sendAsNew",
     "mail.editDraft",
     "mail.resend",
     "mail.removeAttachment",
@@ -2078,6 +2087,7 @@ const ONE_MESSAGE: &[&str] = &[
     "mail.replyAndDelete",
     "mail.editDraft",
     "mail.resend",
+    "mail.sendAsNew",
     "mail.react",
     "mail.sendAgain",
     "mail.cancelSend",
@@ -3055,6 +3065,13 @@ fn what_it_does(s: &Session, id: &str, params: &Value) -> String {
             let account = new_task_onto(s, id, params).and_then(|a| s.mailbox.account(a));
             format!("put a task in the To Do of {}", account.map(|a| a.email.trim().to_string()).unwrap_or_else(|| "an account".to_string()))
         }
+        "notes.delete" => {
+            let note = p::id_strict(params, "id").ok().and_then(|i| i.or(s.sel.note)).and_then(|i| s.mailbox.notes.get(&i));
+            note.map_or_else(
+                || "delete a note (none selected)".to_owned(),
+                |n| format!("delete note #{} {}", n.id, quoted(n.text.lines().next().unwrap_or_default())),
+            )
+        }
         "tasks.delete" => {
             let t = p::id_strict(params, "id").ok().and_then(|t| t.or(s.sel.task)).and_then(|t| s.mailbox.task(t));
             let shared = if shared_task(s, id, params).is_some() { SHARED_TASK } else { "" };
@@ -3662,6 +3679,7 @@ fn starting_text(s: &Session, id: &str, params: &Value) -> Option<String> {
         "mail.replyAndDelete" => format!("reply to {} and move it to Deleted Items", one()),
         "mail.forward" => format!("forward {}", several()),
         "mail.forwardAsAttachment" => format!("forward {} as attachments", several()),
+        "mail.sendAsNew" => format!("open {} as a new message with no recipients", one()),
         "mail.editDraft" => format!("open the draft {}", one()),
         "mail.resend" => format!("open {} again as a new message to send", one()),
         "compose.undoSend" => "take back the message just sent and open it again to write".to_string(),

@@ -5,7 +5,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use mailcraft_mime_model::rich::{Img, to_html_with};
+use mailcraft_mime_model::rich::{Img, from_html_with_pictures_for_compose, to_html_with};
 use mailcraft_model::rich::RichText;
 use mailcraft_model::signature::Picture;
 use mailcraft_model::sync::{DirectoryKind, DirectoryPerson, DraftKind, DraftOf, DraftState, MAX_CHECK_NAMES, MAX_RESOLVE_PEOPLE, ServerDraft};
@@ -43,6 +43,10 @@ pub fn specs() -> Vec<CommandSpec> {
             .key("Mod+Alt+F")
             .params(FORWARD)
             .selection(needs_forwardable),
+        CommandSpec::new("mail.sendAsNew", "Send as New Mail", "Home › Actions", send_as_new)
+            .pure()
+            .params(r#"{"id"?: number | "ids"?: [number], "window"?: number} (default: the selected message; `window`: as for Reply) — opens a new message with its subject and visible content, including files, copied for editing; To, Cc and Bcc are empty, and nothing is sent until Send. The original is unchanged and is not marked answered or forwarded"#)
+            .selection(needs_message),
         CommandSpec::new("mail.editDraft", "Open Draft", "Mail", edit_draft).pure().params(SOURCE).selection(needs_message),
         CommandSpec::new("mail.resend", "Resend Message", "Home › Actions", resend)
             .pure()
@@ -127,7 +131,7 @@ pub const REPLACING: [&str; 2] = ["file.new", "file.open"];
 
 /// The commands that open another message beside the one being written (#286). Run by the
 /// owner, the one put aside is saved to Drafts first when it has changes ([`saves_first`]).
-pub const STARTING: [&str; 17] = [
+pub const STARTING: [&str; 18] = [
     "templates.new",
     "contactGroups.email",
     "mail.new",
@@ -136,6 +140,7 @@ pub const STARTING: [&str; 17] = [
     "mail.replyAndDelete",
     "mail.forward",
     "mail.forwardAsAttachment",
+    "mail.sendAsNew",
     "mail.editDraft",
     "mail.resend",
     "compose.undoSend",
@@ -1055,6 +1060,90 @@ fn resend(s: &mut Session, v: &Value) -> CmdResult {
     let compose = s.open_compose(Compose { mode: ComposeMode::New, dirty: true, ..c })?;
     s.view.module = crate::Module::Mail;
     Ok(json!({"composing": true, "from": m.id, "compose": compose}))
+}
+
+/// Start an editable message from one message: its subject, visible body and files, with no
+/// recipients or signature. The owner decides who receives it and presses Send themselves.
+fn send_as_new(s: &mut Session, v: &Value) -> CmdResult {
+    p::only(v, &["id", "ids", "window"])?;
+    let place = read_in(v)?;
+    let m = source_message(s, v)?;
+    if m.unfetched {
+        return Err(fail("this message isn't downloaded yet: open it once you're online, then send it as new mail"));
+    }
+    if m.incomplete || not_downloaded(&m) || m.not_downloaded > 0 {
+        return Err(fail("this message isn't fully downloaded, so it can't be copied as new mail"));
+    }
+
+    // Received HTML is hostile data. Start with what the reading pane shows, strip hidden and
+    // active content, then reduce it to the editor's bounded rich-text model (which retains grids).
+    let (body, format, pictures, picture_seq, attachments) = match as_shown(s, &m, place) {
+        (Some(html), envs) => editable_body(&m, html, &envs),
+        (None, _) => (RichBody::from_plain(&m.body.text), BodyFormat::Plain, Vec::new(), 0, m.attachments.clone()),
+    };
+    if attachments.len() > MAX_ATTACHMENTS {
+        return Err(fail("this message has too many attachments to copy into a new message"));
+    }
+    let files_size = attachments.iter().map(Attachment::size).chain(pictures.iter().map(|p| p.data.len())).fold(0usize, usize::saturating_add);
+    if files_size > MAX_ATTACHMENT {
+        return Err(fail("the files in this message are larger than 64 MB together, so they can't be copied into a new message"));
+    }
+    let account = m.account;
+    let from = reply_from(s, &m);
+    let compose = s.open_compose(Compose {
+        mode: ComposeMode::New,
+        account,
+        from,
+        subject: m.subject.clone(),
+        body,
+        format,
+        pictures,
+        picture_seq,
+        attachments,
+        dirty: true,
+        ..Default::default()
+    })?;
+    s.view.module = crate::Module::Mail;
+    Ok(json!({"composing": true, "from": m.id, "compose": compose}))
+}
+
+/// The original's visible HTML reduced to editable rich text, and its inline pictures made into
+/// the composer's picture runs. `quotable_with_pictures` first strips hostile/hidden content and
+/// converts message data pictures to bounded CID parts; only then is the result read by the editor.
+fn editable_body(m: &Message, html: &str, envs: &[mailcraft_html::Env]) -> (RichBody, BodyFormat, Vec<Picture>, u32, Vec<Attachment>) {
+    let mut written = Written::of(m);
+    let shown = mailcraft_html::quotable_with_pictures(html, &mut |mime, picture| written.add(mime, picture), envs);
+    let files: Vec<_> = m.attachments.iter().chain(&written.pictures).cloned().collect();
+    let parts = mailcraft_model::shown::PartIndex::new(&files);
+    let mut pictures: Vec<Picture> = Vec::new();
+    let mut ids: HashMap<usize, u32> = HashMap::new();
+    let mut taken = HashSet::new();
+    let rich = from_html_with_pictures_for_compose(&shown, &mut |img| {
+        let (key, attachment) = parts.find(&format!("cid:{}", img.cid))?;
+        if let Some(id) = ids.get(&key) {
+            return Some(*id);
+        }
+        let bytes = attachment.data.as_slice();
+        let picture_bytes = pictures.iter().map(|p| p.data.len()).fold(0usize, usize::saturating_add);
+        if bytes.len() > mailcraft_model::pictures::MAX_PICTURE_BYTES
+            || pictures.len() >= mailcraft_model::pictures::MAX_PICTURES
+            || picture_bytes.saturating_add(bytes.len()) > mailcraft_model::pictures::MAX_PICTURES_BYTES
+            || mailcraft_model::pictures::picture_mime(bytes).is_none()
+        {
+            return None;
+        }
+        let id = mailcraft_model::pictures::FIRST_ID.checked_add(u32::try_from(pictures.len()).ok()?)?;
+        let picture = mailcraft_model::pictures::take(&pictures, id, &attachment.name, bytes.to_vec(), &img.alt, img.width)?;
+        pictures.push(picture);
+        ids.insert(key, id);
+        if key < m.attachments.len() {
+            taken.insert(key);
+        }
+        Some(id)
+    });
+    let picture_seq = u32::try_from(pictures.len()).unwrap_or(u32::MAX);
+    let attachments = m.attachments.iter().enumerate().filter(|(i, _)| !taken.contains(i)).map(|(_, a)| a.clone()).collect();
+    (RichBody::new(rich), BodyFormat::Html, pictures, picture_seq, attachments)
 }
 
 /// Most addresses on a `Reply-To` line.

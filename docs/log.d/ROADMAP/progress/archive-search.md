@@ -1,0 +1,1 @@
+| 2026-12-09 | Archive search runs in the background after a short typing pause, reads only searchable text, and reuses a bounded word index while the archive is open; phrases are verified against the original text |

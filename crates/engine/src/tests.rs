@@ -33,6 +33,32 @@ fn first(s: &mut Session) -> Id {
 }
 
 #[test]
+fn notes_local_lifecycle() {
+    let mut s = session();
+    let id = run(&mut s, "notes.new", json!({"body":"Đơn hàng\nBlue pens"}))["id"].as_u64().unwrap();
+    assert_eq!(s.view.module, Module::Notes);
+    run(&mut s, "notes.edit", json!({"color":"green", "body":"Đơn hàng\nBlue folders"}));
+    assert!(s.run("notes.edit", &json!({"id":id,"body":"lost","color":"invalid"})).is_err());
+    assert!(s.run("notes.delete", &json!({"id":null})).is_err());
+    run(&mut s, "notes.edit", json!({"toggleCategory":"Vật tư"}));
+    assert_eq!(run(&mut s, "notes.search", json!({"query":"BLUE đơn VẬT"}))["total"], 1);
+    run(&mut s, "notes.edit", json!({"toggleCategory":"vật tư"}));
+    assert!(s.mailbox.notes[&id].categories.is_empty());
+    run(&mut s, "notes.search", json!({"query":"pens"}));
+    assert!(s.sel.note.is_none());
+    assert!(s.run("notes.delete", &json!({})).is_err());
+    run(&mut s, "notes.search", json!({"query":""}));
+    run(&mut s, "notes.delete", json!({}));
+    assert!(!s.mailbox.notes.contains_key(&id));
+    run(&mut s, "edit.undo", json!({}));
+    let restored = run(&mut s, "notes.get", json!({"id":id}));
+    assert_eq!(restored["body"], "Đơn hàng\nBlue folders");
+    assert_eq!(restored["color"], "green");
+    run(&mut s, "edit.redo", json!({}));
+    assert!(!s.mailbox.notes.contains_key(&id));
+}
+
+#[test]
 fn command_ids_are_unique_and_well_formed() {
     let s = session();
     let mut seen = std::collections::HashSet::new();

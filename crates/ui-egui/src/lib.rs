@@ -206,6 +206,7 @@ mod move_items;
 #[cfg(test)]
 mod move_items_tests;
 pub mod nav;
+mod notes_view;
 #[cfg(test)]
 mod on_top_tests;
 mod open_shared;
@@ -1723,6 +1724,7 @@ pub struct MailApp {
     pub integrated_titlebar: bool,
     /// The search box's text while it is being typed.
     pub(crate) search_text: String,
+    note_focus: Option<(u64, u64)>,
     pub(crate) search_focus: bool,
     /// Advanced Search, while its panel is open under the search box (#329).
     pub(crate) advanced_search: Option<advanced_search::Panel>,
@@ -2123,6 +2125,7 @@ impl MailApp {
             status_msg: None,
             integrated_titlebar: false,
             search_text: String::new(),
+            note_focus: None,
             search_focus: false,
             advanced_search: None,
             search_box_shown: false,
@@ -2759,6 +2762,9 @@ impl MailApp {
         }
         let before: Vec<u64> = self.session.all_composing().map(|c| c.id).collect();
         let r = self.session.run(id, &params);
+        if id == "notes.new" && r.is_ok() {
+            self.note_focus = self.session.sel.note.map(|id| (self.session.openings(), id));
+        }
         self.drop_secrets_if_replaced();
         self.last_error = r.as_ref().err().cloned();
         let r = r.map_err(|e| e.to_string());
@@ -3110,8 +3116,8 @@ impl MailApp {
             "ui.focusSearch" => {
                 self.search_focus = true;
                 self.ui.backstage = false;
-                // People searches its own contacts; Calendar's and Tasks' box searches the mail (#555).
-                if self.session.view.module != mailcraft_engine::Module::People {
+                // People and Notes have their own search. Calendar and Tasks search mail (#555).
+                if !matches!(self.session.view.module, mailcraft_engine::Module::People | mailcraft_engine::Module::Notes) {
                     let _ = self.session.run("view.mail", &json!({}));
                 }
                 Ok(json!({}))
@@ -5931,6 +5937,7 @@ impl MailApp {
                 mailcraft_engine::Module::Calendar => calendar_view::show(self, ui),
                 mailcraft_engine::Module::People => people_view::show(self, ui),
                 mailcraft_engine::Module::Tasks => tasks_view::show(self, ui),
+                mailcraft_engine::Module::Notes => notes_view::show(self, ui),
             });
         }
         windows::compose_window::back(self, fronted);

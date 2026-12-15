@@ -148,7 +148,7 @@ fn undo_charges_shared_table_storage_once() {
     use mailcraft_model::rich::{CellAlignment, CellText, ListKind, MAX_CHARS, Paragraph, PastedTable, RichText, Run, Style, TableCell};
 
     let cell = TableCell {
-        lines: vec![vec![CellText { text: "x".repeat(MAX_CHARS / 2), style: Style::default() }]],
+        lines: vec![vec![CellText { text: "x".repeat(MAX_CHARS / 2), style: Style::default(), picture: None }]],
         header: false,
         colspan: 1,
         rowspan: 1,
@@ -200,12 +200,56 @@ fn range(rows: usize, cols: usize) -> String {
 
 #[test]
 fn reopening_a_draft_keeps_inline_pictures_from_table_cells() {
-    let html = r#"<table><tr><td>Before<img src="cid:photo@example.org">After</td></tr></table>"#;
-    let reopened = from_html_with_pictures(html, &mut |_| Some(7));
-    let runs = &reopened.paragraphs()[0].runs;
-    assert_eq!(runs.iter().find_map(|run| run.picture), Some(7));
-    assert_eq!(runs.first().unwrap().text, "Before");
-    assert_eq!(runs.last().unwrap().text, "After");
+    for marker in ["", " data-mailcraft-grid=\"1\""] {
+        let html = format!(r#"<table{marker}><tr><td>Before<img src="cid:photo@example.org">After</td></tr></table>"#);
+        let reopened = from_html_with_pictures(&html, &mut |_| Some(7));
+        let table = reopened.table_at(0);
+        assert_eq!(table.is_some(), !marker.is_empty());
+        let runs: Vec<_> = match table {
+            Some(table) => table.rows()[0][0].lines[0].iter().map(|run| (run.text.as_str(), run.picture)).collect(),
+            None => reopened.paragraphs()[0].runs.iter().map(|run| (run.text.as_str(), run.picture)).collect(),
+        };
+        assert_eq!(runs.iter().find_map(|run| run.1), Some(7));
+        assert_eq!(runs.first().unwrap().0, "Before");
+        assert_eq!(runs.last().unwrap().0, "After");
+        assert_eq!(reopened.pictures(), [7]);
+    }
+}
+
+#[test]
+fn received_table_cell_pictures_keep_their_grid_and_survive_text_edits_and_drafts() {
+    use super::{Img, from_html_with_pictures_for_compose, to_html_with};
+    use mailcraft_model::rich::CellAlignment;
+
+    let html = r##"<table><tr><td rowspan="2" style="background-color:#f0d080"><b>Before</b><img src="cid:photo@example.org"><i>After</i></td><td align="right">12.30</td></tr><tr><td>More</td></tr></table>"##;
+    let mut text = from_html_with_pictures_for_compose(html, &mut |_| Some(7));
+    assert_eq!(text.pictures(), [7]);
+    assert_eq!(text.to_plain(), "BeforeAfter\t12.30\nMore");
+    let table = text.table_at(0).unwrap();
+    let before = table.rows()[0][0].clone();
+    text.set_table_cell(0, 0, 0, "BeforeAfter", "BeforeChangedAfter").unwrap();
+    let cell = &text.table_at(0).unwrap().rows()[0][0];
+    assert_eq!((cell.colspan, cell.rowspan, &cell.background), (before.colspan, before.rowspan, &before.background));
+    assert!(cell.lines.iter().flatten().find(|run| run.text == "Before").unwrap().style.bold);
+    assert!(cell.lines.iter().flatten().last().unwrap().style.italic);
+    assert_eq!(text.table_at(0).unwrap().rows()[0][1].alignment, CellAlignment::Right);
+    assert_eq!(text.pictures(), [7]);
+    let pictures = |id| (id == 7).then(|| Img { content_id: "photo@example.org".into(), alt: String::new(), width: Some(40) });
+    let saved = to_html_with(&text, &pictures);
+    assert!(saved.find("<td ").unwrap() < saved.find("<img ").unwrap());
+    assert!(saved.find("<img ").unwrap() < saved.find("</td>").unwrap());
+    assert_eq!(to_html_with(&from_html_with_pictures(&saved, &mut |_| Some(7)), &pictures), saved);
+    let reopened: mailcraft_model::RichText = serde_json::from_str(&serde_json::to_string(&text).unwrap()).unwrap();
+    assert_eq!(reopened, text);
+    let mut normalized = serde_json::to_value(&text).unwrap();
+    let picture = normalized["paragraphs"][0]["runs"][0]["table"]["rows"][0][0]["lines"][0]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|run| run["picture"] == 7)
+        .unwrap();
+    picture["text"] = serde_json::json!("");
+    assert_eq!(serde_json::from_value::<mailcraft_model::RichText>(normalized).unwrap(), text, "picture placeholders have the same storage cost");
 }
 
 #[test]

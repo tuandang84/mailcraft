@@ -56,7 +56,7 @@ pub enum Part {
     Headers,
 }
 
-/// The part of the app in front: mail, calendar, people or tasks.
+/// The part of the app in front.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Module {
@@ -65,10 +65,11 @@ pub enum Module {
     Calendar,
     People,
     Tasks,
+    Notes,
 }
 
 impl Module {
-    pub const ALL: [Module; 4] = [Module::Mail, Module::Calendar, Module::People, Module::Tasks];
+    pub const ALL: [Module; 5] = [Module::Mail, Module::Calendar, Module::People, Module::Tasks, Module::Notes];
 
     pub fn label(self) -> &'static str {
         match self {
@@ -76,6 +77,7 @@ impl Module {
             Module::Calendar => "Calendar",
             Module::People => "People",
             Module::Tasks => "Tasks",
+            Module::Notes => "Notes",
         }
     }
 }
@@ -333,6 +335,8 @@ pub struct ViewState {
     /// for the first of them.
     pub overlay_front: Id,
     pub people_search: String,
+    #[serde(skip)]
+    pub note_search: String,
     pub people_sort: PeopleSort,
     pub task_filter: TaskFilter,
     pub task_sort: TaskSort,
@@ -381,6 +385,7 @@ impl Default for ViewState {
             overlay: Vec::new(),
             overlay_front: 0,
             people_search: String::new(),
+            note_search: String::new(),
             people_sort: PeopleSort::Name,
             task_filter: TaskFilter::Active,
             task_sort: TaskSort::DueDate,
@@ -466,6 +471,8 @@ pub struct Selection {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub events: Vec<SelectedEvent>,
     pub task: Option<Id>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub note: Option<Id>,
     /// Which of the focused message's rows has the focus, for a message the list shows more than
     /// once (arranged by categories, under each of its categories): the message and the row's
     /// [`copy`](crate::list::Row::copy).
@@ -3405,6 +3412,7 @@ impl Session {
         if self.sel.task.is_some_and(|t| mb.task(t).is_none()) {
             self.sel.task = None;
         }
+        self.sel.note = self.sel.note.filter(|id| mb.notes.contains_key(id));
         let fallback = mb.default_account().map_or(0, |a| a.id);
         for c in self.compose.iter_mut().chain(self.composing.iter_mut()) {
             if mb.account(c.account).is_none() {
