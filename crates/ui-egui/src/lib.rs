@@ -553,6 +553,7 @@ pub struct Services {
     pub write_copy: Option<Box<dyn Fn(std::path::PathBuf, mailcraft_model::Mailbox) -> Receiver<Result<(), String>>>>,
     /// Reclaim obsolete PST pages away from the window thread.
     pub compact_pst: Option<Box<dyn Fn(std::path::PathBuf, mailcraft_model::Mailbox) -> Receiver<Result<Value, String>>>>,
+    pub preview_pst: Option<Box<dyn Fn(std::path::PathBuf) -> Receiver<Result<Value, String>>>>,
     #[cfg(not(target_arch = "wasm32"))]
     pub archive_copy: Option<Box<dyn Fn(mailcraft_engine::archive::Job) -> Receiver<Result<mailcraft_engine::archive::Receipt, String>>>>,
     #[cfg(not(target_arch = "wasm32"))]
@@ -1699,6 +1700,7 @@ pub struct MailApp {
     #[cfg(not(target_arch = "wasm32"))]
     archive: archive::State,
     compacting_pst: Option<compact_pst::Pending>,
+    pst_preview: compact_pst::Preview,
     attachment_selection: Option<attachment_preview::Selection>,
     attachment_preview: Option<attachment_preview::Preview>,
     pending_attachment_preview: Option<attachment_preview::Click>,
@@ -2110,6 +2112,7 @@ impl MailApp {
             #[cfg(not(target_arch = "wasm32"))]
             archive: archive::State::default(),
             compacting_pst: None,
+            pst_preview: Default::default(),
             session,
             trust_anchors_arriving: None,
             row_checks_left: 1,
@@ -2748,6 +2751,7 @@ impl MailApp {
             return r;
         }
         if id == "file.compactPst"
+            && params.get("preview").and_then(Value::as_bool) != Some(true)
             && let Some(result) = compact_pst::start(self)
         {
             return result;
@@ -5625,6 +5629,8 @@ impl MailApp {
         }
         #[cfg(not(target_arch = "wasm32"))]
         archive::tick(self, ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        compact_pst::idle(self, ctx);
         if !self.autosave || self.session.rev() == self.saved_rev || self.after_save.is_some() || self.compacting_pst.is_some() {
             return;
         }

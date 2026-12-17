@@ -373,6 +373,9 @@ pub struct Index {
 }
 
 impl Index {
+    pub(crate) fn term_count(&self) -> usize {
+        self.postings.iter().map(|p| p.bytes.len() / 2).sum()
+    }
     /// An empty index kept in `file` (memory only for `None`); nothing is written until it changes.
     pub fn new(file: Option<PathBuf>) -> Index {
         Index { file, ..Default::default() }
@@ -1138,7 +1141,7 @@ impl Drop for Words {
 }
 
 /// The index in `file`, or an empty one in its place when it can't be used.
-fn open_or_new(file: &Path) -> Index {
+pub(crate) fn open_or_new(file: &Path) -> Index {
     match Index::open(file) {
         Ok(index) => index,
         Err(why) => {

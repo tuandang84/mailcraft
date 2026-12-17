@@ -94,6 +94,43 @@ fn validate(out: &mut Cursor<Vec<u8>>) {
 }
 
 #[test]
+fn maintenance_allocation_budget_refuses_extension_before_writing() {
+    let mut out = fixture(1);
+    let original = out.get_ref().clone();
+    let mut update = Update::open(&mut out).unwrap();
+    update.allocation_limit = update.old_len;
+    update.map_index = update.old_len.saturating_sub(AMAP_START) / AMAP_SPAN;
+    assert!(update.allocate(512, 512).is_err());
+    drop(update);
+    assert_eq!(out.get_ref(), &original);
+}
+
+#[test]
+fn packing_moves_live_tail_blocks_and_keeps_both_trees_and_maps_consistent() {
+    let mut out = fixture(150);
+    let mut update = Update::open(&mut out).unwrap();
+    for i in 0..80 {
+        update.remove(((0x10001 + i) << 5) | 4, true).unwrap();
+    }
+    let change = update.prepare().unwrap();
+    apply(&mut out, &change);
+    let mut update = Update::open(&mut out).unwrap();
+    assert_eq!(update.release_history().unwrap().0, 80);
+    let release = update.prepare().unwrap();
+    apply(&mut out, &release);
+    let pack = Update::open(&mut out).unwrap().pack().unwrap().unwrap();
+    assert!(pack.old_len - pack.new_len > 1_000_000);
+    apply(&mut out, &pack);
+    validate(&mut out);
+    let mut pst = Pst::open(out).unwrap();
+    for i in 80..150 {
+        let item = MessageRef::item(Nid(((0x10001 + i) << 5) | 4));
+        let Some(PropValue::Binary(bytes)) = pst.read_property(&item, 0x8000, 30000).unwrap() else { panic!("missing payload") };
+        assert_eq!(bytes, vec![i as u8; 25_000]);
+    }
+}
+
+#[test]
 fn copy_on_write_splits_trees_preserves_shared_payload_and_releases_old_indexes() {
     let mut out = fixture(320);
     validate(&mut out);

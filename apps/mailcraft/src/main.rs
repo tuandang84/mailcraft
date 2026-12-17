@@ -1125,6 +1125,7 @@ fn services(
     let report_ctx = ctx.clone();
     let copy_ctx = ctx.clone();
     let compact_ctx = ctx.clone();
+    let preview_ctx = ctx.clone();
     let archive_copy_ctx = ctx.clone();
     let archive_open_ctx = ctx.clone();
     let archive_search_ctx = ctx.clone();
@@ -1266,6 +1267,9 @@ fn services(
         // mailbox takes a while to write, and the window shows a spinner meanwhile (#118).
         write_copy: Some(Box::new(move |path, mailbox| {
             background(&copy_ctx, "mailbox copy", move || mailcraft_engine::store::save_single(&path, &mailbox).map(|_| ()))
+        })),
+        preview_pst: Some(Box::new(move |path| {
+            background(&preview_ctx, "PST preview", move || mailcraft_engine::store::preview_pst(&path).map(|r| serde_json::json!(r)))
         })),
         compact_pst: Some(Box::new(move |path, mailbox| {
             background(&compact_ctx, "PST compaction", move || {

@@ -163,8 +163,18 @@ fn recover_locked(path: &Path, file: &mut MeasuredFile) -> Result<bool> {
                 && marker.get(..8) == Some(b"COMMIT02")
                 && marker.get(8..) == Some(hash(new_header).as_slice())
             {
-                if now != new_header || io(file.metadata())?.len() != number(new_header, 184)? {
+                let end = number(new_header, 184)?;
+                let actual = io(file.metadata())?.len();
+                if now != new_header
+                    || !(271360..=mailcraft_pst::writer::MAX_FILE_BYTES).contains(&end)
+                    || !(end - 0x4400).is_multiple_of(253952)
+                    || (actual != end && !(actual == old_len && end < old_len))
+                {
                     return Err("committed PST does not match its journal; both files were preserved".into());
+                }
+                if actual > end {
+                    io(file.set_len(end))?;
+                    io(file.sync_all())?;
                 }
                 committed = true;
             }
@@ -279,7 +289,10 @@ impl Transaction {
             }
             write_at(&mut self.file, p.offset, &p.after)?;
         }
-        io(self.file.set_len(plan.new_len))?;
+        // Until the commit marker is durable rollback still needs the old tail.
+        if plan.new_len >= plan.old_len {
+            io(self.file.set_len(plan.new_len))?;
+        }
         io(self.file.sync_all())?;
         write_at(&mut self.file, 0, &new_header)?;
         io(self.file.sync_all())?;
@@ -291,6 +304,10 @@ impl Transaction {
         let stats = IoStats { read: self.file.read, written: self.file.written, journal_read: j.read, journal_written: j.written };
         self.completed = true;
         self.journal = None;
+        if plan.new_len < plan.old_len {
+            io(self.file.set_len(plan.new_len))?;
+            io(self.file.sync_all())?;
+        }
         // A durable commit marker makes failed/late deletion harmless to recovery.
         if let Err(e) = std::fs::remove_file(journal_path(&self.path)).map_err(|e| e.to_string()).and_then(|_| sync_directory(&self.path)) {
             log::warn!("PST journal cleanup deferred: {e}");

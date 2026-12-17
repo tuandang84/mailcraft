@@ -10,6 +10,9 @@ use crate::header::{Bref, Header};
 use std::collections::{BTreeSet, HashMap};
 use std::io::Read;
 
+#[path = "compact.rs"]
+mod compact;
+
 #[cfg(test)]
 #[path = "update_tests.rs"]
 mod tests;
@@ -61,6 +64,7 @@ pub struct Update<W> {
     header: Vec<u8>,
     old_len: u64,
     eof: u64,
+    allocation_limit: u64,
     nbt: Bref,
     bbt: Bref,
     next_block: u64,
@@ -129,6 +133,7 @@ impl<W: Read + Write + Seek> Update<W> {
             header,
             old_len,
             eof: old_len,
+            allocation_limit: MAX_FILE_BYTES,
             nbt: h.nbt,
             bbt: h.bbt,
             next_block,
@@ -330,6 +335,9 @@ impl<W: Read + Write + Seek> Update<W> {
             let index = self.map_index;
             let base = AMAP_START.saturating_add(index.saturating_mul(AMAP_SPAN));
             let end = checked_end(base, AMAP_SPAN)?;
+            if end > self.allocation_limit {
+                return Err("PST maintenance allocation budget exhausted".into());
+            }
             let mut first = self.scan.get(&index).copied().unwrap_or(0);
             let map = self.map(index)?;
             while first.saturating_add(slots) <= 3968 {
@@ -671,7 +679,7 @@ impl<W: Read + Write + Seek> Update<W> {
     pub fn archive_unlisted_messages(&mut self, live: &BTreeSet<u32>) -> Result<usize> {
         let mut ids = Vec::new();
         let mut budget = MAX_NODES.saturating_mul(2);
-        self.message_ids(self.nbt, 0, &mut budget, &mut ids)?;
+        self.collect_ids(self.nbt, 0, &mut budget, &mut ids, 4)?;
         let mut archived = 0usize;
         for id in ids {
             if !live.contains(&id) {
@@ -681,7 +689,7 @@ impl<W: Read + Write + Seek> Update<W> {
         }
         Ok(archived)
     }
-    fn message_ids(&mut self, bref: Bref, depth: usize, budget: &mut usize, ids: &mut Vec<u32>) -> Result<()> {
+    fn collect_ids(&mut self, bref: Bref, depth: usize, budget: &mut usize, ids: &mut Vec<u32>, kind: u32) -> Result<()> {
         if depth > 16 || *budget == 0 {
             return Err("PST message index traversal exceeds its limit".into());
         }
@@ -691,11 +699,11 @@ impl<W: Read + Write + Seek> Update<W> {
             *budget = budget.checked_sub(1).ok_or("PST message index traversal exceeds its limit")?;
             if page.level == 0 {
                 let id = u32le(&e, 0)?;
-                if id & 31 == 4 {
+                if id & 31 == kind {
                     ids.push(id);
                 }
             } else {
-                self.message_ids(Bref { bid: u64le(&e, 8)?, ib: u64le(&e, 16)? }, depth.saturating_add(1), budget, ids)?;
+                self.collect_ids(Bref { bid: u64le(&e, 8)?, ib: u64le(&e, 16)? }, depth.saturating_add(1), budget, ids, kind)?;
             }
         }
         Ok(())
@@ -863,6 +871,9 @@ impl<W: Read + Write + Seek> Update<W> {
         b
     }
     pub fn prepare(mut self) -> Result<Commit> {
+        self.finish_update(false)
+    }
+    fn finish_update(&mut self, trim: bool) -> Result<Commit> {
         let nbt = self.flush_tree(0x81, self.nbt, None)?;
         let bbt = self.flush_tree(0x80, self.bbt, None)?;
         // Space released by this transaction is never allocated until a subsequent commit.
@@ -882,6 +893,9 @@ impl<W: Read + Write + Seek> Update<W> {
                 *map.get_mut(s / 8).ok_or("PST free outside map")? &= !(0x80 >> (s % 8));
             }
         }
+        if trim {
+            self.trim_tail()?;
+        }
         // Materialize extension sparsely; no zeroing of existing mailbox data.
         if self.eof > self.old_len {
             self.write_at(self.eof.saturating_sub(1), &[0])?;
@@ -900,6 +914,14 @@ impl<W: Read + Write + Seek> Update<W> {
             let old_free =
                 if base < self.old_len { before.get(..496).ok_or("short PST map")?.iter().map(|b| b.count_zeros() as u64 * 64).sum() } else { 0 };
             let slots: u32 = after.iter().map(|b| b.count_zeros()).sum();
+            if base >= self.eof {
+                free = free.checked_sub(old_free).ok_or("invalid PST free space")?;
+                density.remove(&index);
+                continue;
+            }
+            if before.get(..496) == Some(after.as_slice()) && base < self.old_len {
+                continue;
+            }
             free = free
                 .checked_sub(old_free)
                 .ok_or("PST free-space counter underflow")?
@@ -951,7 +973,7 @@ impl<W: Read + Write + Seek> Update<W> {
         set(&mut self.header, 524, &crc.to_le_bytes())?;
         let crc = crc32(self.header.get(8..479).ok_or("PST header too short")?);
         set(&mut self.header, 4, &crc.to_le_bytes())?;
-        pages.push(Infrastructure { offset: 0, before, after: self.header });
+        pages.push(Infrastructure { offset: 0, before, after: std::mem::take(&mut self.header) });
         Ok(Commit { old_len: self.old_len, new_len: self.eof, bytes_read: self.read.saturating_add(564), bytes_written: self.written, pages })
     }
 }

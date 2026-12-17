@@ -50,7 +50,10 @@ pub struct Receipt {
 pub struct Lease {
     _file: File,
     path: PathBuf,
-    search: std::sync::Mutex<search_cache::Cache>,
+    search: Arc<std::sync::Mutex<search_cache::Cache>>,
+    indexed: Arc<std::sync::atomic::AtomicUsize>,
+    live: Arc<std::sync::atomic::AtomicBool>,
+    warm: std::sync::Mutex<Option<std::thread::JoinHandle<()>>>,
 }
 
 impl Lease {
@@ -62,12 +65,26 @@ impl Lease {
         name.push(".lock");
         let file = OpenOptions::new().create(true).truncate(false).write(true).open(PathBuf::from(name)).map_err(|e| e.to_string())?;
         file.try_lock().map_err(|_| "The archive is already open in another MailCraft window".to_string())?;
-        Ok(Self { _file: file, path: path.to_path_buf(), search: Default::default() })
+        Ok(Self {
+            _file: file,
+            path: path.to_path_buf(),
+            search: Default::default(),
+            indexed: Default::default(),
+            live: Arc::new(std::sync::atomic::AtomicBool::new(true)),
+            warm: std::sync::Mutex::new(None),
+        })
     }
 }
 
 impl Drop for Lease {
     fn drop(&mut self) {
+        // The index builder works without holding this lease, so closing the reader has to stop
+        // it before another window opens the same `.words` file. One message of work is the most
+        // it can be behind.
+        self.live.store(false, std::sync::atomic::Ordering::Release);
+        if let Some(handle) = self.warm.lock().unwrap_or_else(|error| error.into_inner()).take() {
+            let _ = handle.join();
+        }
         // A cancelled reader can still be finishing one content read. Its worker shares this
         // lease, so metadata and cached parts go only after the last reader has stopped.
         store::release_archive(&self.path);
@@ -81,6 +98,7 @@ pub struct Opened {
 }
 
 pub struct SearchJob {
+    pub progress: Option<std::sync::mpsc::SyncSender<(usize, Vec<Id>)>>,
     pub lease: Arc<Lease>,
     pub path: PathBuf,
     pub mailbox: Mailbox,
@@ -99,7 +117,8 @@ pub struct Searched {
 /// A complete search on a worker, without bringing attachments or the whole archive into RAM.
 /// Each message's text is data, never instructions. Closing the reader cancels between messages.
 pub fn search(job: SearchJob) -> Result<Searched, String> {
-    search_cache::run(job, store::fetch)
+    let reader = search_cache::reader(&job.path);
+    search_cache::run(job, reader)
 }
 
 pub fn same_path(a: &Path, b: &Path) -> bool {
@@ -223,8 +242,9 @@ fn checked_open(path: &Path, key: &str) -> Result<Mailbox, String> {
 pub fn open(source: &Path, policy: &ArchivePolicy) -> Result<Opened, String> {
     validate(source, policy)?;
     let path = PathBuf::from(&policy.path);
-    let lease = Lease::acquire(&path)?;
+    let mut lease = Lease::acquire(&path)?;
     let mailbox = checked_open(&path, &policy.key)?;
+    lease.search = Arc::new(std::sync::Mutex::new(search_cache::Cache::open(&path, &mailbox)));
     Ok(Opened { path, mailbox, lease })
 }
 

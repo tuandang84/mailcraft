@@ -52,6 +52,75 @@ fn every_interrupted_infrastructure_write_rolls_back_and_reopens() {
 }
 
 #[test]
+fn interrupted_history_release_preserves_retained_content() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("history.pst");
+    fixture(&path);
+    let mut tx = Transaction::begin(&path).unwrap();
+    let mut update = Update::open(&mut tx.file).unwrap();
+    let roots = update.content_roots(0x21).unwrap();
+    update.patch_properties(0x21, 0, &[Value::text(0x3001, "Changed store")], &[]).unwrap();
+    let change = update.prepare().unwrap();
+    tx.commit(change).unwrap();
+    let before = std::fs::read(&path).unwrap();
+    let mut tx = Transaction::begin(&path).unwrap();
+    let mut update = Update::open(&mut tx.file).unwrap();
+    assert!(update.release_history().unwrap().0 > 0);
+    let c = update.prepare().unwrap();
+    tx.journal(&c).unwrap();
+    for p in &c.pages {
+        write_at(&mut tx.file, p.offset, &p.after).unwrap();
+    }
+    tx.file.sync_all().unwrap();
+    abandon(tx);
+    assert!(recover(&path).unwrap());
+    assert_eq!(&std::fs::read(&path).unwrap()[..564], &before[..564]);
+    assert!(Pst::retained_property(File::open(&path).unwrap(), roots, None, 0x3001, 4096).is_ok());
+}
+
+#[test]
+fn shrink_recovers_on_both_sides_of_the_durable_marker() {
+    for committed in [false, true] {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("shrink.pst");
+        let mut mb = crate::sample::mailbox(1_795_900_000, 420);
+        let id = *mb.messages.keys().next().unwrap();
+        std::sync::Arc::make_mut(mb.messages.get_mut(&id).unwrap()).attachments.push(mailcraft_model::Attachment::new(
+            "old.bin",
+            "application/octet-stream",
+            vec![73; 2_000_000],
+        ));
+        crate::store::save(&path, &mb).unwrap();
+        mb.messages.remove(&id);
+        crate::store::save(&path, &mb).unwrap();
+        let mut tx = Transaction::begin(&path).unwrap();
+        let mut update = Update::open(&mut tx.file).unwrap();
+        update.release_history().unwrap();
+        let release = update.prepare().unwrap();
+        tx.commit(release).unwrap();
+        let mut tx = Transaction::begin(&path).unwrap();
+        let c = Update::open(&mut tx.file).unwrap().pack().unwrap().unwrap();
+        let header = tx.journal(&c).unwrap();
+        for p in &c.pages {
+            write_at(&mut tx.file, p.offset, &p.after).unwrap();
+        }
+        tx.file.sync_all().unwrap();
+        if committed {
+            let j = tx.journal.as_mut().unwrap();
+            j.write_all(b"COMMIT02").unwrap();
+            j.write_all(&hash(&header)).unwrap();
+            j.sync_all().unwrap();
+        }
+        abandon(tx);
+        assert!(recover(&path).unwrap());
+        assert_eq!(std::fs::metadata(&path).unwrap().len(), if committed { c.new_len } else { c.old_len });
+        let mut actual = crate::store::open(&path).unwrap().mailbox;
+        crate::store::load_all(&path, &mut actual).unwrap();
+        assert_eq!(actual.messages.len(), mb.messages.len());
+    }
+}
+
+#[test]
 fn durable_commit_marker_recovers_new_state_and_cleanup_is_idempotent() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("committed.pst");

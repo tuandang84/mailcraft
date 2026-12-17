@@ -153,6 +153,10 @@ fn compact_pst_reclaims_deleted_pages_and_preserves_live_parts_and_undo() {
     // permanent deletion removes the live object but remains available in this session's Undo.
     s.run("mail.deletePermanently", &json!({"id": id})).unwrap();
     s.run("file.save", &json!({})).unwrap();
+    let bytes = std::fs::read(&path).unwrap();
+    let preview = s.run("file.compactPst", &json!({"preview":true})).unwrap();
+    assert!(preview["reclaimed"].as_u64().unwrap() > 1_000_000);
+    assert_eq!(bytes, std::fs::read(&path).unwrap());
     let report = s.run("file.compactPst", &json!({})).unwrap();
     assert!(report["reclaimed"].as_u64().unwrap() > 1_000_000, "{report}");
     assert!(s.can_undo());

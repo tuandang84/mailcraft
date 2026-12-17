@@ -701,6 +701,11 @@ fn main() {
     // Synthetic PST scripts can exercise the same separately owned archive reader as desktop.
     #[cfg(not(target_arch = "wasm32"))]
     {
+        services.preview_pst = Some(Box::new(|path| {
+            let (tx, rx) = std::sync::mpsc::channel();
+            let _ = tx.send(mailcraft_engine::store::preview_pst(&path).map(|v| serde_json::json!(v)));
+            rx
+        }));
         services.archive_copy = Some(Box::new(|job| {
             let (tx, rx) = std::sync::mpsc::channel();
             let _ = tx.send(mailcraft_engine::archive::copy(job));

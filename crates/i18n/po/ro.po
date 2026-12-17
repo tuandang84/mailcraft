@@ -5887,6 +5887,11 @@ msgstr "Introduceți o dată și o oră."
 msgid "Equation"
 msgstr "Ecuație"
 
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "Estimated space to reclaim: {size} MiB"
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt
 #, fuzzy
@@ -8069,6 +8074,11 @@ msgstr "Mărire indent"
 #. interface
 #: crates/ui-egui/src/backstage.rs
 msgid "Incremental background saves, verified PST compaction, and a Windows data-folder setting preserved across upgrades."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/archive.rs
+msgid "Indexed"
 msgstr ""
 
 #. interface

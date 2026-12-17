@@ -432,9 +432,13 @@ fn info(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
         ui.label(egui::RichText::new(place).color(t.text_dim));
     }
     if app.session.path.as_ref().is_some_and(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("pst"))) {
+        let estimate = crate::compact_pst::estimate(app);
+        if let Some(bytes) = estimate {
+            ui.label(crate::i18n::fmt(tl!("Estimated space to reclaim: {size} MiB"), &[("size", &format!("{:.1}", bytes as f64 / 1_048_576.0))]));
+        }
         let label = if app.compacting_pst.is_some() { tl!("Compacting PST…") } else { tl!("Compact PST Database") };
         let button = ui
-            .add_enabled(app.compacting_pst.is_none(), egui::Button::new(label))
+            .add_enabled(app.compacting_pst.is_none() && estimate != Some(0) && app.pst_preview.pending.is_none(), egui::Button::new(label))
             .on_hover_text(tl!("Reclaim obsolete database pages without removing mail. Deleted Items remain until you empty that folder."));
         app.hit.add("compactPst", 0, button.rect);
         if button.clicked()

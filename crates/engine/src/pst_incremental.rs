@@ -62,6 +62,41 @@ fn native_nodes(mb: &Mailbox, manifest: &Manifest, folders: &BTreeMap<u32, Folde
     Ok(nodes)
 }
 impl Disk {
+    pub(crate) fn maintain(&mut self, path: &Path) -> Result<()> {
+        for history in [true, false] {
+            let mut tx = transaction::Transaction::begin(path)?;
+            let mut header = vec![0; 564];
+            tx.file.seek(std::io::SeekFrom::Start(0)).and_then(|_| tx.file.read_exact(&mut header)).map_err(|e| e.to_string())?;
+            if header != self.header {
+                return Err("PST changed before compaction".into());
+            }
+            let mut update = Update::open(&mut tx.file)?;
+            let mut refs = HashMap::new();
+            let plan = if history {
+                if update.release_history()?.0 == 0 {
+                    continue;
+                }
+                for saved in self.messages.values() {
+                    refs.extend(content::locations(update.content_roots(saved.nid)?, &saved.stored)?);
+                }
+                update.prepare()?
+            } else {
+                let Some(plan) = update.pack()? else { break };
+                plan
+            };
+            if plan.new_len.saturating_sub(plan.old_len) > 32 << 20 {
+                return Err("PST maintenance temporary space limit".into());
+            }
+            let new_header = plan.pages.iter().find(|p| p.offset == 0).ok_or("missing header")?.after.clone();
+            tx.commit(plan)?;
+            self.header = new_header;
+            if history {
+                content::forget(path);
+                content::register(path, refs, true);
+            }
+        }
+        Ok(())
+    }
     pub(super) fn opened(path: &Path, manifest: Manifest, mb: &Mailbox, stored: BTreeMap<Id, StoredMessage>) -> Result<Self> {
         let (_, mut folders) = projection(mb, Some(&manifest))?;
         let mids: BTreeMap<_, _> = manifest.messages.iter().copied().collect();

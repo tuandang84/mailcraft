@@ -127,13 +127,18 @@ from the web, connect to mail servers or save read marks. Archives remain subjec
 PST limits below. Removing messages does not itself shrink an existing PST; **Compact PST**
 reclaims retained space after a transfer.
 Archive searches run in the background after a brief typing pause; Enter starts them immediately.
-The first body search reads searchable text only. Later word searches reuse an in-memory index
-bounded to 50,000 messages, 250,000 distinct words and eight million word/message entries while
-the reader stays open. Phrases check the original text, and content beyond the index budget is
-still scanned. Searches do not write the PST or a search-index file.
-Ordinary transfers update the two existing PSTs in bounded transactions without making full
-mailbox backups. Compacting writes one temporary replacement containing only retained data,
-verifies it and replaces the working file; it does not leave a second PST behind.
+The archive viewer builds a private `.words` file beside the PST in background batches. Treat
+it as private mail. It can be rebuilt after removal with the viewer closed. Message fingerprints
+invalidate changed entries. Phrase candidates and unindexed messages are checked against text.
+While a search runs, the displayed count and matches are provisional. The PST stays read-only.
+
+File → Info estimates reclaimable space in the open working PST. Compaction releases obsolete
+history, moves high blocks into committed holes, then truncates only after the journal commit
+is durable. Fragmentation and space for index pages can reduce the actual saving. The desktop
+caps maintenance workspace at 256 MiB, including the journal, temporary extension and retained
+Undo parts; a larger Undo history asks for the mailbox to be reopened first. The desktop
+checks after two minutes without input and attempts automatic compaction when the estimate
+exceeds 20% of the file, at most once a day per run. Keep a `.txn` beside its PST if interrupted.
 
 ## Preview limits
 

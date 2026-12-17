@@ -75,6 +75,7 @@ impl Fixture {
 
     fn job(&self, query: &str) -> SearchJob {
         SearchJob {
+            progress: None,
             lease: self.lease.clone(),
             path: self.lease.path.clone(),
             mailbox: self.mailbox.clone(),
@@ -83,6 +84,96 @@ impl Fixture {
             now: 1_800_000_000,
             zone: mailcraft_time::Zone::fixed(0).unwrap(),
             cancel: Arc::default(),
+        }
+    }
+}
+
+#[test]
+fn persisted_index_survives_reopen_and_rejects_stale_or_damaged_records() {
+    let mut f = Fixture::new(20);
+    let path = f.lease.path.clone();
+    let reopen = |f: &Fixture| {
+        *f.lease.search.lock().unwrap() = Cache::open(&path, &f.mailbox);
+    };
+    reopen(&f);
+    assert_eq!(f.search("body:steel").ids.len(), 20);
+    reopen(&f);
+    assert_eq!(f.search("body:brack").ids.len(), 20);
+    assert!(f.read.borrow().is_empty());
+    let m = Arc::make_mut(f.mailbox.messages.values_mut().next().unwrap());
+    m.kept = None;
+    m.body.text = "changedword".into();
+    reopen(&f);
+    assert_eq!(f.search("body:steel").ids.len(), 19);
+    assert_eq!(f.search("body:changedword").ids.len(), 1);
+    std::fs::write(crate::store::words_file(&path), b"corrupt").unwrap();
+    reopen(&f);
+    assert_eq!(f.search("body:steel").ids.len(), 19);
+    assert_eq!(f.read.borrow().len(), 38);
+}
+
+#[test]
+#[ignore = "synthetic PST timing check; run explicitly with --ignored --nocapture"]
+fn persisted_pst_search_timing() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("timing.pst");
+    let mut mailbox = Mailbox::with_local_account("Invented owner", "owner@example.org");
+    let account = mailbox.accounts.first().unwrap().id;
+    let folder = mailbox.folder_of_kind(account, FolderKind::Inbox).unwrap();
+    for i in 0..15_000 {
+        mailbox
+            .add_message(Message {
+                account,
+                folder,
+                subject: format!("Synthetic supplier {i}"),
+                body: Body { text: format!("Café steel bracket {i}. {}", "Invented quantities and unit prices. ".repeat(20)), ..Default::default() },
+                ..Default::default()
+            })
+            .unwrap();
+    }
+    crate::store::save(&path, &mailbox).unwrap();
+    drop(mailbox);
+    let mut mailbox = crate::store::open(&path).unwrap().mailbox;
+    let mut lease = Lease::acquire(&path).unwrap();
+    lease.search = Arc::new(std::sync::Mutex::new(Cache::open(&path, &mailbox)));
+    let mut lease = Arc::new(lease);
+    for (label, query, expected) in [
+        ("cold", "body:steel", 15_000),
+        ("warm", "body:brack", 15_000),
+        ("reopened", "body:cafe", 15_000),
+        ("phrase", "body:\"steel bracket\"", 15_000),
+    ] {
+        if label == "reopened" {
+            drop(lease);
+            let mut reopened = Lease::acquire(&path).unwrap();
+            mailbox = crate::store::open(&path).unwrap().mailbox;
+            reopened.search = Arc::new(std::sync::Mutex::new(Cache::open(&path, &mailbox)));
+            lease = Arc::new(reopened);
+        }
+        let job = SearchJob {
+            progress: None,
+            lease: lease.clone(),
+            path: path.clone(),
+            mailbox: mailbox.clone(),
+            query: query.into(),
+            prefs: Default::default(),
+            now: 1_700_000_000,
+            zone: mailcraft_time::Zone::fixed(0).unwrap(),
+            cancel: Arc::new(AtomicBool::new(false)),
+        };
+        let fetch = reader(&path);
+        let reads = Cell::new(0usize);
+        let start = std::time::Instant::now();
+        let result = run(job, |p, r| {
+            reads.set(reads.get() + 1);
+            fetch(p, r)
+        })
+        .unwrap();
+        println!("synthetic PST {label}: {:.2} ms, {} content reads", start.elapsed().as_secs_f64() * 1000.0, reads.get());
+        assert_eq!(result.ids.len(), expected);
+        assert_eq!(result.unreadable, 0);
+        if matches!(label, "warm" | "reopened") {
+            assert_eq!(reads.get(), 0);
         }
     }
 }

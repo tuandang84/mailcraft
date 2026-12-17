@@ -415,6 +415,7 @@ fn archive_search_reads_deferred_text_without_loading_attachments_or_writing_fil
     let lease = Arc::new(opened.lease);
     for (query, expected) in [("body:invented", 133), ("body:\"Body 132\"", 1), ("Hidden synthetic preheader", 133), ("subject:fixture", 0)] {
         let found = archive::search(archive::SearchJob {
+            progress: None,
             lease: lease.clone(),
             path: opened.path.clone(),
             mailbox: opened.mailbox.clone(),
@@ -429,6 +430,7 @@ fn archive_search_reads_deferred_text_without_loading_attachments_or_writing_fil
         assert_eq!(found.ids.len(), expected, "{query}");
     }
     let cancelled = archive::search(archive::SearchJob {
+        progress: None,
         lease: lease.clone(),
         path: opened.path.clone(),
         mailbox: opened.mailbox,

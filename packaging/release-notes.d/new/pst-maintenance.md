@@ -1,0 +1,1 @@
+- Archive search remembers indexed words across sessions and shows matches while scanning. File → Info estimates space recoverable by in-place PST compaction.

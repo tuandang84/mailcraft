@@ -46,8 +46,8 @@ archive is closed; it does not change server-account retention or the underlying
 Its icon sits below Notes in the left toolbar. The reader opens a populated folder and shows
 each account's and folder's archived message count, including zero for empty copied folders.
 Archive search waits for a short pause in typing, or Enter, then runs on a background worker.
-It reads searchable text without HTML or attachments and reuses a bounded word index until the
-reader closes; exact phrases still check the original text. Large uncached archives need an
+It reads searchable text without HTML or attachments and reuses a private `.words` index across
+sessions. Exact phrases still check the original text. Large uncached archives need an
 initial text scan, and entries beyond the cache budget continue to be searched from disk.
 
 ## Ranked

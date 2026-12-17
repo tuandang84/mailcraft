@@ -36,7 +36,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("file.exportContacts", "Export Contacts", "File › Open & Export", export_contacts).pure().params(r#"{"ids"?: [number], "path"?: string} — .vcf"#),
         CommandSpec::new("file.info", "Info", "File › Info", info).pure(),
         CommandSpec::new("file.compactPst", "Compact PST", "File › Info", compact_pst).pure()
-            .params(r#"{} — rewrites the open working PST atomically to reclaim obsolete database pages; preserves mail and Undo; answers before, after and reclaimed bytes"#)
+            .params(r#"{"preview"?:bool} — estimate or reclaim obsolete pages in place, preserving mail and Undo. Answers before, after and reclaimed bytes."#)
             .when(pst_open),
         CommandSpec::new("file.options", "Options", "File", options).pure().params(
             r#"{"clock"?: "auto" (the interface language's) | "12" | "24" (independent of the language), "twelveHour"?: bool, "weekStart"?: "sun"|"mon"|…, "workDays"?: ["mon",…], "workStart"?: 0-23, "workEnd"?: 1-24, "markReadOnOpen"?: bool, "defaultReminder"?: minutes | null, "quoteOnReply"?: bool, "autoLists"?: bool, "previewLines"?: 0-3, "syncLimit"?: number, "syncMinutes"?: 0-1440 (0: only when asked)}"#,
@@ -351,11 +351,14 @@ fn pst_open(s: &Session) -> Option<&'static str> {
     }
 }
 
-fn compact_pst(s: &mut Session, _: &Value) -> CmdResult {
+fn compact_pst(s: &mut Session, _params: &Value) -> CmdResult {
     #[cfg(not(target_arch = "wasm32"))]
     {
         refuse_while_importing(s)?;
         let path = s.path.as_ref().ok_or_else(|| bad("open a working PST first"))?;
+        if p::bool(_params, "preview") == Some(true) {
+            return Ok(json!(crate::store::preview_pst(path).map_err(fail)?));
+        }
         let report = crate::store::compact_pst(path, &s.mailbox).map_err(fail)?;
         s.dirty = false;
         s.note_saved();

@@ -28,6 +28,8 @@ pub(crate) struct State {
 }
 
 struct Search {
+    progress: Option<Receiver<(usize, Vec<mailcraft_model::Id>)>>,
+    scanned: usize,
     query: String,
     ready_at: Option<f64>,
     pending: Option<Receiver<Result<engine::Searched, String>>>,
@@ -37,7 +39,15 @@ struct Search {
 
 impl Search {
     fn waiting(query: String, ready_at: f64) -> Self {
-        Self { query, ready_at: Some(ready_at), pending: None, cancel: Arc::default(), found: engine::Searched { ids: Vec::new(), unreadable: 0 } }
+        Self {
+            progress: None,
+            scanned: 0,
+            query,
+            ready_at: Some(ready_at),
+            pending: None,
+            cancel: Arc::default(),
+            found: engine::Searched { ids: Vec::new(), unreadable: 0 },
+        }
     }
 
     fn running(&self) -> bool {
@@ -196,7 +206,9 @@ fn rows(app: &mut MailApp, lease: &Arc<engine::Lease>) -> Result<Vec<mailcraft_m
     if app.archive.search.as_ref().is_some_and(|search| search.ready_at.is_some_and(|ready_at| now >= ready_at)) {
         let worker = app.services.archive_search.as_ref().ok_or_else(|| tl!("Archive search is not available here").to_string())?;
         let cancel = Arc::new(AtomicBool::new(false));
+        let (tx, rx) = std::sync::mpsc::sync_channel(1);
         let job = engine::SearchJob {
+            progress: Some(tx),
             lease: lease.clone(),
             path: app.session.path.clone().ok_or_else(|| tl!("Open the archive first").to_string())?,
             mailbox: app.session.mailbox.clone(),
@@ -208,11 +220,16 @@ fn rows(app: &mut MailApp, lease: &Arc<engine::Lease>) -> Result<Vec<mailcraft_m
         };
         if let Some(search) = &mut app.archive.search {
             search.pending = Some(worker(job));
+            search.progress = Some(rx);
             search.cancel = cancel;
             search.ready_at = None;
         }
     }
     if let Some(search) = &mut app.archive.search {
+        if let Some((done, ids)) = search.progress.as_ref().and_then(|rx| rx.try_recv().ok()) {
+            search.scanned = done;
+            search.found.ids = ids;
+        }
         let result = search.pending.as_ref().and_then(|rx| match rx.try_recv() {
             Ok(result) => Some(result),
             Err(TryRecvError::Empty) => None,
@@ -220,6 +237,8 @@ fn rows(app: &mut MailApp, lease: &Arc<engine::Lease>) -> Result<Vec<mailcraft_m
         });
         if let Some(result) = result {
             search.pending = None;
+            search.progress = None;
+            search.found.ids.clear();
             search.found = result?;
         }
         return Ok(search.found.ids.clone());
@@ -291,7 +310,9 @@ pub(crate) fn poll(app: &mut MailApp, ctx: &egui::Context) {
                 viewer.ui.attachment_preview_without_warning = app.ui.attachment_preview_without_warning.clone();
                 // Only this worker reads the separately locked archive, never a mail server.
                 viewer.services.archive_search = app.services.archive_search.clone();
-                app.archive.viewer = Some(Viewer { app: Box::new(viewer), layer: None, lease: Arc::new(opened.lease) });
+                let lease = Arc::new(opened.lease);
+                lease.warm(viewer.session.mailbox.clone());
+                app.archive.viewer = Some(Viewer { app: Box::new(viewer), layer: None, lease });
                 app.status(tl!("Archive open for reading. Mail continues in the working mailbox."));
             }
             Err(error) => app.status(error),
@@ -430,6 +451,14 @@ fn viewer_ui(app: &mut MailApp, ui: &mut Ui, lease: &Arc<engine::Lease>) {
     let t = crate::theme::Tokens::get(ui.ctx());
     let counts = app.session.folder_counts();
     ui.label(tl!("Read, search and open attachments here. Your working mailbox continues to send and receive."));
+    let total = app.session.mailbox.messages.len();
+    if total > 0 && lease.indexed() < total {
+        ui.horizontal(|ui| {
+            ui.label(tl!("Indexed"));
+            ui.label(format!("{} / {total}", lease.indexed()));
+        });
+        ui.ctx().request_repaint_after(std::time::Duration::from_millis(500));
+    }
     ui.horizontal(|ui| {
         ui.label(tl!("Search archive:"));
         let mut query = app.session.view.search.clone();
@@ -510,6 +539,7 @@ fn viewer_ui(app: &mut MailApp, ui: &mut Ui, lease: &Arc<engine::Lease>) {
             if let Some(search) = &app.archive.search {
                 if search.running() {
                     ui.label(tl!("Searching all archive message text…"));
+                    ui.add(egui::ProgressBar::new(search.scanned as f32 / total.max(1) as f32).show_percentage());
                     ui.ctx().request_repaint_after(std::time::Duration::from_millis(100));
                 }
                 if search.found.unreadable > 0 {
