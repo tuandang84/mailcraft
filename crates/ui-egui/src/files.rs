@@ -677,6 +677,21 @@ pub(crate) fn save_opened(app: &mut MailApp, window: u64, m: &mailcraft_model::M
     );
 }
 
+pub(crate) fn save_opened_attachment(app: &mut MailApp, window: u64, index: usize, part: &mailcraft_model::Attachment) {
+    let name = mailcraft_engine::opening::save_name(&part.name);
+    if let Some(save) = &app.services.download {
+        if let Err(e) = save(&name, &part.data) {
+            app.status(e);
+        }
+        return;
+    }
+    let _ = ask(
+        app,
+        FileDialogRequest::Save { name },
+        AfterPick::Export { command: "ui.saveWindowMessage".into(), params: json!({"window":window,"attachment":index}) },
+    );
+}
+
 /// Whether `text` is a `mailto:` link, by its scheme.
 fn is_mailto_link(text: &str) -> bool {
     text.trim().get(..7).is_some_and(|scheme| scheme.eq_ignore_ascii_case("mailto:"))

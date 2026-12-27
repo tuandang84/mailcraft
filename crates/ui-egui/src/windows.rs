@@ -520,7 +520,16 @@ fn move_opened(app: &mut MailApp, p: &Value) -> Result<Value, String> {
 fn save_opened(app: &mut MailApp, p: &Value) -> Result<Value, String> {
     let window = opened_file(app, p)?;
     let What::File { message, bytes } = &window.what else { return Err(tl!("No window shows a message file").to_string()) };
-    let name = mailcraft_engine::cmd::file::eml_name(message);
+    let (name, bytes) = if let Some(index) = p.get("attachment") {
+        let part = index
+            .as_u64()
+            .and_then(|n| usize::try_from(n).ok())
+            .and_then(|n| message.attachments.get(n))
+            .ok_or_else(|| tl!("Attachment not found").to_string())?;
+        (mailcraft_engine::opening::save_name(&part.name), &part.data)
+    } else {
+        (mailcraft_engine::cmd::file::eml_name(message), bytes)
+    };
     match p.get("path").and_then(Value::as_str) {
         #[cfg(not(target_arch = "wasm32"))]
         Some(path) => {
@@ -1460,7 +1469,7 @@ fn contents(app: &mut MailApp, ui: &mut Ui, id: u64, what: &mut What, own_keys: 
             egui::Panel::top(egui::Id::unique(("mailcraft-window-actions", id)))
                 .resizable(false)
                 .frame(egui::Frame::NONE.fill(t.ribbon).inner_margin(egui::Margin::symmetric(10, 5)))
-                .show(ui, |ui| asked = crate::opened_message::bar(app, ui));
+                .show(ui, |ui| asked = crate::opened_message::bar(app, ui, &m));
             let scope = app.hit.scope(id);
             egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.surface)).show(ui, |ui| {
                 crate::reading::show_file_message(app, ui, &m, Place::Window(id));
@@ -1468,6 +1477,11 @@ fn contents(app: &mut MailApp, ui: &mut Ui, id: u64, what: &mut What, own_keys: 
             app.hit.scope(scope);
             if asked.save {
                 crate::files::save_opened(app, id, &m, bytes);
+            }
+            if let Some(index) = asked.attachment
+                && let Some(part) = m.attachments.get(index)
+            {
+                crate::files::save_opened_attachment(app, id, index, part);
             }
             // Filed: from now on the window is about the message in its folder.
             if let Some(folder) = asked.folder {

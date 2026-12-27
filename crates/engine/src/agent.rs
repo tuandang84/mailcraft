@@ -733,6 +733,8 @@ const NEVER: &[&str] = &[
     // A message file the owner opened, kept or written out: the owner's own doing (#515).
     "ui.moveWindowMessage",
     "ui.saveWindowMessage",
+    "ui.localArchive",
+    "ui.copyToLocalArchive",
     // Anything an agent chooses onto the owner's clipboard.
     "ui.copyLinkAddress",
     "ui.copySelection",

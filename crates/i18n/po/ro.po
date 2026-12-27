@@ -165,6 +165,11 @@ msgstr "„{subject}” rămâne în folderul Amânate: serverul nu l-a mutat î
 msgid "'{subject}' stays where it was moved: it is Digitally signed or Encrypted, and its copy in the mailbox it came from was removed while the copy it was first moved out of keeps the bytes it came as. Move it back to put it there again."
 msgstr "„{subject}” rămâne unde a fost mutat: este semnat digital sau criptat, iar copia lui din cutia poștală de unde a venit a fost eliminată, în timp ce copia din care a fost mutat întâi păstrează octeții cu care a sosit. Mutați-l înapoi ca să ajungă din nou acolo."
 
+#. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "(No subject)"
+msgstr ""
+
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarSpeech.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarWeek.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TodayScreen.kt crates/ui-egui/src/calendar_view.rs
 #, fuzzy
@@ -1486,6 +1491,11 @@ msgstr "Toate conturile"
 msgid "All day"
 msgstr "Toată ziua"
 
+#. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "All folders"
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsModel.kt
 #, fuzzy
@@ -2119,6 +2129,11 @@ msgstr ""
 msgid "Archive workers are not available here"
 msgstr ""
 
+#. command label, interface
+#: crates/ui-egui/src/lib.rs crates/ui-egui/src/local_archive.rs crates/ui-egui/src/nav.rs
+msgid "Archive · Zstd 6"
+msgstr ""
+
 #. interface
 #: crates/ui-egui/src/archive.rs
 msgid "Archived {n} message. Saving the working mailbox…"
@@ -2460,6 +2475,11 @@ msgstr[2] "S-au atașat {n} de fișiere"
 #, fuzzy
 msgid "Attachment keywords"
 msgstr "Cuvinte cheie pentru atașamente"
+
+#. interface
+#: crates/ui-egui/src/windows.rs
+msgid "Attachment not found"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/reading.rs
@@ -4286,6 +4306,16 @@ msgid "Copy problems"
 msgstr "Copiere probleme"
 
 #. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "Copy selected mail from mailbox"
+msgstr ""
+
+#. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Copy selected message to Archive · Zstd 6"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/calendar_view.rs
 #, fuzzy
 msgid "Copy takes no parameters: it copies what is selected"
@@ -4318,6 +4348,11 @@ msgstr "Copiere în dosar"
 #. interface
 #: crates/ui-egui/src/archive.rs
 msgid "Copying an older conversation to the archive. Its messages stay here until the whole conversation is verified."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "Could not export this message"
 msgstr ""
 
 #. interface
@@ -8720,6 +8755,11 @@ msgid "Keeping a copy of what was sent"
 msgstr "Se păstrează o copie a ce s-a trimis"
 
 #. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "Keeps the original in the working mailbox"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Kept Public key"
@@ -11453,6 +11493,11 @@ msgstr "Nicio informație"
 #, fuzzy
 msgid "No key imported here has that fingerprint"
 msgstr "Nicio cheie importată aici nu are această amprentă"
+
+#. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "No local archive configured"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/lib.rs
@@ -15178,6 +15223,11 @@ msgid "Save as iCalendar…"
 msgstr "Salvare ca iCalendar…"
 
 #. interface
+#: crates/ui-egui/src/opened_message.rs
+msgid "Save attachment"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/compose.rs
 #, fuzzy
 msgid "Save draft"
@@ -15546,6 +15596,11 @@ msgstr "Căutare persoane"
 #. interface
 #: crates/ui-egui/src/productivity.rs
 msgid "Search query"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "Search subject or sender"
 msgstr ""
 
 #. interface

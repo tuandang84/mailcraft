@@ -720,7 +720,7 @@ fn module_delete(app: &MailApp) -> Option<&'static str> {
 /// function keys) also work while typing, except the ones text editing needs.
 pub fn global_shortcuts(app: &mut MailApp, ctx: &egui::Context) {
     #[cfg(not(target_arch = "wasm32"))]
-    if crate::archive::has_keyboard(app, ctx) {
+    if crate::archive::has_keyboard(app, ctx) || app.local_archive.as_ref().is_some_and(|v| v.layer == Some(active(ctx))) {
         return;
     }
     if !takes_commands(app) {

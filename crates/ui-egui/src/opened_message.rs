@@ -9,7 +9,7 @@
 //! The message goes through the display path of every message (`crates/html`, the same checks);
 //! its own pictures (`cid:`) are shown and pictures on the web are never fetched for it (it has no
 //! folder or sender record to judge by: file it to have them asked about). Its attachments are
-//! listed; they are opened and saved once the message is filed.
+//! listed and can be saved without filing the message.
 
 use std::sync::Arc;
 
@@ -76,12 +76,13 @@ pub(crate) fn file_into(app: &mut MailApp, bytes: &[u8], folder: u64) -> Result<
 /// What the bar of the window asks.
 #[derive(Default)]
 pub(crate) struct Asked {
+    pub attachment: Option<usize>,
     pub folder: Option<u64>,
     pub save: bool,
 }
 
 /// The bar of a window of a message file: Move to Folder, Save As.
-pub(crate) fn bar(app: &mut MailApp, ui: &mut Ui) -> Asked {
+pub(crate) fn bar(app: &mut MailApp, ui: &mut Ui, message: &Message) -> Asked {
     let mut asked = Asked::default();
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing = egui::vec2(2.0, 0.0);
@@ -90,6 +91,18 @@ pub(crate) fn bar(app: &mut MailApp, ui: &mut Ui) -> Asked {
         });
         if crate::widgets::icon_text_button(ui, "save", tl!("Save As…"), true).clicked() {
             asked.save = true;
+        }
+        if !message.attachments.is_empty() {
+            ui.menu_button(tl!("Save attachment"), |ui| {
+                egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
+                    for (index, part) in message.attachments.iter().enumerate() {
+                        if ui.button(mailcraft_engine::opening::file_name(&part.name)).clicked() {
+                            asked.attachment = Some(index);
+                            ui.close();
+                        }
+                    }
+                });
+            });
         }
     });
     asked

@@ -164,6 +164,11 @@ msgstr "'{subject}' blijft in de map Uitgesteld: de server wilde het niet terugz
 msgid "'{subject}' stays where it was moved: it is Digitally signed or Encrypted, and its copy in the mailbox it came from was removed while the copy it was first moved out of keeps the bytes it came as. Move it back to put it there again."
 msgstr "'{subject}' blijft waar die is verplaatst: die is digitaal ondertekend of versleurd, en de kopie in het postvak waarvandaan die kwam, is verwijderd, terwijl de kopie waaruit die eerst werd verplaatst de bytes behoudt zoals die aankw. Verplaats die terug om die daar weer te zetten."
 
+#. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "(No subject)"
+msgstr ""
+
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarSpeech.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarWeek.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TodayScreen.kt crates/ui-egui/src/calendar_view.rs
 #, fuzzy
@@ -1456,6 +1461,11 @@ msgstr "Alle accounts"
 msgid "All day"
 msgstr "Hele dag"
 
+#. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "All folders"
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsModel.kt
 #, fuzzy
@@ -2054,6 +2064,11 @@ msgstr ""
 msgid "Archive workers are not available here"
 msgstr ""
 
+#. command label, interface
+#: crates/ui-egui/src/lib.rs crates/ui-egui/src/local_archive.rs crates/ui-egui/src/nav.rs
+msgid "Archive · Zstd 6"
+msgstr ""
+
 #. interface
 #: crates/ui-egui/src/archive.rs
 msgid "Archived {n} message. Saving the working mailbox…"
@@ -2381,6 +2396,11 @@ msgstr[1] "{n} bestanden bijgevoegd"
 #, fuzzy
 msgid "Attachment keywords"
 msgstr "Trefwoorden voor bijlagen"
+
+#. interface
+#: crates/ui-egui/src/windows.rs
+msgid "Attachment not found"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/reading.rs
@@ -4138,6 +4158,16 @@ msgid "Copy problems"
 msgstr "Problemen kopiëren"
 
 #. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "Copy selected mail from mailbox"
+msgstr ""
+
+#. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Copy selected message to Archive · Zstd 6"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/calendar_view.rs
 #, fuzzy
 msgid "Copy takes no parameters: it copies what is selected"
@@ -4168,6 +4198,11 @@ msgstr "Kopiëren naar map"
 #. interface
 #: crates/ui-egui/src/archive.rs
 msgid "Copying an older conversation to the archive. Its messages stay here until the whole conversation is verified."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "Could not export this message"
 msgstr ""
 
 #. interface
@@ -8393,6 +8428,11 @@ msgid "Keeping a copy of what was sent"
 msgstr "Een kopie bewaren van wat is verzonden"
 
 #. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "Keeps the original in the working mailbox"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Kept Public key"
@@ -11035,6 +11075,11 @@ msgstr "Geen informatie"
 #, fuzzy
 msgid "No key imported here has that fingerprint"
 msgstr "Geen hier geïmporteerde sleutel heeft die vingerafdruk"
+
+#. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "No local archive configured"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/lib.rs
@@ -14645,6 +14690,11 @@ msgid "Save as iCalendar…"
 msgstr "Opslaan als iCalendar…"
 
 #. interface
+#: crates/ui-egui/src/opened_message.rs
+msgid "Save attachment"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/compose.rs
 #, fuzzy
 msgid "Save draft"
@@ -15003,6 +15053,11 @@ msgstr "Personen zoeken"
 #. interface
 #: crates/ui-egui/src/productivity.rs
 msgid "Search query"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "Search subject or sender"
 msgstr ""
 
 #. interface

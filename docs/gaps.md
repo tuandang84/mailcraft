@@ -39,6 +39,8 @@ and attachments. To, Cc and Bcc start empty, with no added signature or reply/fo
 Double-clicking a table cell edits its text, with Undo; row/column editing, nested editable
 grids and the full range of received HTML layout remain unsupported.
 
+The Windows fork also supports a [local Zstandard archive](local-zstd.md) for Thunderbird snapshots. It searches sender and subject, with no background synchronization or full-body index.
+
 Local fork note for gap 8: the [rolling PST archive](local-pst-storage.md#rolling-nine-month-archive)
 keeps inactive local/POP3 conversations in a separately opened, read-only PST. A recent reply
 keeps the entire conversation in working data. This reduces the working metadata set while the

@@ -48,6 +48,7 @@ pub const TABLE: &[(&str, Class)] = &[
     ("mime", Class::Layer(2)),
     // The mailbox's messages as Internet messages, over `mime` (#1235).
     ("mime-model", Class::Layer(2)),
+    ("archive", Class::Layer(3)),
     ("ical", Class::Layer(2)),
     ("vcard", Class::Layer(2)),
     ("pst", Class::Layer(2)),

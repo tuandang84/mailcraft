@@ -1099,6 +1099,15 @@ pub fn folder_pane(app: &mut MailApp, ui: &mut Ui) {
         module_foot(app, ui);
         ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
         pane_top(app, ui, &t);
+        #[cfg(not(target_arch = "wasm32"))]
+        if !app.read_only && crate::local_archive::configured() {
+            ui.horizontal(|ui| {
+                ui.add_space(8.0);
+                if ui.selectable_label(app.local_archive.is_some(), tl!("Archive · Zstd 6")).clicked() {
+                    let _ = app.run("ui.localArchive", json!({}));
+                }
+            });
+        }
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
             // (Counted once per change to the mailbox, not at every frame: `Session::folder_counts`.)
             let counts = app.session.folder_counts();

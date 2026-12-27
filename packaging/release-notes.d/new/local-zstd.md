@@ -1,0 +1,1 @@
+- Windows: open the configured Archive · Zstd 6 from the folder pane, filter by sender, subject or source folder, and save messages and attachments without loading the whole archive.

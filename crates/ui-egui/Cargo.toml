@@ -35,6 +35,7 @@ skrifa = { workspace = true }
 zeroize = "1"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+mailcraft-archive = { path = "../archive" }
 # Colour emoji from the system's emoji face, drawn in its own colours (#832).
 epaint = { workspace = true, features = ["color_fonts"] }
 
