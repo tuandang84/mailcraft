@@ -1,0 +1,48 @@
+name: Windows x64
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: ci-ok
+    runs-on: windows-latest
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_RELEASE_LTO: 'false'
+      RUST_TEST_THREADS: '4'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+        with:
+          tool: cargo-deny@0.20.2
+      - run: cargo deny --locked --target x86_64-pc-windows-msvc check
+      - run: cargo run --locked --package xtask -- ci
+        env:
+          XTASK_CI_SKIP: wasm,deny
+      - name: Build Windows programs
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        run: cargo build --locked --release -p mailcraft -p mailcraft-cli -p mailcraft-archive
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: MailCraft-windows-x64
+          if-no-files-found: error
+          path: |
+            target/release/mailcraft.exe
+            target/release/mailcraft-cli.exe
+            target/release/mailcraft-archive.exe
+            LICENSE-APACHE
+            LICENSE-MIT
+            NOTICE
+            ATTRIBUTION.md
+            docs/local-zstd.md
