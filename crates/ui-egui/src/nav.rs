@@ -112,7 +112,7 @@ fn archive_button(app: &mut MailApp, ui: &mut Ui, size: egui::Vec2) {
         return;
     }
     let t = Tokens::get(ui.ctx());
-    let active = app.archive.viewer.is_some();
+    let active = app.archive.viewer.is_some() || (crate::local_archive::rolling(app).is_some() && app.local_archive.is_some());
     let enabled = !crate::archive::busy(app) && app.archive.opening.is_none();
     let label = if active { tl!("Close Archive") } else { tl!("Open Archive") };
     let (r, resp) = ui.add_enabled_ui(enabled, |ui| ui.allocate_exact_size(size, Sense::click())).inner;
@@ -1100,11 +1100,15 @@ pub fn folder_pane(app: &mut MailApp, ui: &mut Ui) {
         ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
         pane_top(app, ui, &t);
         #[cfg(not(target_arch = "wasm32"))]
-        if !app.read_only && crate::local_archive::configured() {
+        if !app.read_only && (crate::local_archive::configured() || crate::local_archive::rolling(app).is_some()) {
             ui.horizontal(|ui| {
                 ui.add_space(8.0);
                 if ui.selectable_label(app.local_archive.is_some(), tl!("Archive · Zstd 6")).clicked() {
-                    let _ = app.run("ui.localArchive", json!({}));
+                    if app.local_archive.is_some() {
+                        app.local_archive = None;
+                    } else if let Err(e) = app.run("ui.localArchive", json!({})) {
+                        app.status(e);
+                    }
                 }
             });
         }

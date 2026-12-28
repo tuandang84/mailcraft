@@ -14,8 +14,10 @@ use serde::Serialize;
 
 use crate::{Session, pst_store, store};
 
+mod rolling;
 #[path = "archive_search.rs"]
 mod search_cache;
+pub use rolling::compressed;
 
 pub const BATCH_MESSAGES: usize = 64;
 const BATCH_BYTES: u64 = 128 << 20;
@@ -132,8 +134,8 @@ pub fn configure(session: &mut Session, path: &Path, months: u8, enabled: bool) 
     if !session.mailbox.archive_owner.is_empty() {
         return Err("An archive cannot archive itself".into());
     }
-    if !path.is_absolute() || !pst_store::is_path(path) || path.as_os_str().len() > 32_000 || same_path(source, path) {
-        return Err("Choose a separate, absolute .pst archive path".into());
+    if !path.is_absolute() || !(pst_store::is_path(path) || compressed(path)) || path.as_os_str().len() > 32_000 || same_path(source, path) {
+        return Err("Choose a separate, absolute .pst or .sqlite archive path".into());
     }
     if !(1..=120).contains(&months) {
         return Err("Mail to keep must be between 1 and 120 months".into());
@@ -168,7 +170,7 @@ fn validate(source: &Path, policy: &ArchivePolicy) -> Result<(), String> {
     let archive = Path::new(&policy.path);
     if !pst_store::is_path(source)
         || !archive.is_absolute()
-        || !pst_store::is_path(archive)
+        || !(pst_store::is_path(archive) || compressed(archive))
         || same_path(source, archive)
         || !(1..=120).contains(&policy.keep_months)
         || store::Digest::parse(&policy.key).is_none()
@@ -196,7 +198,8 @@ fn eligible(mailbox: &Mailbox, m: &Message, cutoff: i64) -> bool {
         return false;
     }
     let original = mailbox.archive_policy.as_ref().and_then(|p| p.original_dates.get(&m.id)).is_some_and(|date| *date == m.date);
-    let date = if folder.kind == FolderKind::Sent || m.received == 0 || original { m.date } else { m.received };
+    let rolling = mailbox.archive_policy.as_ref().is_some_and(|p| compressed(Path::new(&p.path)));
+    let date = if folder.kind == FolderKind::Sent || m.received == 0 || original || (rolling && m.date != 0) { m.date } else { m.received };
     date != 0 && (-2_208_988_800..253_402_300_800).contains(&date) && date < cutoff
 }
 
@@ -240,6 +243,9 @@ fn checked_open(path: &Path, key: &str) -> Result<Mailbox, String> {
 }
 
 pub fn open(source: &Path, policy: &ArchivePolicy) -> Result<Opened, String> {
+    if compressed(Path::new(&policy.path)) {
+        return Err("Open compressed mail from the Archive shortcut".into());
+    }
     validate(source, policy)?;
     let path = PathBuf::from(&policy.path);
     let mut lease = Lease::acquire(&path)?;
@@ -282,6 +288,9 @@ pub fn copy(job: Job) -> Result<Receipt, String> {
     validate(&job.source, &job.policy)?;
     let path = PathBuf::from(&job.policy.path);
     let lease = Lease::acquire(&path)?;
+    if compressed(&path) {
+        return rolling::copy(&job, &path, lease);
+    }
     copy_locked(&job, &path, lease)
 }
 

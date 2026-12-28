@@ -142,6 +142,8 @@ mod font_index;
 mod foreign_sign_in_tests;
 #[cfg(not(target_arch = "wasm32"))]
 mod local_archive;
+#[cfg(windows)]
+pub use local_archive::ArchiveDesk;
 mod productivity;
 
 /// The fonts of this computer that text is drawn in: what a message asks for and what the

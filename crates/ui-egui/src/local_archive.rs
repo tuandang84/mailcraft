@@ -13,9 +13,13 @@ pub(super) fn configured() -> bool {
     static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ENABLED.get_or_init(|| config().is_some_and(|p| p.is_file()))
 }
+pub(super) fn rolling(app: &MailApp) -> Option<&str> {
+    app.session.mailbox.archive_policy.as_ref().map(|p| p.path.as_str()).filter(|p| mailcraft_engine::archive::compressed(std::path::Path::new(p)))
+}
 pub(super) struct Browser {
     pub(super) layer: Option<egui::LayerId>,
     store: Store,
+    native: bool,
     rows: Vec<Entry>,
     folders: BTreeMap<String, usize>,
     filter: String,
@@ -26,6 +30,7 @@ pub(super) struct Browser {
 impl Browser {
     fn load(path: &std::path::Path) -> Result<Self, String> {
         let store = Store::open(path, false).map_err(|e| e.to_string())?;
+        let native = store.is_native().map_err(|e| e.to_string())?;
         let rows = store.list().map_err(|e| e.to_string())?;
         let mut folders = BTreeMap::new();
         for row in &rows {
@@ -34,6 +39,7 @@ impl Browser {
         Ok(Self {
             layer: None,
             store,
+            native,
             visible: (0..rows.len()).collect(),
             rows,
             folders,
@@ -56,6 +62,26 @@ impl Browser {
             .collect();
     }
     fn open(&self, app: &mut MailApp, id: i64) -> Result<(), String> {
+        if self.native {
+            let data = self.store.native(id).map_err(|e| e.to_string())?;
+            let mut msg: mailcraft_model::Message = serde_json::from_slice(&data).map_err(|e| e.to_string())?;
+            if self.store.lookup(&mailcraft_engine::pst_store::message_fingerprint(&msg)?).map_err(|e| e.to_string())? != Some(id) {
+                return Err(tl!("Damaged archive message").into());
+            }
+            let bytes = if let Some(raw) = msg.original_bytes().filter(|_| !msg.parts_removed) {
+                raw.to_vec()
+            } else {
+                mailcraft_mime_model::write(
+                    &msg,
+                    &mailcraft_mime_model::WriteOptions { include_bcc: false, offset_minutes: app.session.offset_at(msg.date) },
+                )
+            };
+            msg.id = 0;
+            msg.account = 0;
+            msg.folder = 0;
+            app.windows.add_file(Arc::new(msg), Arc::new(bytes))?;
+            return Ok(());
+        }
         let bytes = self.store.eml(id).map_err(|e| e.to_string())?;
         let msg = mailcraft_engine::io::parse_unfiled("archive.eml", &bytes).map_err(|e| e.to_string())?;
         app.windows.add_file(Arc::new(msg), Arc::new(bytes))?;
@@ -63,6 +89,18 @@ impl Browser {
     }
 }
 pub(super) fn command(app: &mut MailApp, id: &str) -> Result<Value, String> {
+    if id == "ui.localArchive"
+        && let Some(path) = rolling(app)
+        && (std::path::Path::new(path).exists() || !configured())
+    {
+        let view = Browser::load(std::path::Path::new(path))?;
+        let policy = app.session.mailbox.archive_policy.as_ref().ok_or_else(|| tl!("Configure an archive first").to_string())?;
+        view.store.check_owner(&policy.key).map_err(|e| e.to_string())?;
+        let count = view.rows.len();
+        app.local_archive = Some(view);
+        app.ui.backstage = false;
+        return Ok(json!({"messages":count}));
+    }
     let path = config()
         .and_then(|p| std::fs::read_to_string(p).ok())
         .map(|s| PathBuf::from(s.trim()))
@@ -93,11 +131,22 @@ pub(super) fn show(app: &mut MailApp, ctx: &egui::Context) {
     let mut open = true;
     let mut selected = None;
     let mut copy = false;
+    let mut switch = None;
     let response = egui::Window::new(tl!("Archive · Zstd 6"))
         .open(&mut open)
         .default_size(egui::vec2(950.0, 610.0))
         .min_size(egui::vec2(540.0, 300.0))
         .show(ctx, |ui| {
+            if rolling(app).is_some() && configured() {
+                ui.horizontal(|ui| {
+                    if ui.selectable_label(view.native, tl!("MailCraft")).clicked() {
+                        switch = Some("ui.localArchive");
+                    }
+                    if ui.selectable_label(!view.native, tl!("Thunderbird")).clicked() {
+                        switch = Some("legacy");
+                    }
+                });
+            }
             ui.horizontal_wrapped(|ui| {
                 let mut changed =
                     ui.add(egui::TextEdit::singleline(&mut view.filter).hint_text(tl!("Search subject or sender")).desired_width(260.0)).changed();
@@ -113,7 +162,10 @@ pub(super) fn show(app: &mut MailApp, ctx: &egui::Context) {
                     view.filter();
                 }
                 ui.label(format!("{} / {}", view.visible.len(), view.rows.len()));
-                copy = ui.button(tl!("Copy selected mail from mailbox")).on_hover_text(tl!("Keeps the original in the working mailbox")).clicked();
+                if !view.native {
+                    copy =
+                        ui.button(tl!("Copy selected mail from mailbox")).on_hover_text(tl!("Keeps the original in the working mailbox")).clicked();
+                }
             });
             if !view.error.is_empty() {
                 ui.colored_label(ui.visuals().error_fg_color, &view.error);
@@ -156,11 +208,20 @@ pub(super) fn show(app: &mut MailApp, ctx: &egui::Context) {
     }
     if open {
         app.local_archive = Some(view);
+        if let Some(id) = switch
+            && let Err(e) = command(app, id)
+        {
+            app.status(e);
+        }
     }
     if copy {
         let _ = app.run("ui.copyToLocalArchive", json!({}));
     }
 }
+#[cfg(windows)]
+mod desktop;
+#[cfg(windows)]
+pub use desktop::ArchiveDesk;
 #[cfg(test)]
 #[path = "local_archive_tests.rs"]
 mod tests;

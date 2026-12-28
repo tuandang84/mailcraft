@@ -13,6 +13,15 @@ use std::{
 };
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 const CAP: usize = 64 << 20;
+const NATIVE_CAP: usize = 384 << 20;
+pub struct Native {
+    pub folder: String,
+    pub sender: String,
+    pub subject: String,
+    pub date: i64,
+    pub fingerprint: [u8; 32],
+    pub data: Vec<u8>,
+}
 pub struct Entry {
     pub id: i64,
     pub folder: String,
@@ -60,6 +69,61 @@ fn encode(raw: &[u8]) -> Result<Frame> {
     })
 }
 impl Store {
+    pub fn rolling(path: &Path, key: &str, create: bool) -> Result<Self> {
+        let store = if create && !path.exists() {
+            let db = Self::create(path)?;
+            db.0.execute_batch("BEGIN; CREATE TABLE owner(binding TEXT NOT NULL); CREATE TABLE native(id INTEGER PRIMARY KEY REFERENCES mail(id), fingerprint BLOB UNIQUE NOT NULL); PRAGMA user_version=2;")?;
+            db.0.execute("INSERT INTO owner VALUES(?)", [key])?;
+            db.0.execute_batch("COMMIT")?;
+            db
+        } else {
+            Self::open(path, true)?
+        };
+        store.check_owner(key)?;
+        store.0.execute_batch("PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;")?;
+        Ok(store)
+    }
+    pub fn is_native(&self) -> Result<bool> {
+        Ok(self.0.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))? == 2)
+    }
+    pub fn check_owner(&self, key: &str) -> Result<()> {
+        if !self.is_native()? || self.0.query_row("SELECT binding FROM owner", [], |r| r.get::<_, String>(0))? != key {
+            return Err("Wrong rolling archive".into());
+        }
+        Ok(())
+    }
+    pub fn native(&self, id: i64) -> Result<Vec<u8>> {
+        read_limit(&self.0, id, NATIVE_CAP)
+    }
+    pub fn lookup(&self, fingerprint: &[u8; 32]) -> Result<Option<i64>> {
+        use rusqlite::OptionalExtension;
+        Ok(self.0.query_row("SELECT id FROM native WHERE fingerprint=?", [fingerprint.as_slice()], |r| r.get(0)).optional()?)
+    }
+    pub fn append_native(&mut self, batch: Vec<Native>) -> Result<()> {
+        let frames = batch
+            .into_par_iter()
+            .map(|m| -> Result<_> {
+                if m.data.is_empty() || m.data.len() > NATIVE_CAP {
+                    return Err("Oversized native message".into());
+                }
+                let frame = Frame {
+                    compressed: zstd::bulk::compress(&m.data, 6)?,
+                    hash: Sha256::digest(&m.data).to_vec(),
+                    subject: m.subject,
+                    sender: m.sender,
+                    date: m.date,
+                };
+                Ok((m.folder, m.fingerprint, m.data.len(), frame))
+            })
+            .collect::<Result<Vec<_>>>()?;
+        let tx = self.0.transaction()?;
+        for (folder, hash, len, frame) in frames {
+            let id = insert(&tx, &folder, len, frame)?;
+            tx.execute("INSERT INTO native VALUES(?,?)", params![id, hash.as_slice()])?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
     pub fn create(path: &Path) -> Result<Self> {
         File::create_new(path)?;
         let db = Connection::open(path)?;
@@ -73,7 +137,7 @@ impl Store {
         let db = Connection::open_with_flags(path, if write { OpenFlags::SQLITE_OPEN_READ_WRITE } else { OpenFlags::SQLITE_OPEN_READ_ONLY })?;
         db.execute_batch("PRAGMA trusted_schema=OFF;")?;
         if db.query_row("PRAGMA application_id", [], |r| r.get::<_, i64>(0))? != 1296253238
-            || db.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))? != 1
+            || !matches!(db.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))?, 1 | 2)
         {
             return Err("unrecognized archive".into());
         }
@@ -87,6 +151,9 @@ impl Store {
         Ok(rows.collect::<std::result::Result<_, _>>()?)
     }
     pub fn eml(&self, id: i64) -> Result<Vec<u8>> {
+        if self.is_native()? {
+            return Err("Open native mail with MailCraft".into());
+        }
         let raw = read(&self.0, id)?;
         let mut out = Vec::new();
         if !raw.starts_with(b"From ") {
@@ -123,6 +190,9 @@ impl Store {
         Ok(count)
     }
     pub fn copy_eml(&mut self, bytes: &[u8]) -> Result<i64> {
+        if self.is_native()? {
+            return Err("Use the rolling archive worker".into());
+        }
         let frame = encode(bytes)?;
         let tx = self.0.transaction()?;
         if let Some(id) = tx
@@ -154,13 +224,16 @@ fn insert(db: &Connection, folder: &str, n: usize, f: Frame) -> Result<i64> {
     Ok(id)
 }
 fn read(db: &Connection, id: i64) -> Result<Vec<u8>> {
+    read_limit(db, id, CAP)
+}
+fn read_limit(db: &Connection, id: i64, cap: usize) -> Result<Vec<u8>> {
     let (size, hash, data): (u32, Vec<u8>, Vec<u8>) = db.query_row(
-        "SELECT bytes,hash,data FROM mail JOIN frames USING(id) WHERE id=? AND length(data)<=68157440 AND length(hash)=32",
-        [id],
+        "SELECT bytes,hash,data FROM mail JOIN frames USING(id) WHERE id=? AND length(data)<=? AND length(hash)=32",
+        params![id, i64::try_from(zstd::zstd_safe::compress_bound(cap))?],
         |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
     )?;
     let size = usize::try_from(size)?;
-    if size > CAP {
+    if size > cap {
         return Err("message too large".into());
     }
     let bytes = zstd::bulk::decompress(&data, size)?;

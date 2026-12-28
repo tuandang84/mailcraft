@@ -166,7 +166,7 @@ msgid "'{subject}' stays where it was moved: it is Digitally signed or Encrypted
 msgstr "„{subject}“ იქ რჩება, სადაც გადაიტანეს: ციფრული ხელმოწერითაა ან დაშიფრულია, მისი ასლი იმ საფოსტო ყუთიდან, საიდანაც მოვიდა, წაიშალა, ხოლო ასლი, საიდანაც პირველად გადაიტანეს, თავდაპირველ ბაიტებს ინახავს. იქ ხელახლა მოსათავსებლად უკან გადაიტანეთ."
 
 #. interface
-#: crates/ui-egui/src/local_archive.rs
+#: crates/ui-egui/src/local_archive.rs crates/ui-egui/src/local_archive/desktop.rs
 msgid "(No subject)"
 msgstr ""
 
@@ -1483,6 +1483,11 @@ msgstr "ყველა გაგზავნილი"
 msgid "All accounts"
 msgstr "ყველა ანგარიში"
 
+#. interface
+#: crates/ui-egui/src/local_archive/desktop.rs
+msgid "All archives"
+msgstr ""
+
 #. android, interface, what a command says
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarSpeech.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarWeek.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReminderScheduler.kt crates/engine/src/cmd/calendar/share.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/forms.rs
 #, fuzzy
@@ -1490,7 +1495,7 @@ msgid "All day"
 msgstr "მთელი დღე"
 
 #. interface
-#: crates/ui-egui/src/local_archive.rs
+#: crates/ui-egui/src/local_archive.rs crates/ui-egui/src/local_archive/desktop.rs
 msgid "All folders"
 msgstr ""
 
@@ -2097,6 +2102,11 @@ msgstr ""
 #. command label
 #: crates/engine/src/cmd/archive.rs
 msgid "Archive Status"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/local_archive/desktop.rs
+msgid "Archive file not found"
 msgstr ""
 
 #. interface
@@ -3722,7 +3732,7 @@ msgid "Clean Up"
 msgstr "მოწესრიგება"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/archive.rs crates/ui-egui/src/reading/remote.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/archive.rs crates/ui-egui/src/local_archive/desktop.rs crates/ui-egui/src/reading/remote.rs
 #, fuzzy
 msgid "Clear"
 msgstr "გასუფთავება"
@@ -4030,7 +4040,7 @@ msgid "Configure a working mailbox archive first"
 msgstr ""
 
 #. interface, what a command says
-#: crates/engine/src/cmd/archive.rs crates/ui-egui/src/archive.rs
+#: crates/engine/src/cmd/archive.rs crates/ui-egui/src/archive.rs crates/ui-egui/src/local_archive.rs
 msgid "Configure an archive first"
 msgstr ""
 
@@ -4666,6 +4676,11 @@ msgstr "ამოჭრა პარამეტრებს არ იღებ
 #, fuzzy
 msgid "DOMAIN\\user or you@example.org; empty for your address"
 msgstr "DOMAIN\\user ან you@example.org; თქვენი მისამართისთვის ცარიელი დატოვეთ"
+
+#. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "Damaged archive message"
+msgstr ""
 
 #. android, name
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingPrefs.kt crates/ui-egui/src/theme.rs
@@ -9362,6 +9377,11 @@ msgid "Mail, calendar, people and tasks, written from scratch in Rust. It runs n
 msgstr "ფოსტა, კალენდარი, ადამიანები და დავალებები, ნულიდან დაწერილი Rust-ზე. ის მშობლიურად მუშაობს macOS-ზე, Windows-ზე, Linux-სა და BSD-ზე, ასევე ბრაუზერში."
 
 #. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "MailCraft"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/graph_switch.rs
 #, fuzzy
 msgid "MailCraft can now keep {account} in step with Microsoft through Microsoft Graph, the way Outlook on the web does, instead of IMAP. Your folders, flags, categories and drafts then match what you see in Outlook, and your mail keeps coming even where your organisation has turned IMAP off."
@@ -11430,7 +11450,7 @@ msgid "No key imported here has that fingerprint"
 msgstr "აქ იმპორტირებულ არცერთ გასაღებს არ აქვს ეს ანაბეჭდი"
 
 #. interface
-#: crates/ui-egui/src/local_archive.rs
+#: crates/ui-egui/src/local_archive.rs crates/ui-egui/src/local_archive/desktop.rs
 msgid "No local archive configured"
 msgstr ""
 
@@ -15501,7 +15521,7 @@ msgid "Search query"
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/local_archive.rs
+#: crates/ui-egui/src/local_archive.rs crates/ui-egui/src/local_archive/desktop.rs
 msgid "Search subject or sender"
 msgstr ""
 
@@ -21031,6 +21051,11 @@ msgstr "სამი კვირის წინ"
 #, fuzzy
 msgid "Thu"
 msgstr "ხუთ"
+
+#. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "Thunderbird"
+msgstr ""
 
 #. date and time, name
 #: crates/i18n/src/date.rs crates/time/src/lib.rs

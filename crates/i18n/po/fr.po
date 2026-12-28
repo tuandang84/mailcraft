@@ -166,7 +166,7 @@ msgid "'{subject}' stays where it was moved: it is Digitally signed or Encrypted
 msgstr "« {subject} » reste là où il a été déplacé : il est signé numériquement ou chiffré, et sa copie dans la boîte aux lettres d'origine a été supprimée, tandis que la copie dont il a été déplacé conserve les octets tels qu'il est arrivé. Redéplacez-le pour l'y remettre."
 
 #. interface
-#: crates/ui-egui/src/local_archive.rs
+#: crates/ui-egui/src/local_archive.rs crates/ui-egui/src/local_archive/desktop.rs
 msgid "(No subject)"
 msgstr ""
 
@@ -1483,6 +1483,11 @@ msgstr "Tous les éléments envoyés"
 msgid "All accounts"
 msgstr "Tous les comptes"
 
+#. interface
+#: crates/ui-egui/src/local_archive/desktop.rs
+msgid "All archives"
+msgstr ""
+
 #. android, interface, what a command says
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarSpeech.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarWeek.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReminderScheduler.kt crates/engine/src/cmd/calendar/share.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/forms.rs
 #, fuzzy
@@ -1490,7 +1495,7 @@ msgid "All day"
 msgstr "Toute la journée"
 
 #. interface
-#: crates/ui-egui/src/local_archive.rs
+#: crates/ui-egui/src/local_archive.rs crates/ui-egui/src/local_archive/desktop.rs
 msgid "All folders"
 msgstr ""
 
@@ -2098,6 +2103,11 @@ msgstr ""
 #. command label
 #: crates/engine/src/cmd/archive.rs
 msgid "Archive Status"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/local_archive/desktop.rs
+msgid "Archive file not found"
 msgstr ""
 
 #. interface
@@ -3719,7 +3729,7 @@ msgid "Clean Up"
 msgstr "Nettoyer"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/archive.rs crates/ui-egui/src/reading/remote.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/archive.rs crates/ui-egui/src/local_archive/desktop.rs crates/ui-egui/src/reading/remote.rs
 #, fuzzy
 msgid "Clear"
 msgstr "Effacer"
@@ -4029,7 +4039,7 @@ msgid "Configure a working mailbox archive first"
 msgstr ""
 
 #. interface, what a command says
-#: crates/engine/src/cmd/archive.rs crates/ui-egui/src/archive.rs
+#: crates/engine/src/cmd/archive.rs crates/ui-egui/src/archive.rs crates/ui-egui/src/local_archive.rs
 msgid "Configure an archive first"
 msgstr ""
 
@@ -4663,6 +4673,11 @@ msgstr "Couper ne prend aucun paramètre : il coupe ce qui est sélectionné"
 #, fuzzy
 msgid "DOMAIN\\user or you@example.org; empty for your address"
 msgstr "DOMAINE\\utilisateur ou vous@example.org ; vide pour votre adresse"
+
+#. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "Damaged archive message"
+msgstr ""
 
 #. android, name
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingPrefs.kt crates/ui-egui/src/theme.rs
@@ -9347,6 +9362,11 @@ msgid "Mail, calendar, people and tasks, written from scratch in Rust. It runs n
 msgstr "Courrier, calendrier, contacts et tâches, écrits de zéro en Rust. Il fonctionne nativement sous macOS, Windows, Linux et BSD, ainsi que dans le navigateur."
 
 #. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "MailCraft"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/graph_switch.rs
 #, fuzzy
 msgid "MailCraft can now keep {account} in step with Microsoft through Microsoft Graph, the way Outlook on the web does, instead of IMAP. Your folders, flags, categories and drafts then match what you see in Outlook, and your mail keeps coming even where your organisation has turned IMAP off."
@@ -11415,7 +11435,7 @@ msgid "No key imported here has that fingerprint"
 msgstr "Aucune clé importée ici ne porte cette empreinte"
 
 #. interface
-#: crates/ui-egui/src/local_archive.rs
+#: crates/ui-egui/src/local_archive.rs crates/ui-egui/src/local_archive/desktop.rs
 msgid "No local archive configured"
 msgstr ""
 
@@ -15487,7 +15507,7 @@ msgid "Search query"
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/local_archive.rs
+#: crates/ui-egui/src/local_archive.rs crates/ui-egui/src/local_archive/desktop.rs
 msgid "Search subject or sender"
 msgstr ""
 
@@ -21023,6 +21043,11 @@ msgstr "Il y a trois semaines"
 #, fuzzy
 msgid "Thu"
 msgstr "jeu."
+
+#. interface
+#: crates/ui-egui/src/local_archive.rs
+msgid "Thunderbird"
+msgstr ""
 
 #. date and time, name
 #: crates/i18n/src/date.rs crates/time/src/lib.rs

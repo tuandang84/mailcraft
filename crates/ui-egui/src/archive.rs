@@ -98,6 +98,9 @@ pub(crate) fn command(app: &mut MailApp, id: &str, params: &Value) -> Option<Res
     Some(match id {
         "ui.openArchive" => open(app),
         "ui.closeArchive" => {
+            if crate::local_archive::rolling(app).is_some() {
+                app.local_archive = None;
+            }
             app.archive.viewer = None;
             app.archive.open_wanted = false;
             // A pending open is allowed to deliver, then discarded by poll. Its lease must not
@@ -145,6 +148,9 @@ fn start(app: &mut MailApp) -> Result<Value, String> {
 }
 
 fn open(app: &mut MailApp) -> Result<Value, String> {
+    if crate::local_archive::rolling(app).is_some() {
+        return crate::local_archive::command(app, "ui.localArchive");
+    }
     if app.archive.viewer.is_some() {
         return Ok(json!({"opened": true}));
     }
@@ -362,12 +368,13 @@ pub(crate) fn buttons(app: &mut MailApp, ui: &mut Ui) {
     }
     let Some(policy) = app.session.mailbox.archive_policy.clone() else { return };
     ui.label(RichText::new(tl!("Mail Archive")).strong());
-    let label = if app.archive.viewer.is_some() { tl!("Close Archive") } else { tl!("Open Archive") };
+    let active = app.archive.viewer.is_some() || (crate::local_archive::rolling(app).is_some() && app.local_archive.is_some());
+    let label = if active { tl!("Close Archive") } else { tl!("Open Archive") };
     ui.horizontal_wrapped(|ui| {
         let b = ui.add_enabled(!busy(app) && app.archive.opening.is_none(), egui::Button::new(label));
         app.hit.add("archiveToggle", 0, b.rect);
         if b.clicked() {
-            let id = if app.archive.viewer.is_some() { "ui.closeArchive" } else { "ui.openArchive" };
+            let id = if active { "ui.closeArchive" } else { "ui.openArchive" };
             if let Err(e) = app.run(id, json!({})) {
                 app.status(e);
             }

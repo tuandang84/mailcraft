@@ -1550,6 +1550,48 @@ fn already_open() {
         .show();
 }
 
+#[cfg(windows)]
+struct ArchiveWindow(mailcraft_ui_egui::ArchiveDesk, file_dialogs::Launcher);
+
+#[cfg(windows)]
+impl eframe::App for ArchiveWindow {
+    fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        self.0.logic(ctx);
+        self.1.show(frame);
+    }
+    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        self.0.ui(ui);
+        self.1.show(frame);
+        open_pages(ui.ctx(), frame);
+    }
+}
+
+#[cfg(windows)]
+fn archive_window(paths: Vec<PathBuf>) -> eframe::Result {
+    let mut options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            .with_title("MailCraft Archive")
+            .with_inner_size([1120.0, 740.0])
+            .with_min_inner_size([640.0, 400.0])
+            .with_drag_and_drop(false),
+        ..Default::default()
+    };
+    if let Some(icon) = app_icon() {
+        options.viewport = options.viewport.with_icon(icon);
+    }
+    graphics::configure(&mut options, eframe::wgpu::Backends::from_env());
+    eframe::run_native(
+        "MailCraft Archive",
+        options,
+        Box::new(move |cc| {
+            let (file_dialog, dialogs) = file_dialogs::hook(&cc.egui_ctx);
+            let services = Services { file_dialog: Some(file_dialog), ..Default::default() };
+            let desk = mailcraft_ui_egui::ArchiveDesk::new(paths, services);
+            Ok(Box::new(ArchiveWindow(desk, dialogs)))
+        }),
+    )
+}
+
 fn main() -> eframe::Result {
     // First, so the panic hook and every start-up warning are recorded (`logging`).
     let logger = logging::install();
@@ -1557,6 +1599,10 @@ fn main() -> eframe::Result {
     // A copy of the program in the data folder that installs an `.msi` once MailCraft has gone
     // (Windows), and does nothing else (`self_update`).
     let all: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
+    #[cfg(windows)]
+    if all.first().is_some_and(|a| a == "--archive-only") {
+        return archive_window(all.into_iter().skip(1).take(2).map(PathBuf::from).collect());
+    }
     if all.first().is_some_and(|a| a == self_update::FINISH_UPDATE) {
         // (This copy runs from the data folder, not from where the installer put MailCraft.)
         let folders = mailcraft_control_key::settings_dir().filter(|_| prefs_enabled()).map(self_update::Folders::new);

@@ -50,6 +50,45 @@ fn fixture() -> (tempfile::TempDir, Session) {
 }
 
 #[test]
+fn compressed_archive_round_trip_resumes_and_keeps_recent_replies() {
+    let (dir, mut s) = fixture();
+    s.mailbox.archive_policy = None;
+    let db = dir.path().join("rolling.sqlite");
+    archive::configure(&mut s, &db, 12, true).unwrap();
+    let job = archive::plan(&s).unwrap();
+    assert_eq!(job.ids.len(), 2);
+    let parent = s.mailbox.message(*job.ids.first().unwrap()).unwrap().clone();
+    let receipt = archive::copy(job).unwrap();
+    assert_eq!(receipt.copied, 2);
+    drop(receipt);
+    let receipt = archive::copy(archive::plan(&s).unwrap()).unwrap();
+    assert_eq!(receipt.copied, 0);
+    let check = mailcraft_archive::Store::open(&db, false).unwrap();
+    for (id, hash) in &receipt.verified {
+        let raw = check.native(check.lookup(hash).unwrap().unwrap()).unwrap();
+        let restored: Message = serde_json::from_slice(&raw).unwrap();
+        assert_eq!(&restored.id, id);
+        assert_eq!(restored.attachments.first().unwrap().data.as_slice(), vec![7; 8192]);
+        assert!(restored.original_bytes().unwrap().ends_with(b"original\r\n"));
+    }
+    s.mailbox
+        .add_message(Message {
+            account: parent.account,
+            folder: parent.folder,
+            subject: format!("Re: {}", parent.subject),
+            in_reply_to: parent.message_id,
+            message_id: "new@example.org".into(),
+            date: s.now(),
+            received: s.now(),
+            ..Default::default()
+        })
+        .unwrap();
+    assert_eq!(archive::apply(&mut s, &receipt).unwrap(), 1);
+    assert!(s.mailbox.message(parent.id).is_some());
+    assert!(archive::plan(&s).unwrap().ids.is_empty());
+}
+
+#[test]
 fn archive_boundary_received_date_drafts_and_sent_date() {
     let (_dir, mut s) = fixture();
     let account = s.mailbox.accounts.first().unwrap().id;

@@ -1,0 +1,1 @@
+- Windows: automatically archive older local and POP3 conversations in a separate compressed SQLite file. Open the Archive shortcut to switch between MailCraft and Thunderbird mail.
