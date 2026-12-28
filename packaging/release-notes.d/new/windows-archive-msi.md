@@ -1,0 +1,1 @@
+- Windows x64 MSI installs MailCraft and MailCraft Archive desktop shortcuts and reuses the saved machine data directory on upgrade.

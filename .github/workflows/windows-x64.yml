@@ -29,20 +29,28 @@ jobs:
       - run: cargo run --locked --package xtask -- ci
         env:
           XTASK_CI_SKIP: wasm,deny
-      - name: Build Windows programs
+      - name: Package Windows x64 MSI and portable ZIP
         if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
-        run: cargo build --locked --release -p mailcraft -p mailcraft-cli -p mailcraft-archive
+        env:
+          DOTNET_ROLL_FORWARD: Major
+        run: |
+          dotnet tool install wix --version 5.0.2 --tool-path "$env:RUNNER_TEMP\mailcraft-wix"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:PATH = "$env:RUNNER_TEMP\mailcraft-wix;$env:PATH"
+          wix extension add -g WixToolset.UI.wixext/5.0.2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          wix extension add -g WixToolset.Util.wixext/5.0.2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./packaging/windows/package.ps1 -Arch x64 -NoRun
+          Get-ChildItem dist/release/*.msi,dist/release/*.zip | ForEach-Object {
+            (Get-FileHash $_.FullName).Hash.ToLowerInvariant() + '  ' + $_.Name
+          } | Set-Content dist/release/SHA256SUMS.txt -Encoding ascii
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         with:
           name: MailCraft-windows-x64
           if-no-files-found: error
           path: |
-            target/release/mailcraft.exe
-            target/release/mailcraft-cli.exe
-            target/release/mailcraft-archive.exe
-            LICENSE-APACHE
-            LICENSE-MIT
-            NOTICE
-            ATTRIBUTION.md
-            docs/local-zstd.md
+            dist/release/*.msi
+            dist/release/*.zip
+            dist/release/SHA256SUMS.txt

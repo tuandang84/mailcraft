@@ -69,12 +69,22 @@
          independently of ui.json, for new users, reinstalls and upgrades. An administrator
          may explicitly choose another directory with MAILCRAFTDATADIR=... . The installer
          never creates, replaces or removes the mailbox; first launch handles that safely. -->
-    <Property Id="MAILCRAFTDATADIR" Value="D:\Mailcraft\Data" Secure="yes" />
+    <Property Id="MAILCRAFTDATADIR" Secure="yes" />
+    <Property Id="DEFAULTDATADIR" Value="D:\Mailcraft\Data" />
+    <Property Id="SAVEDDATADIR" Secure="yes">
+      <RegistrySearch Id="SavedMailboxDirectory" Root="HKLM" Bitness="always64" Type="raw"
+          Key="SYSTEM\CurrentControlSet\Control\Session Manager\Environment" Name="MAILCRAFT_DATA_DIR" />
+    </Property>
+    <SetProperty Id="MAILCRAFTDATADIR" Action="ReuseDataDirectory" Value="[SAVEDDATADIR]" After="AppSearch" Sequence="both"
+        Condition="NOT MAILCRAFTDATADIR AND SAVEDDATADIR" />
+    <SetProperty Id="MAILCRAFTDATADIR" Action="DefaultDataDirectory" Value="[DEFAULTDATADIR]" After="ReuseDataDirectory" Sequence="both"
+        Condition="NOT MAILCRAFTDATADIR" />
 
     <StandardDirectory Id="ProgramFiles6432Folder">
       <Directory Id="INSTALLFOLDER" Name="MailCraft" />
     </StandardDirectory>
     <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
 
     <Feature Id="Main" Title="MailCraft" Level="1">
       <ComponentGroupRef Id="MailcraftFiles" />
@@ -85,6 +95,11 @@
     <ComponentGroup Id="MailcraftFiles" Directory="INSTALLFOLDER">
       <Component Id="MailcraftApp" Guid="6883EF8E-7160-4B89-85C5-0DB6E7264E61">
         <File Id="MailcraftExe" Source="$(var.BinDir)\mailcraft.exe" KeyPath="yes">
+          <Shortcut Id="DesktopMail" Directory="DesktopFolder" Name="MailCraft" Advertise="yes"
+              WorkingDirectory="INSTALLFOLDER" Icon="MailcraftIcon.ico" IconIndex="0" />
+          <Shortcut Id="DesktopArchive" Directory="DesktopFolder" Name="MailCraft Archive" Advertise="yes"
+              Arguments="--archive-only &quot;[MAILCRAFTDATADIR]\Archive\MailCraft.sqlite&quot; &quot;[MAILCRAFTDATADIR]\Archive\Archive.sqlite&quot;"
+              WorkingDirectory="INSTALLFOLDER" Icon="MailcraftIcon.ico" IconIndex="0" />
           <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="MailCraft"
               Description="MailCraft mail and calendar" WorkingDirectory="INSTALLFOLDER" Advertise="yes"
               Icon="MailcraftIcon.ico" IconIndex="0">
@@ -161,6 +176,9 @@
       </Component>
       <Component Id="MailcraftCli">
         <File Id="MailcraftCliExe" Source="$(var.BinDir)\mailcraft-cli.exe" KeyPath="yes" />
+      </Component>
+      <Component Id="MailcraftArchiveTool">
+        <File Id="MailcraftArchiveExe" Source="$(var.BinDir)\mailcraft-archive.exe" KeyPath="yes" />
       </Component>
     </ComponentGroup>
   </Fragment>

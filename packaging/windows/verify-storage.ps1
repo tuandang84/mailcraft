@@ -19,7 +19,10 @@ function Read-MsiRows([string] $Query, [int] $Columns) {
 
 $properties = @{}
 Read-MsiRows 'SELECT `Property`, `Value` FROM `Property`' 2 | ForEach-Object { $properties[$_[0]] = $_[1] }
-if ($properties['MAILCRAFTDATADIR'] -ne 'D:\Mailcraft\Data') { throw 'The MSI default mailbox directory is wrong.' }
+if ($properties['DEFAULTDATADIR'] -ne 'D:\Mailcraft\Data') { throw 'The MSI default mailbox directory is wrong.' }
+$desktop = @{}
+Read-MsiRows 'SELECT `Name`, `Arguments` FROM `Shortcut` WHERE `Directory_` = ''DesktopFolder''' 2 | ForEach-Object { $desktop[($_[0] -split '\|')[-1]] = $_[1] }
+if (-not $desktop.ContainsKey('MailCraft') -or $desktop['MailCraft Archive'] -ne '--archive-only "[MAILCRAFTDATADIR]\Archive\MailCraft.sqlite" "[MAILCRAFTDATADIR]\Archive\Archive.sqlite"') { throw 'Missing or incorrect desktop shortcuts.' }
 if ($properties['DISABLEAUTOMATICUPDATES'] -ne '1') { throw 'The MSI must keep automatic updates disabled by default.' }
 
 $environment = @(Read-MsiRows 'SELECT `Name`, `Value` FROM `Environment` WHERE `Environment` = ''MailcraftDataDirectoryEnvironment''' 2)
@@ -36,6 +39,7 @@ if ($policy.Count -ne 1 -or $policy[0][0] -ne 'DISABLEAUTOMATICUPDATES = 1') { t
 
 $sequence = @{}
 Read-MsiRows 'SELECT `Action`, `Sequence` FROM `InstallExecuteSequence`' 2 | ForEach-Object { $sequence[$_[0]] = [int] $_[1] }
+if (-not ($sequence['AppSearch'] -lt $sequence['ReuseDataDirectory'] -and $sequence['ReuseDataDirectory'] -lt $sequence['DefaultDataDirectory'] -and $sequence['DefaultDataDirectory'] -lt $sequence['CostFinalize'])) { throw 'Saved data directory must be selected before the fallback.' }
 if (-not $sequence.ContainsKey('RemoveExistingProducts') -or $sequence['RemoveExistingProducts'] -le $sequence['InstallInitialize'] -or $sequence['RemoveExistingProducts'] -ge $sequence['ProcessComponents']) {
   throw 'The old product must be removed before new shared components are installed.'
 }
